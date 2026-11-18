@@ -1,0 +1,2 @@
+• Añadido soporte de OSC 52, se activa en los ajustes del host.
+• Mejor historial del terminal en sesiones mosh, hasta donde mosh lo permite.

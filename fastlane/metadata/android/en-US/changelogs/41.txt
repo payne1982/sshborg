@@ -1,0 +1,2 @@
+• Added OSC 52 support, switched on per host in the host settings.
+• Better terminal history in mosh sessions, as far as mosh allows.

@@ -1,0 +1,2 @@
+• Prise en charge d'OSC 52, à activer dans les réglages de l'hôte.
+• Meilleur historique du terminal dans les sessions mosh, autant que mosh le permet.

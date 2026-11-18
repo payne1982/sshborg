@@ -1,0 +1,49 @@
+<en-US>
+• Added OSC 52 support, switched on per host in the host settings.
+• Better terminal history in mosh sessions, as far as mosh allows.
+</en-US>
+
+<it-IT>
+• Aggiunto il supporto per OSC 52, da attivare nelle impostazioni dell'host.
+• Migliorata la gestione dello storico nei terminali con mosh, per quanto possibile.
+</it-IT>
+
+<de-DE>
+• OSC 52 wird unterstützt, pro Host in den Host-Einstellungen einschaltbar.
+• Besserer Terminalverlauf in mosh-Sitzungen, soweit mosh es zulässt.
+</de-DE>
+
+<es-ES>
+• Añadido soporte de OSC 52, se activa en los ajustes del host.
+• Mejor historial del terminal en sesiones mosh, hasta donde mosh lo permite.
+</es-ES>
+
+<fr-FR>
+• Prise en charge d'OSC 52, à activer dans les réglages de l'hôte.
+• Meilleur historique du terminal dans les sessions mosh, autant que mosh le permet.
+</fr-FR>
+
+<pt-PT>
+• Adicionado suporte de OSC 52, a ativar nas definições do host.
+• Melhor histórico do terminal em sessões mosh, até onde o mosh permite.
+</pt-PT>
+
+<uk>
+• Додано підтримку OSC 52, вмикається в налаштуваннях вузла.
+• Краща історія термінала в сеансах mosh, наскільки це дозволяє mosh.
+</uk>
+
+<ru-RU>
+• Добавлена поддержка OSC 52, включается в настройках узла.
+• Улучшена история терминала в сеансах mosh, насколько это позволяет mosh.
+</ru-RU>
+
+<zh-CN>
+• 新增 OSC 52 支持，在主机设置里开启。
+• 改进 mosh 会话中的终端历史，在 mosh 允许的范围内。
+</zh-CN>
+
+<ja-JP>
+• OSC 52 に対応しました。ホストの設定でオンにします。
+• mosh のセッションでのターミナル履歴を、mosh に可能な範囲で改善しました。
+</ja-JP>

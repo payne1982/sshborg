@@ -1,0 +1,2 @@
+• OSC 52 wird unterstützt, pro Host in den Host-Einstellungen einschaltbar.
+• Besserer Terminalverlauf in mosh-Sitzungen, soweit mosh es zulässt.

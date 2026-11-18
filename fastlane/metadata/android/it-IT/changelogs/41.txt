@@ -1,0 +1,2 @@
+• Aggiunto il supporto per OSC 52, da attivare nelle impostazioni dell'host.
+• Migliorata la gestione dello storico nei terminali con mosh, per quanto possibile.
