@@ -182,6 +182,7 @@ module.exports = {
             <p>Le gestionnaire de fichiers SFTP vous permet de parcourir, envoyer, télécharger, renommer et supprimer des fichiers sur votre serveur directement depuis votre téléphone. Ouvrez-le depuis l'écran des hôtes avec <strong>Fichiers</strong> dans le menu d'un hôte.</p>
             <h3>Navigation</h3>
             <p>Appuyez sur un dossier pour l'ouvrir. Utilisez la flèche de retour ou appuyez sur un segment de la barre de chemin pour remonter dans l'arborescence. Un appui sur un fichier ouvre ce que vous pouvez en faire : télécharger, ouvrir dans l'éditeur, renommer, supprimer.</p>
+            <p>Le chemin peut aussi s'écrire : le crayon au bout de la barre le transforme en champ de saisie. Un <code>~</code> en tête est votre dossier personnel, un nom seul part du dossier courant et <code>..</code> remonte d'un niveau, comme dans un shell. Si ce que vous avez écrit n'est pas un dossier, rien ne bouge et la raison est affichée.</p>
             <p>Les liens symboliques sont affichés avec un petit badge en forme de chaîne. Appuyer sur un lien symbolique navigue vers sa cible : s'il pointe vers un répertoire, vous y entrez ; s'il pointe vers un fichier, il se comporte comme un fichier normal.</p>
             <h3>Envoyer des fichiers</h3>
             <p>Appuyez sur le bouton d'<strong>envoi</strong> (↑) pour sélectionner un ou plusieurs fichiers depuis le stockage de votre téléphone. L'envoi commence immédiatement et la progression est affichée en haut de l'écran.</p>

@@ -182,6 +182,7 @@ module.exports = {
             <p>El gestor de archivos SFTP te permite explorar, subir, descargar, renombrar y eliminar archivos en tu servidor directamente desde el teléfono. Ábrelo desde la pantalla de hosts con <strong>Archivos</strong> en el menú de un host.</p>
             <h3>Navegación</h3>
             <p>Toca una carpeta para abrirla. Usa la flecha de retroceso o toca cualquier segmento de la barra de ruta para subir en el árbol de directorios. Al tocar un archivo se abre lo que puedes hacer con él: descargar, abrir en el editor, renombrar, eliminar.</p>
+            <p>La ruta también se puede escribir: el lápiz al final de la barra la convierte en un campo. Una <code>~</code> inicial es tu carpeta personal, un nombre suelto parte de la carpeta actual y <code>..</code> sube un nivel, como en un shell. Si lo que has escrito no es una carpeta, no se mueve nada y se muestra el motivo.</p>
             <p>Los enlaces simbólicos se muestran con un pequeño distintivo de cadena. Al tocar un enlace simbólico se navega a su destino: si apunta a un directorio se entra en él; si apunta a un archivo se comporta como un archivo normal.</p>
             <h3>Subir archivos</h3>
             <p>Toca el botón de <strong>subida</strong> (↑) para seleccionar uno o varios archivos del almacenamiento del teléfono. La subida comienza de inmediato y el progreso se muestra en la parte superior de la pantalla.</p>

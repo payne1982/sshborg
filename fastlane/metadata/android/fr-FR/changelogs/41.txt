@@ -1,2 +1,3 @@
 • Prise en charge d'OSC 52, à activer dans les réglages de l'hôte.
 • Meilleur historique du terminal dans les sessions mosh, autant que mosh le permet.
+• Dans le navigateur SFTP, appuyez sur un dossier du chemin pour y aller, ou écrivez le chemin vous-même.

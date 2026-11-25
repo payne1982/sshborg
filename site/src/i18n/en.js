@@ -185,6 +185,7 @@ module.exports = {
             <p>The SFTP file manager lets you browse, upload, download, rename, and delete files on your server directly from your phone. Open it from the hosts screen with <strong>Files</strong> in a host's menu.</p>
             <h3>Navigation</h3>
             <p>Tap a folder to open it. Use the back arrow or tap any segment of the path bar to jump up the directory tree. A tap on a file opens what you can do with it: download, open in the editor, rename, delete.</p>
+            <p>The path can also be written: the pencil at the end of the bar turns it into a field. A leading <code>~</code> is your home directory, a name on its own is taken from the folder you are in, and <code>..</code> goes up a level — as in a shell. If what you wrote is not a folder, nothing moves and the reason is shown.</p>
             <p>Symbolic links are shown with a small link icon badge. Tapping a symlink navigates to its target: if it points to a directory you enter it, if it points to a file it behaves like a regular file.</p>
             <h3>Uploading files</h3>
             <p>Tap the <strong>upload</strong> button (↑) to pick one or more files from your phone's storage. The upload starts immediately and progress is shown at the top of the screen.</p>

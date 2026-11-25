@@ -1,2 +1,3 @@
 • Añadido soporte de OSC 52, se activa en los ajustes del host.
 • Mejor historial del terminal en sesiones mosh, hasta donde mosh lo permite.
+• En el navegador SFTP, toca una carpeta de la ruta para saltar allí, o escribe la ruta a mano.

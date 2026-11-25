@@ -183,6 +183,7 @@ module.exports = {
             <p>Il file manager SFTP ti permette di navigare, caricare, scaricare, rinominare ed eliminare file sul server direttamente dal telefono. Aprilo dalla schermata degli host con <strong>File</strong> nel menu dell'host.</p>
             <h3>Navigazione</h3>
             <p>Tocca una cartella per aprirla. Usa la freccia indietro o tocca qualsiasi segmento della barra del percorso per risalire nell'albero delle directory. Toccando un file si apre quello che puoi farci: scaricare, aprire nell'editor, rinominare, eliminare.</p>
+            <p>Il percorso si può anche scrivere: la matita in fondo alla barra lo trasforma in un campo. Una <code>~</code> iniziale è la tua home, un nome da solo parte dalla cartella in cui sei e <code>..</code> risale di un livello, come in una shell. Se quello che hai scritto non è una cartella non si muove niente e ti viene detto perché.</p>
             <p>I link simbolici sono mostrati con un piccolo badge a forma di catena. Toccare un link simbolico naviga verso la sua destinazione: se punta a una cartella la si entra, se punta a un file si comporta come un file normale.</p>
             <h3>Caricamento file</h3>
             <p>Tocca il pulsante di <strong>caricamento</strong> (↑) per scegliere uno o più file dallo storage del telefono. Il caricamento inizia immediatamente e il progresso viene mostrato in cima alla schermata.</p>
