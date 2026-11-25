@@ -307,6 +307,10 @@
     <string name="sftp_upload_file_cd">Завантажити файл</string>
     <string name="sftp_download_cd">Завантажити</string>
     <string name="sftp_empty_directory">Порожня директорія</string>
+    <string name="sftp_path_edit_cd">Змінити шлях</string>
+    <string name="sftp_path_cancel_cd">Скасувати</string>
+    <string name="sftp_path_go_cd">Перейти за цим шляхом</string>
+    <string name="sftp_not_a_directory">Це не каталог</string>
     <string name="sftp_disconnected">Відключено</string>
 
     <string name="sftp_downloading_label">Завантаження:</string>

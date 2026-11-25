@@ -309,6 +309,10 @@
     <string name="sftp_upload_file_cd">上传文件</string>
     <string name="sftp_download_cd">下载</string>
     <string name="sftp_empty_directory">空目录</string>
+    <string name="sftp_path_edit_cd">编辑路径</string>
+    <string name="sftp_path_cancel_cd">取消</string>
+    <string name="sftp_path_go_cd">转到此路径</string>
+    <string name="sftp_not_a_directory">不是目录</string>
     <string name="sftp_disconnected">已断开连接</string>
 
     <string name="sftp_downloading_label">正在下载：</string>

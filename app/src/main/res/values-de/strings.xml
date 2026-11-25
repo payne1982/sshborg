@@ -299,6 +299,10 @@
     <string name="sftp_upload_file_cd">Datei hochladen</string>
     <string name="sftp_download_cd">Herunterladen</string>
     <string name="sftp_empty_directory">Leeres Verzeichnis</string>
+    <string name="sftp_path_edit_cd">Pfad bearbeiten</string>
+    <string name="sftp_path_cancel_cd">Abbrechen</string>
+    <string name="sftp_path_go_cd">Zu diesem Pfad gehen</string>
+    <string name="sftp_not_a_directory">Kein Verzeichnis</string>
     <string name="sftp_disconnected">Getrennt</string>
 
     <string name="sftp_downloading_label">Herunterladen:</string>

@@ -299,6 +299,10 @@
     <string name="sftp_upload_file_cd">Enviar ficheiro</string>
     <string name="sftp_download_cd">Transferir</string>
     <string name="sftp_empty_directory">Diretório vazio</string>
+    <string name="sftp_path_edit_cd">Editar o caminho</string>
+    <string name="sftp_path_cancel_cd">Cancelar</string>
+    <string name="sftp_path_go_cd">Ir para este caminho</string>
+    <string name="sftp_not_a_directory">Não é uma pasta</string>
     <string name="sftp_disconnected">Desligado</string>
 
     <string name="sftp_downloading_label">A transferir:</string>

@@ -299,6 +299,10 @@
     <string name="sftp_upload_file_cd">Subir archivo</string>
     <string name="sftp_download_cd">Descargar</string>
     <string name="sftp_empty_directory">Directorio vacío</string>
+    <string name="sftp_path_edit_cd">Editar la ruta</string>
+    <string name="sftp_path_cancel_cd">Cancelar</string>
+    <string name="sftp_path_go_cd">Ir a esta ruta</string>
+    <string name="sftp_not_a_directory">No es una carpeta</string>
     <string name="sftp_disconnected">Desconectado</string>
 
     <string name="sftp_downloading_label">Descargando:</string>

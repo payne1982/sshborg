@@ -1445,6 +1445,20 @@ class SftpSession(
             modTimeSeconds = a.mTime,
         )
     }.getOrNull()
+
+    /**
+     * Whether [remotePath] is a directory, throwing the server's own answer when it is nothing.
+     *
+     * stat, not lstat: a symbolic link to a directory is a directory to walk into, which is how
+     * most homes reach the disk they are really on.
+     *
+     * Asked before going somewhere that was typed rather than tapped. [listDir] cannot answer
+     * this itself: `ls` of a file replies with that one file, and its last component is a glob, so
+     * a typed `*` lists its matches — both would land the browser in a folder that does not
+     * exist, with an upload button and a New folder button pointing into it.
+     */
+    fun isDirectory(remotePath: String): Boolean = op { it.stat(remotePath) }.isDir
+
     fun mkdir(remotePath: String)      = op { it.mkdir(remotePath) }
 
     /** Opens a second SFTP channel on the same authenticated session for background transfers. */

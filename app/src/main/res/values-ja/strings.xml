@@ -309,6 +309,10 @@
     <string name="sftp_upload_file_cd">ファイルをアップロード</string>
     <string name="sftp_download_cd">ダウンロード</string>
     <string name="sftp_empty_directory">空のディレクトリ</string>
+    <string name="sftp_path_edit_cd">パスを編集</string>
+    <string name="sftp_path_cancel_cd">キャンセル</string>
+    <string name="sftp_path_go_cd">このパスへ移動</string>
+    <string name="sftp_not_a_directory">ディレクトリではありません</string>
     <string name="sftp_disconnected">切断されました</string>
 
     <string name="sftp_downloading_label">ダウンロード中：</string>

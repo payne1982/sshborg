@@ -299,6 +299,10 @@
     <string name="sftp_upload_file_cd">Carica file</string>
     <string name="sftp_download_cd">Scarica</string>
     <string name="sftp_empty_directory">Cartella vuota</string>
+    <string name="sftp_path_edit_cd">Modifica percorso</string>
+    <string name="sftp_path_cancel_cd">Annulla</string>
+    <string name="sftp_path_go_cd">Vai a questo percorso</string>
+    <string name="sftp_not_a_directory">Non è una cartella</string>
     <string name="sftp_disconnected">Disconnesso</string>
 
     <string name="sftp_downloading_label">Download in corso:</string>

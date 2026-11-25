@@ -322,6 +322,10 @@
     <string name="sftp_upload_file_cd">Загрузить файл</string>
     <string name="sftp_download_cd">Скачать</string>
     <string name="sftp_empty_directory">Пустая папка</string>
+    <string name="sftp_path_edit_cd">Изменить путь</string>
+    <string name="sftp_path_cancel_cd">Отмена</string>
+    <string name="sftp_path_go_cd">Перейти по этому пути</string>
+    <string name="sftp_not_a_directory">Это не каталог</string>
     <string name="sftp_disconnected">Отключено</string>
 
     <string name="sftp_downloading_label">Скачивание:</string>
