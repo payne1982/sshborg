@@ -130,7 +130,10 @@ class StoreScreenshots {
     }
 
     @After fun putItBack() = runBlocking {
-        scenario.close()
+        // The arrangement above can skip the whole test (a device with hosts already on it), and
+        // then there is no activity to close: without this, the skip arrives as an
+        // UninitializedPropertyAccessException from here and hides the reason it was skipped.
+        if (::scenario.isInitialized) scenario.close()
         TestApp.app.appPreferences.setAllowScreenshots(false)
         TestApp.app.appPreferences.setNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         TestApp.app.appPreferences.setExtraKeysBarPinned(false)
