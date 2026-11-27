@@ -447,38 +447,7 @@ private fun HostItem(
                 onLongClick = { menuExpanded = true },
             ),
         headlineContent = { Text(host.label) },
-        supportingContent = {
-            // Both facts share the one line. A second line costs height on every row in the list
-            // and, because the item then becomes a three-line one, Material moves the leading icon
-            // to the top of it — so the price of saying "3 days ago" was a taller list with its
-            // icons out of line. The address yields first when there is not enough width, since
-            // the row's own name is already in the headline above it.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${host.username}@${host.hostname}:${host.port}",
-                    fontFamily = monoFont(),
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                // Only a host that has been connected has anything to say, and one that never has
-                // says nothing rather than saying "never".
-                host.lastConnected?.let { at ->
-                    val phrase = lastSeenPhrase(at)
-                    val spoken = stringResource(R.string.host_last_connected, phrase)
-                    Text(
-                        "  ·  $phrase",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalContentColor.current.copy(alpha = 0.7f),
-                        maxLines = 1,
-                        // What is read out is the whole sentence: on the screen the address beside
-                        // it supplies the context that a bare "3 days ago" is missing.
-                        modifier = Modifier.semantics { contentDescription = spoken },
-                    )
-                }
-            }
-        },
+        supportingContent = { HostSupportingLine(host) },
         leadingContent = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -601,6 +570,50 @@ private fun HostItem(
  * whenever a connection updates the row in the database and whenever the screen is entered, which
  * covers everything a minute of staring at the list could change.
  */
+/**
+ * The line under a host's name: where it is, and when it was last used.
+ *
+ * Both facts share one line. A second line costs height on every row in the list and, because
+ * the item then becomes a three-line one, Material moves the leading icon to the top of it — so
+ * the price of saying "3 days ago" was a taller list with its icons out of line. The address
+ * yields first when there is not enough width, since the row's own name is in the headline above.
+ *
+ * **The two are aligned by baseline, and that is load-bearing.** They are in different fonts —
+ * the address in the app's fixed-width one, the date in the body font — and two fonts centred
+ * against each other sit on different baselines. `ListItem` reads the first and last baseline of
+ * its supporting content, finds them apart, and lays the item out as a three-line one: 88dp
+ * instead of 72dp, an empty band under every host that has ever been connected to. Measured on
+ * the emulator at density 2.625: 231px against 189px.
+ */
+@Composable
+internal fun HostSupportingLine(host: HostEntity) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "${host.username}@${host.hostname}:${host.port}",
+            fontFamily = monoFont(),
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+        )
+        // Only a host that has been connected has anything to say, and one that never has says
+        // nothing rather than saying "never".
+        host.lastConnected?.let { at ->
+            val phrase = lastSeenPhrase(at)
+            val spoken = stringResource(R.string.host_last_connected, phrase)
+            Text(
+                "  ·  $phrase",
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalContentColor.current.copy(alpha = 0.7f),
+                maxLines = 1,
+                // What is read out is the whole sentence: on the screen the address beside it
+                // supplies the context that a bare "3 days ago" is missing.
+                modifier = Modifier.alignByBaseline().semantics { contentDescription = spoken },
+            )
+        }
+    }
+}
+
 @Composable
 private fun lastSeenPhrase(millis: Long): String =
     when (val seen = lastSeen(millis)) {
