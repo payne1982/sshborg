@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.sshborg.R
 import com.sshborg.data.ssh.SftpPaths
 
-/** At most two lines of crumbs; past that the front of the path is dropped. */
-private const val MAX_LINES = 2
+/** One line of crumbs; past that the front of the path is dropped. */
+private const val MAX_LINES = 1
 
 /**
  * The path, under the toolbar, as somewhere to go rather than something to read.
@@ -44,6 +44,9 @@ private const val MAX_LINES = 2
  * can be walked back up in one go — and the scroll positions of the folders in between survive,
  * since the browser already treats an ancestor as going up. And the whole bar turns into a text
  * field in place, for the paths no amount of tapping reaches quickly.
+ *
+ * One line: a second one was tried and is one too many above a list of files — it costs a row of
+ * the listing to show what the `…` already stands for.
  *
  * It replaces the path that used to be the toolbar's title, where it was one line ellipsized at
  * the END — which cut off the folder you were in, the only part of a path that cannot be guessed
@@ -223,11 +226,13 @@ private fun AncestorsCrumb(labels: List<String>, targets: List<String>, onJump: 
  */
 @Composable
 private fun Crumb(label: String, onClick: () -> Unit) {
+    // No padding across: the crumbs have to abut, or the separators read as spaces and the path
+    // comes out as "/ home/ payne". The slash of each crumb is what divides them.
     Box(
         Modifier
             .clip(RoundedCornerShape(4.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 9.dp),
+            .padding(vertical = 9.dp),
     ) {
         Text(
             label,
