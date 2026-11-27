@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import android.content.ClipData
 import kotlinx.coroutines.launch
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -32,6 +31,7 @@ import com.sshborg.data.db.SshKeyEntity
 import com.sshborg.isTouchless
 import com.sshborg.ui.common.ScrollingDialogBody
 import com.sshborg.ui.common.TvTapField
+import com.sshborg.ui.common.monoFont
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,7 +181,7 @@ private fun KeyItem(
                 Column {
                     Text(
                         key.keyType,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = monoFont(),
                         style = MaterialTheme.typography.bodySmall
                     )
                     // Nothing can be done about it from here — the passphrase is only ever
@@ -236,7 +236,7 @@ private fun KeyItem(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         key.publicKey,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = monoFont(),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.height(8.dp))
@@ -387,7 +387,7 @@ private fun ImportKeyDialog(
                         onValueChange = { onPemChange(it); clearErrors() },
                         label = { Text(stringResource(R.string.keys_import_pem_label)) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
-                        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace),
+                        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = monoFont()),
                         maxLines = 8,
                         isError = pemError.isNotEmpty(),
                         supportingText = if (pemError.isEmpty()) null else {

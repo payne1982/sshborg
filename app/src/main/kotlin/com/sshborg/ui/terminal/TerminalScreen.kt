@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardActions
@@ -71,6 +70,7 @@ import com.sshborg.ui.common.hideKeyboard
 import com.sshborg.ui.common.ProblemContent
 import com.sshborg.ui.common.ServerBanner
 import com.sshborg.ui.common.ForwardNotice
+import com.sshborg.ui.common.monoFont
 import kotlinx.coroutines.delay
 
 /** How long the auto-hiding title bar stays down after the tap that called it. */
@@ -1082,7 +1082,7 @@ private fun MoshFailedDialog(
                                     .verticalScroll(rememberScrollState())
                                     .padding(8.dp),
                                 style = MaterialTheme.typography.bodySmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = monoFont(),
                             )
                         }
                     }

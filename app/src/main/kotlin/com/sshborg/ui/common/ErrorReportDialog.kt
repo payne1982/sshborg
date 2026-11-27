@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sshborg.R
@@ -159,7 +158,7 @@ private fun FailureRow(failure: FileFailure) {
                         failure.detail.trimEnd(),
                         modifier = Modifier.fillMaxWidth().padding(8.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = monoFont(),
                     )
                 }
             }

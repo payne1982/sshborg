@@ -21,7 +21,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -29,6 +28,7 @@ import com.sshborg.R
 import com.sshborg.data.db.GroupEntity
 import com.sshborg.isTouchless
 import com.sshborg.ui.common.TvTapField
+import com.sshborg.ui.common.monoFont
 
 /**
  * Classic gradient color picker (saturation/brightness square + hue bar) with
@@ -184,7 +184,7 @@ fun ColorPickerContent(color: Int, onColorChange: (Int) -> Unit) {
             )
             Text(
                 String.format("#%06X", color and 0xFFFFFF),
-                fontFamily = FontFamily.Monospace,
+                fontFamily = monoFont(),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

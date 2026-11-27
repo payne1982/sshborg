@@ -33,7 +33,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
@@ -49,6 +48,7 @@ import com.sshborg.data.db.HostEntity
 import com.sshborg.isTouchless
 import com.sshborg.ui.common.onMenuKey
 import com.sshborg.service.SessionManager
+import com.sshborg.ui.common.monoFont
 import java.text.DateFormat
 import java.util.Date
 
@@ -456,7 +456,7 @@ private fun HostItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${host.username}@${host.hostname}:${host.port}",
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = monoFont(),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
