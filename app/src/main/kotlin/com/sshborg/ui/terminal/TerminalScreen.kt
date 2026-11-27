@@ -202,7 +202,10 @@ fun TerminalScreen(
 
     var ctrlActive by remember { mutableStateOf(false) }
     var altActive  by remember { mutableStateOf(false) }
-    var wordMode   by remember { mutableStateOf(false) }
+    // Ctrl and Alt are momentary and belong to the screen; word mode belongs to the session, or
+    // it is off again every time the terminal has been in the background. See
+    // [SessionManager.ActiveSession.wordMode].
+    val wordMode = currentSession?.wordMode == true
 
     val sendInput: (ByteArray) -> Unit = { bytes ->
         val out = when {
@@ -472,7 +475,9 @@ fun TerminalScreen(
                         view.onTapConfirmed        = { barTick++; barShown = true }
                         vm.onNeedsRedraw           = { view.postInvalidate() }
                         terminalView               = view
-                        view.wordMode              = wordMode
+                        // Without asking for the keyboard: this assignment is also how the
+                        // mode is put back onto a view built on the way back from the background.
+                        view.setWordMode(wordMode, askForKeyboard = false)
                         // Re-read on every recomposition, not inside onResize: the bar is measured
                         // a frame after the terminal, and no resize follows to ask again.
                         vm.rowsUnderTitleBar =
@@ -547,7 +552,11 @@ fun TerminalScreen(
                             keyboardVisible  = imeVisible,
                             onCtrlToggle     = { ctrlActive = !ctrlActive },
                             onAltToggle      = { altActive  = !altActive  },
-                            onWordModeToggle = { wordMode   = !wordMode   },
+                            onWordModeToggle = {
+                                // The view first, so the IME is restarted by the press itself.
+                                terminalView?.setWordMode(!wordMode, askForKeyboard = true)
+                                vm.setWordMode(!wordMode)
+                            },
                             onPinToggle      = { vm.toggleExtraBarPinned() },
                             onKeyboardToggle = {
                                 if (imeVisible) hideKeyboard(rootView)

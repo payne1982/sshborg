@@ -229,7 +229,10 @@ private fun RowScope.ExtraKeyItem(
                 onClick = click(state.onPinToggle),
             )
             BarAction.WORD_MODE -> IconKey(
-                Icons.Filled.Spellcheck, null, modifier, active = highlighted || state.wordMode, hPad = hPad,
+                // Named like every other key on the bar: it was the one left without a label,
+                // which left a screen reader with a button that says nothing.
+                Icons.Filled.Spellcheck, stringResource(R.string.extra_key_action_word_mode),
+                modifier, active = highlighted || state.wordMode, hPad = hPad,
                 onClick = click(state.onWordModeToggle),
             )
             BarAction.KEYBOARD -> IconKey(

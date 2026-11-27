@@ -102,6 +102,16 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     fun forwardsReported() { _forwards.value = emptyList() }
 
     /**
+     * Remembers word mode for as long as the session lives. See [SessionManager.ActiveSession]:
+     * the screen's own state does not survive the terminal leaving the composition, and nothing
+     * about this belongs in the database.
+     */
+    fun setWordMode(on: Boolean) {
+        val id = sessionId ?: return
+        sessionManager.update(id) { it.copy(wordMode = on) }
+    }
+
+    /**
      * Where the terminal's bytes come from. Separate from [shellSession] on purpose: the SSH
      * session carries SFTP, port forwarding, the agent and the shell history, and it stays even
      * when the terminal itself is riding something else.

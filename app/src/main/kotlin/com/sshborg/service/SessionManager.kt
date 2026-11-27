@@ -32,6 +32,16 @@ class SessionManager {
          */
         val transport: TerminalTransport? = null,
         val emulator: TerminalEmulator? = null,
+        /**
+         * Whether the keyboard is in word mode for this session.
+         *
+         * Here rather than in the screen's own state because that state is dropped whenever the
+         * terminal leaves the composition — going to the background and coming back is enough —
+         * and the mode was then off again without anyone turning it off. Here rather than on the
+         * host row because it is deliberately **not** a setting: it lasts as long as the session
+         * and no longer, which is what was asked for.
+         */
+        val wordMode: Boolean = false,
         // Terminal suggestion state — cached here so it survives the ViewModel
         // being recreated when switching between sibling tabs.
         val commandHistory: List<String> = emptyList(),
