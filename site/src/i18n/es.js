@@ -722,7 +722,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code> para habilitar el reenvío del agente SSH. Por defecto: <code>false</code>.</li>
                 <li><code>jumpMode</code> — <code>"simple"</code> (usa el texto de <code>jumpHosts</code>) o <code>"host_list"</code> (usa IDs internos de SSHBorg). Usa <code>"simple"</code> al crear el archivo manualmente.</li>
                 <li><code>jumpHosts</code> — jump hosts separados por comas en formato <code>[usuario@]host[:puerto]</code>. Solo se usa cuando <code>jumpMode</code> es <code>"simple"</code>.</li>
-                <li><code>portForwardings</code> — reglas de reenvío de puerto local separadas por saltos de línea en sintaxis SSH <code>-L</code>, p. ej. <code>"8080:localhost:8080"</code>.</li>
+                <li><code>portForwardings</code> — reglas de reenvío separadas por saltos de línea en sintaxis SSH, <code>-L</code> (por defecto) o <code>-R</code>, p. ej. <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>.</li>
                 <li><code>sftpStartMode</code> — directorio de inicio SFTP: <code>"last"</code> (recordar el último visitado), <code>"fixed"</code> (usar siempre <code>sftpStartDir</code>), <code>"home"</code> (directorio principal del servidor). Por defecto: <code>"last"</code>.</li>
                 <li><code>sftpStartDir</code> — ruta a usar cuando <code>sftpStartMode</code> es <code>"fixed"</code>.</li>
                 <li><code>sftpShowHidden</code> — <code>true</code> para mostrar los archivos ocultos (dotfiles, nombres que empiezan por ".") en el explorador SFTP de este host. Predeterminado <code>false</code>.</li>

@@ -724,7 +724,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code>, чтобы включить проброс SSH-агента. По умолчанию <code>false</code>.</li>
                 <li><code>jumpMode</code> — <code>"simple"</code> (использовать текст <code>jumpHosts</code>) или <code>"host_list"</code> (использовать внутренние идентификаторы хостов SSHBorg). При создании файла вручную используйте <code>"simple"</code>.</li>
                 <li><code>jumpHosts</code> — промежуточные хосты через запятую в формате <code>[user@]host[:port]</code>. Используется только когда <code>jumpMode</code> равен <code>"simple"</code>.</li>
-                <li><code>portForwardings</code> — правила локального проброса портов, по одному на строку, в синтаксисе SSH <code>-L</code>, например <code>"8080:localhost:8080"</code>.</li>
+                <li><code>portForwardings</code> — правила проброса портов, по одному на строку, в синтаксисе SSH — <code>-L</code> (по умолчанию) или <code>-R</code>, например <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>.</li>
                 <li><code>sftpStartMode</code> — начальный каталог SFTP: <code>"last"</code> (запоминать последний посещённый), <code>"fixed"</code> (всегда использовать <code>sftpStartDir</code>), <code>"home"</code> (домашний каталог на сервере). По умолчанию <code>"last"</code>.</li>
                 <li><code>sftpStartDir</code> — путь, используемый когда <code>sftpStartMode</code> равен <code>"fixed"</code>.</li>
                 <li><code>sftpShowHidden</code> — <code>true</code>, чтобы показывать скрытые файлы (dotfiles, имена, начинающиеся с ".") в браузере SFTP этого хоста. По умолчанию <code>false</code>.</li>

@@ -150,8 +150,8 @@
     <string name="host_jump_mosh_password_unused">Gespeichertes Passwort wird ignoriert</string>
     <string name="host_section_port_forwarding">Port-Weiterleitung</string>
     <string name="host_field_port_forwarding">Weiterleitungsregeln (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">Eine Regel pro Zeile: [lokalPort:remoteHost:remotePort] oder [bind:lokalPort:remoteHost:remotePort]. Optionales -L-Präfix.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">Eine Regel pro Zeile: [Adresse:]Port:Host:HostPort. -L (Standard) lauscht auf dem Telefon, -R auf dem Server. Ohne Adresse nur Loopback.</string>
     <string name="host_section_start_directory">SFTP: Startverzeichnis</string>
     <string name="host_start_mode_last">Zuletzt besuchter Ordner</string>
     <string name="host_start_mode_fixed">Festes Verzeichnis</string>

@@ -1161,7 +1161,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code> でSSHエージェント転送を有効化。デフォルト：<code>false</code>。</li>
                 <li><code>jumpMode</code> — <code>"simple"</code>（<code>jumpHosts</code>のテキストを使用）または <code>"host_list"</code>（SSHBorgの内部ホストIDを使用）。手動作成時は <code>"simple"</code> を使用してください。</li>
                 <li><code>jumpHosts</code> — <code>[ユーザー@]ホスト[:ポート]</code> 形式のカンマ区切りの踏み台ホスト。<code>jumpMode</code> が <code>"simple"</code> のときのみ使用。</li>
-                <li><code>portForwardings</code> — SSH <code>-L</code> 構文による改行区切りのローカルポート転送ルール（例：<code>"8080:localhost:8080"</code>）。</li>
+                <li><code>portForwardings</code> — SSH 構文による改行区切りの転送ルール。<code>-L</code>（既定）または <code>-R</code>（例：<code>"8080:localhost:8080\n-R 9000:localhost:3000"</code>）。</li>
                 <li><code>sftpStartMode</code> — SFTPの開始ディレクトリ：<code>"last"</code>（最後に訪問したディレクトリを記憶）、<code>"fixed"</code>（常に <code>sftpStartDir</code> を使用）、<code>"home"</code>（サーバーのホームディレクトリ）。デフォルト：<code>"last"</code>。</li>
                 <li><code>sftpStartDir</code> — <code>sftpStartMode</code> が <code>"fixed"</code> のときに使用するパス。</li>
                 <li><code>sftpShowHidden</code> — <code>true</code> でこのホストの SFTP ブラウザに隠しファイル（ドットファイル、"." で始まる名前）を表示します。既定は <code>false</code>。</li>

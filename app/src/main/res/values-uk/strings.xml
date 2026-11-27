@@ -156,8 +156,8 @@
     <string name="host_jump_mosh_password_unused">Збережений пароль ігнорується</string>
     <string name="host_section_port_forwarding">Переадресація портів</string>
     <string name="host_field_port_forwarding">Правила переадресації (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">Одне правило на рядок: [локПорт:хостВіддалений:портВіддалений] або [bind:локПорт:хостВіддалений:портВіддалений]. Префікс -L необов\'язковий.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">Одне правило на рядок: [адреса:]порт:хост:портХоста. -L (типово) слухає на телефоні, -R — на сервері. Без адреси — лише loopback.</string>
     <string name="host_section_start_directory">SFTP: Початковий каталог</string>
     <string name="host_start_mode_last">Остання відвідана папка</string>
     <string name="host_start_mode_fixed">Фіксована папка</string>

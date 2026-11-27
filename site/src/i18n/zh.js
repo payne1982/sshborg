@@ -724,7 +724,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code> 启用 SSH 代理转发。默认值：<code>false</code>。</li>
                 <li><code>jumpMode</code> — <code>"simple"</code>（使用 <code>jumpHosts</code> 文本）或 <code>"host_list"</code>（使用 SSHBorg 内部主机 ID）。手动创建文件时请使用 <code>"simple"</code>。</li>
                 <li><code>jumpHosts</code> — 以逗号分隔的跳板机列表，格式为 <code>[用户名@]主机[:端口]</code>。仅在 <code>jumpMode</code> 为 <code>"simple"</code> 时使用。</li>
-                <li><code>portForwardings</code> — 以换行符分隔的本地端口转发规则，使用 SSH <code>-L</code> 语法，例如 <code>"8080:localhost:8080"</code>。</li>
+                <li><code>portForwardings</code> — 以换行符分隔的转发规则，使用 SSH 语法，<code>-L</code>（默认）或 <code>-R</code>，例如 <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>。</li>
                 <li><code>sftpStartMode</code> — SFTP 起始目录：<code>"last"</code>（记住上次访问的目录）、<code>"fixed"</code>（始终使用 <code>sftpStartDir</code>）、<code>"home"</code>（服务器主目录）。默认值：<code>"last"</code>。</li>
                 <li><code>sftpStartDir</code> — 当 <code>sftpStartMode</code> 为 <code>"fixed"</code> 时使用的路径。</li>
                 <li><code>sftpShowHidden</code> — <code>true</code> 时在该主机的 SFTP 浏览器中显示隐藏文件（点文件，以 "." 开头的名称）。默认 <code>false</code>。</li>

@@ -150,8 +150,8 @@
     <string name="host_jump_mosh_password_unused">保存的密码将被忽略</string>
     <string name="host_section_port_forwarding">端口转发</string>
     <string name="host_field_port_forwarding">转发规则（-L）</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">每行一条规则：[本地端口:远程主机:远程端口] 或 [绑定地址:本地端口:远程主机:远程端口]。可加 -L 前缀。</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">每行一条规则：[地址:]端口:主机:主机端口。-L（默认）在手机上监听，-R 在服务器上监听。不写地址则仅限回环。</string>
     <string name="host_section_start_directory">SFTP：起始目录</string>
     <string name="host_start_mode_last">上次访问的目录</string>
     <string name="host_start_mode_fixed">固定目录</string>

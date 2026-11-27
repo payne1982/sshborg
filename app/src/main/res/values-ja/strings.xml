@@ -150,8 +150,8 @@
     <string name="host_jump_mosh_password_unused">保存したパスワードは使われません</string>
     <string name="host_section_port_forwarding">ポートフォワーディング</string>
     <string name="host_field_port_forwarding">転送ルール（-L）</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">1行1ルール：[ローカルポート:リモートホスト:リモートポート] または [バインドアドレス:ローカルポート:リモートホスト:リモートポート]。-L プレフィックスは省略可。</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">1行1ルール：[アドレス:]ポート:ホスト:ホストポート。-L（既定）はこの端末で、-R はサーバーで待ち受けます。アドレスなしはループバックのみ。</string>
     <string name="host_section_start_directory">SFTP：開始ディレクトリ</string>
     <string name="host_start_mode_last">前回のフォルダ</string>
     <string name="host_start_mode_fixed">固定フォルダ</string>

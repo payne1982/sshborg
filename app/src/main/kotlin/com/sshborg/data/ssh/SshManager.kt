@@ -636,10 +636,23 @@ object SshManager {
         // keepalives existed until 2026-09 — silently stopped every probe from ever being sent,
         // and a half-dead connection was then never detected.
 
-        // Activate local port-forwarding rules (-L).
+        // Activate the forwarding rules.
         guard.at("setting up port forwarding")
         for (pf in params.portForwardings) {
-            session.setPortForwardingL(pf.bindAddress, pf.localPort, pf.remoteHost, pf.remotePort)
+            when (pf.direction) {
+                // JSch binds a null address to 0.0.0.0 here (PortWatcher's own default), so
+                // loopback is named rather than left out: a rule with no bind address must not
+                // put a port of somebody's server on the Wi-Fi.
+                ForwardDirection.LOCAL -> session.setPortForwardingL(
+                    pf.bindAddress ?: "127.0.0.1", pf.bindPort, pf.targetHost, pf.targetPort,
+                )
+                // Here null is already loopback — ChannelForwardedTCPIP turns it into
+                // "localhost", which is also what sshd does with a `-R` that names no address
+                // unless GatewayPorts says otherwise. `*` is how the user asks for more.
+                ForwardDirection.REMOTE -> session.setPortForwardingR(
+                    pf.bindAddress, pf.bindPort, pf.targetHost, pf.targetPort,
+                )
+            }
         }
 
         return SessionResult(session, dialled, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates)

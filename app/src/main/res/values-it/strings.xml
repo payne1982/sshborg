@@ -150,8 +150,8 @@
     <string name="host_jump_mosh_password_unused">Password salvata ignorata</string>
     <string name="host_section_port_forwarding">Port Forwarding</string>
     <string name="host_field_port_forwarding">Regole di forwarding (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">Una regola per riga: [portaLocale:hostRemoto:portaRemota] oppure [bind:portaLocale:hostRemoto:portaRemota]. Prefisso -L facoltativo.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">Una regola per riga: [indirizzo:]porta:host:portaHost. -L (predefinito) ascolta sul telefono, -R sul server. Senza indirizzo, solo loopback.</string>
     <string name="host_section_start_directory">SFTP: Cartella iniziale</string>
     <string name="host_start_mode_last">Ultima cartella visitata</string>
     <string name="host_start_mode_fixed">Cartella fissa</string>
