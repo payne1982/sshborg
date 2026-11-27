@@ -154,8 +154,8 @@
     <string name="host_port_forwarding_supporting">Una regola per riga: [indirizzo:]porta:host:portaHost. -L (predefinito) ascolta sul telefono, -R sul server. Senza indirizzo, solo loopback.</string>
     <string name="forward_report_title">Port forwarding</string>
     <plurals name="forward_not_opened">
-        <item quantity="one">%d regola di forwarding non si è aperta</item>
-        <item quantity="other">%d regole di forwarding non si sono aperte</item>
+        <item quantity="one">%d tunnel non si è aperto</item>
+        <item quantity="other">%d tunnel non si sono aperti</item>
     </plurals>
     <string name="host_section_start_directory">SFTP: Cartella iniziale</string>
     <string name="host_start_mode_last">Ultima cartella visitata</string>

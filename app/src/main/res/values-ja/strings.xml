@@ -154,7 +154,7 @@
     <string name="host_port_forwarding_supporting">1行1ルール：[アドレス:]ポート:ホスト:ホストポート。-L（既定）はこの端末で、-R はサーバーで待ち受けます。アドレスなしはループバックのみ。</string>
     <string name="forward_report_title">ポート転送</string>
     <plurals name="forward_not_opened">
-        <item quantity="other">転送ルール %d 件が開けませんでした</item>
+        <item quantity="other">トンネル %d 件が開けませんでした</item>
     </plurals>
     <string name="host_section_start_directory">SFTP：開始ディレクトリ</string>
     <string name="host_start_mode_last">前回のフォルダ</string>

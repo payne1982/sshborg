@@ -1,4 +1,4 @@
 • Aggiunto il supporto per OSC 52, da attivare nelle impostazioni dell'host.
 • Migliorata la gestione dello storico nei terminali con mosh, per quanto possibile.
 • Nel browser SFTP, tocca una cartella del percorso per saltarci o scrivi il percorso a mano.
-• Il port forwarding ora fa anche -R, e una regola che non si apre non si porta più via la connessione.
+• Il port forwarding ora fa anche -R, e un tunnel che non si apre non si porta più via la connessione.

@@ -159,8 +159,8 @@
     <string name="host_port_forwarding_supporting">One rule per line: [bindAddr:]port:host:hostPort. -L (the default) listens on the phone, -R on the server. No bind address means loopback.</string>
     <string name="forward_report_title">Port forwarding</string>
     <plurals name="forward_not_opened">
-        <item quantity="one">%d forwarding rule did not open</item>
-        <item quantity="other">%d forwarding rules did not open</item>
+        <item quantity="one">%d tunnel did not open</item>
+        <item quantity="other">%d tunnels did not open</item>
     </plurals>
     <string name="host_section_start_directory">SFTP: Starting Directory</string>
     <string name="host_start_mode_last">Last visited folder</string>
