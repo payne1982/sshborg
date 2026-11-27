@@ -2,3 +2,4 @@
 • Besserer Terminalverlauf in mosh-Sitzungen, soweit mosh es zulässt.
 • Im SFTP-Browser auf einen Ordner im Pfad tippen, um dorthin zu springen, oder den Pfad selbst schreiben.
 • Portweiterleitung kann jetzt auch -R, und ein Tunnel, der nicht öffnet, reißt die Verbindung nicht mehr mit.
+• Überall dieselbe dicktengleiche Schrift statt der des jeweiligen Telefons.
