@@ -70,6 +70,7 @@ import com.sshborg.data.ssh.MoshUnavailable
 import com.sshborg.ui.common.hideKeyboard
 import com.sshborg.ui.common.ProblemContent
 import com.sshborg.ui.common.ServerBanner
+import com.sshborg.ui.common.ForwardNotice
 import kotlinx.coroutines.delay
 
 /** How long the auto-hiding title bar stays down after the tap that called it. */
@@ -392,6 +393,13 @@ fun TerminalScreen(
             }
         }
     }
+
+    // A forwarding rule that did not open: said once, here, where the session was asked for.
+    ForwardNotice(
+        outcomes = vm.forwards.collectAsState().value,
+        snackbarHostState = snackbarHostState,
+        onShown = vm::forwardsReported,
+    )
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),

@@ -54,6 +54,9 @@ import com.sshborg.data.ssh.SftpEntry
 import com.sshborg.service.BackgroundTransfer
 import com.sshborg.ui.common.ProblemContent
 import com.sshborg.ui.common.ServerBanner
+import com.sshborg.ui.common.ErrorReport
+import com.sshborg.ui.common.ErrorReportDialog
+import com.sshborg.ui.common.ForwardNotice
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -562,6 +565,14 @@ fun SftpScreen(
     }
 
     vm.report.collectAsState().value?.let { ErrorReportDialog(it, onDismiss = vm::dismissReport) }
+
+    // A forwarding rule that did not open. The file browser opens the host's rules too, so it is
+    // as likely as the terminal to be the screen that has to say so.
+    ForwardNotice(
+        outcomes = vm.forwards.collectAsState().value,
+        snackbarHostState = snackbarHostState,
+        onShown = vm::forwardsReported,
+    )
 
     when (val e = editor) {
         is EditorState.Unsupported -> EditorUnsupportedDialog(

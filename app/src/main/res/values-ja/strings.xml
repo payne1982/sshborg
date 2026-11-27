@@ -152,6 +152,10 @@
     <string name="host_field_port_forwarding">転送ルール（-L）</string>
     <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
     <string name="host_port_forwarding_supporting">1行1ルール：[アドレス:]ポート:ホスト:ホストポート。-L（既定）はこの端末で、-R はサーバーで待ち受けます。アドレスなしはループバックのみ。</string>
+    <string name="forward_report_title">ポート転送</string>
+    <plurals name="forward_not_opened">
+        <item quantity="other">転送ルール %d 件が開けませんでした</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP：開始ディレクトリ</string>
     <string name="host_start_mode_last">前回のフォルダ</string>
     <string name="host_start_mode_fixed">固定フォルダ</string>

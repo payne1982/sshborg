@@ -152,6 +152,11 @@
     <string name="host_field_port_forwarding">Regras de encaminhamento (-L)</string>
     <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
     <string name="host_port_forwarding_supporting">Uma regra por linha: [endereço:]porta:host:portaHost. -L (predefinido) escuta no telemóvel, -R no servidor. Sem endereço, apenas loopback.</string>
+    <string name="forward_report_title">Reencaminhamento de portas</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d regra de reencaminhamento não abriu</item>
+        <item quantity="other">%d regras de reencaminhamento não abriram</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP: Diretório inicial</string>
     <string name="host_start_mode_last">Última pasta visitada</string>
     <string name="host_start_mode_fixed">Pasta fixa</string>

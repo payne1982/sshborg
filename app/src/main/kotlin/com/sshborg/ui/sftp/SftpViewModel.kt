@@ -24,6 +24,8 @@ import com.sshborg.service.TransferTask
 import com.sshborg.ui.editor.EDITOR_MAX_BYTES
 import com.sshborg.ui.editor.EditorState
 import com.sshborg.ui.editor.TextFile
+import com.sshborg.ui.common.ErrorReport
+import com.sshborg.ui.common.ErrorReportDialog
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -455,6 +457,16 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
 
     fun resolveMoveConflict(decision: MoveDecision) { moveDecision.tryEmit(decision) }
 
+    /**
+     * What became of the host's forwarding rules, for the screen to report once. The file
+     * browser opens them too — a host's rules belong to the host, not to the terminal — so it
+     * is also the screen that has to explain a rule that did not open. See [ForwardOutcome].
+     */
+    private val _forwards = MutableStateFlow<List<ForwardOutcome>>(emptyList())
+    val forwards: StateFlow<List<ForwardOutcome>> = _forwards.asStateFlow()
+
+    fun forwardsReported() { _forwards.value = emptyList() }
+
     private val _hostLabel = MutableStateFlow("")
     /**
      * The host this session is on, which is the screen's title now that the path has a bar of its
@@ -629,6 +641,7 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
                 val session = result.getOrNull()
                 if (session != null) {
                     sftpSession = session
+                    _forwards.value = session.forwards
                     sessionManager.update(id) { it.copy(sftpSession = session, status = SessionManager.Status.Connected) }
                     val saved = hostDao.getById(hostId) ?: host
                     val pinned = KnownHosts.replacing(saved.knownHostsEntry, session.hostKeyLine)

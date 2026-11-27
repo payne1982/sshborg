@@ -1,4 +1,4 @@
 • Added OSC 52 support, switched on per host in the host settings.
 • Better terminal history in mosh sessions, as far as mosh allows.
 • In the SFTP browser, tap a folder in the path to jump there, or write the path by hand.
-• Port forwarding now does -R as well, not only -L.
+• Port forwarding now does -R as well, and a rule that cannot open no longer takes the connection with it.

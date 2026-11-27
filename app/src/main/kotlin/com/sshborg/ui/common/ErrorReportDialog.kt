@@ -1,4 +1,4 @@
-package com.sshborg.ui.sftp
+package com.sshborg.ui.common
 
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -39,12 +39,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sshborg.R
 import com.sshborg.service.FileFailure
-import com.sshborg.ui.common.FocusOutlinedButton
-import com.sshborg.ui.common.ScrollingDialogBody
 
 /**
- * What went wrong in one SFTP operation: a single file, a batch, or a background transfer.
- * [notAttempted] names the files a lost connection never reached.
+ * What went wrong, as a list of named failures with reasons: the files of one SFTP operation,
+ * the forwarding rules of a session, anything with more than one way to fail at once.
+ * [notAttempted] names the files a lost connection never reached, and is SFTP's alone.
+ *
+ * It lives in `common` rather than with SFTP, where it was written, because the second caller
+ * arrived: a list of reasons that can be read at leisure and copied into an issue is not a
+ * property of file transfers.
  */
 data class ErrorReport(
     val title: String,

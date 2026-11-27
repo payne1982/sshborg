@@ -300,7 +300,7 @@ object SshManager {
         onHostKeyVerify: (hostname: String, fingerprint: String, keyLine: String, changed: Boolean) -> Boolean,
     ): ShellSession = guardedConnect(params, onHostKeyVerify, onPasswordNeeded) { guard -> runInterruptible {
 
-        val (session, dialled, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates) = createSession(params, guard)
+        val (session, dialled, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, forwards) = createSession(params, guard)
 
         val channel = session.openChannel("shell") as ChannelShell
         channel.setPtyType(termType)
@@ -324,7 +324,7 @@ object SshManager {
         channel.connect(10_000)
 
         val hostKeyLine = buildKnownHostsLine(session.hostKey)
-        ShellSession(session, channel, channelInput, channelOutput, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, dialled)
+        ShellSession(session, channel, channelInput, channelOutput, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, dialled, forwards)
     } }
 
     /**
@@ -337,7 +337,7 @@ object SshManager {
     ): SftpSession = guardedConnect(params, onHostKeyVerify, onPasswordNeeded) { guard ->
 
         // SFTP has no use for the address it was dialled at; only mosh does.
-        val (session, _, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates) =
+        val (session, _, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, forwards) =
             runInterruptible { createSession(params, guard) }
 
         val channel = runInterruptible {
@@ -355,7 +355,7 @@ object SshManager {
             throw guard.timeoutError
         }
         val hostKeyLine = buildKnownHostsLine(session.hostKey)
-        SftpSession(session, channel, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, homePath)
+        SftpSession(session, channel, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, homePath, forwards)
     }
 
     private data class SessionResult(
@@ -374,6 +374,8 @@ object SshManager {
          * The caller should persist each keyLine to the corresponding HostEntity.
          */
         val newJumpHostKeyUpdates: List<Pair<Long, String>>,
+        /** What became of each forwarding rule. See [ForwardOutcome]. */
+        val forwards: List<ForwardOutcome>,
     )
 
     /**
@@ -636,9 +638,33 @@ object SshManager {
         // keepalives existed until 2026-09 — silently stopped every probe from ever being sent,
         // and a half-dead connection was then never detected.
 
-        // Activate the forwarding rules.
+        // Activate the forwarding rules. Each one answers for itself: see [ForwardOutcome].
         guard.at("setting up port forwarding")
-        for (pf in params.portForwardings) {
+        val forwards = params.portForwardings.map { pf -> openForward(session, params, pf) }
+
+        return SessionResult(session, dialled, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, forwards)
+    }
+
+    /** See [ForwardRegistry]: what this process already has listening. */
+    private val forwardRegistry = ForwardRegistry()
+
+    private fun hostKeyOf(params: SshConnectionParams) =
+        "${params.username}@${params.hostname}:${params.port}"
+
+    /**
+     * Activates one rule and says what became of it. Nothing thrown here reaches the connection:
+     * a rule is a wish about a port, not a condition of the login. See [ForwardOutcome].
+     */
+    private fun openForward(
+        session: Session,
+        params: SshConnectionParams,
+        pf: PortForwarding,
+    ): ForwardOutcome {
+        val host = hostKeyOf(params)
+        if (forwardRegistry.alreadyOpen(host, pf)) {
+            return ForwardOutcome(pf, ForwardOutcome.State.ALREADY_OPEN)
+        }
+        return runCatching {
             when (pf.direction) {
                 // JSch binds a null address to 0.0.0.0 here (PortWatcher's own default), so
                 // loopback is named rather than left out: a rule with no bind address must not
@@ -653,9 +679,19 @@ object SshManager {
                     pf.bindAddress, pf.bindPort, pf.targetHost, pf.targetPort,
                 )
             }
-        }
-
-        return SessionResult(session, dialled, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates)
+        }.fold(
+            onSuccess = {
+                forwardRegistry.hold(host, pf) { session.isConnected }
+                ForwardOutcome(pf, ForwardOutcome.State.OPEN)
+            },
+            onFailure = { e ->
+                ForwardOutcome(
+                    pf,
+                    ForwardOutcome.State.FAILED,
+                    e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName,
+                )
+            },
+        )
     }
 
     /** JSch [Proxy] implementation that tunnels through an already-connected SSH [Session]. */
@@ -964,6 +1000,8 @@ class ShellSession(
      * half used rather than resolving the name a second time and hoping to agree.
      */
     val dialledAddress: String = hostname,
+    /** What became of each of the host's forwarding rules. See [ForwardOutcome]. */
+    val forwards: List<ForwardOutcome> = emptyList(),
 ) : com.sshborg.data.terminal.ShellChannel {
     override val inputStream: java.io.InputStream get() = channelInput
     override val isConnected get() = channel.isConnected && session.isConnected
@@ -1133,6 +1171,8 @@ class SftpSession(
     val newJumpHostKeyUpdates: List<Pair<Long, String>> = emptyList(),
     /** The working directory at the time the channel was opened (i.e. the user's home). */
     val homePath: String = "/",
+    /** What became of each of the host's forwarding rules. See [ForwardOutcome]. */
+    val forwards: List<ForwardOutcome> = emptyList(),
 ) {
     /**
      * The foreground channel. Replaced by [recycle] when it can no longer be trusted — see there.

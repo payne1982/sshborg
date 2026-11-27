@@ -162,6 +162,13 @@
     <string name="host_field_port_forwarding">Правила проброса (-L)</string>
     <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
     <string name="host_port_forwarding_supporting">По одному правилу на строку: [адрес:]порт:хост:портХоста. -L (по умолчанию) слушает на телефоне, -R — на сервере. Без адреса — только loopback.</string>
+    <string name="forward_report_title">Проброс портов</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d правило проброса не открылось</item>
+        <item quantity="few">%d правила проброса не открылись</item>
+        <item quantity="many">%d правил проброса не открылось</item>
+        <item quantity="other">%d правил проброса не открылось</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP: стартовая папка</string>
     <string name="host_start_mode_last">Последняя посещённая папка</string>
     <string name="host_start_mode_fixed">Фиксированная папка</string>

@@ -93,6 +93,15 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     private var shellSession: ShellSession? = null
 
     /**
+     * What became of the host's forwarding rules, for the screen to report — emptied once it
+     * has, so that coming back to this tab does not say it again. See [ForwardOutcome].
+     */
+    private val _forwards = MutableStateFlow<List<ForwardOutcome>>(emptyList())
+    val forwards: StateFlow<List<ForwardOutcome>> = _forwards.asStateFlow()
+
+    fun forwardsReported() { _forwards.value = emptyList() }
+
+    /**
      * Where the terminal's bytes come from. Separate from [shellSession] on purpose: the SSH
      * session carries SFTP, port forwarding, the agent and the shell history, and it stays even
      * when the terminal itself is riding something else.
@@ -538,6 +547,7 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                 val session = result.getOrNull()
                 if (session != null) {
                     shellSession = session
+                    _forwards.value = session.forwards
                     val em = _emulator.value
                     // Mosh when the machine being dialled asks for it and there is no chain left
                     // for SSH to walk. [target] is what makes that one test instead of two: it is

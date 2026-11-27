@@ -152,6 +152,11 @@
     <string name="host_field_port_forwarding">Weiterleitungsregeln (-L)</string>
     <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
     <string name="host_port_forwarding_supporting">Eine Regel pro Zeile: [Adresse:]Port:Host:HostPort. -L (Standard) lauscht auf dem Telefon, -R auf dem Server. Ohne Adresse nur Loopback.</string>
+    <string name="forward_report_title">Portweiterleitung</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d Weiterleitungsregel wurde nicht geöffnet</item>
+        <item quantity="other">%d Weiterleitungsregeln wurden nicht geöffnet</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP: Startverzeichnis</string>
     <string name="host_start_mode_last">Zuletzt besuchter Ordner</string>
     <string name="host_start_mode_fixed">Festes Verzeichnis</string>
