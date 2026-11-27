@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.sshborg.R
 import com.sshborg.data.ssh.SftpPaths
+import com.sshborg.ui.common.monoFont
 
 /** One line of crumbs; past that the front of the path is dropped. */
 private const val MAX_LINES = 1
@@ -62,15 +63,19 @@ internal fun SftpPathBar(
     onGo: (String) -> Unit,
     onJump: (String) -> Unit,
 ) {
+    // The app's own fixed-width font, not the device's idea of one: on a phone whose system
+    // monospace is not monospaced the path came out in the proportional face, and a path is
+    // the kind of text whose characters should not change width. See [monoFont].
+    val mono = monoFont()
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (editing) {
-                PathField(path = path, onGo = onGo, onCancel = onCancelEdit)
+                PathField(path = path, mono = mono, onGo = onGo, onCancel = onCancelEdit)
             } else {
-                Crumbs(path = path, onJump = onJump, modifier = Modifier.weight(1f))
+                Crumbs(path = path, mono = mono, onJump = onJump, modifier = Modifier.weight(1f))
                 BarIcon(
                     icon = Icons.Default.EditNote,
                     description = stringResource(R.string.sftp_path_edit_cd),
@@ -83,7 +88,12 @@ internal fun SftpPathBar(
 
 /** The bar as a field: the current path, the cursor at its end, and the keyboard open. */
 @Composable
-private fun RowScope.PathField(path: String, onGo: (String) -> Unit, onCancel: () -> Unit) {
+private fun RowScope.PathField(
+    path: String,
+    mono: FontFamily,
+    onGo: (String) -> Unit,
+    onCancel: () -> Unit,
+) {
     var value by remember(path) { mutableStateOf(TextFieldValue(path, TextRange(path.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -92,7 +102,7 @@ private fun RowScope.PathField(path: String, onGo: (String) -> Unit, onCancel: (
         onValueChange = { value = it },
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyMedium.copy(
-            fontFamily = FontFamily.Monospace,
+            fontFamily = mono,
             color = MaterialTheme.colorScheme.onSurface,
         ),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -140,7 +150,12 @@ private fun BarIcon(
  * chips: the children are all measured, and the ones that did not make it are simply not placed.
  */
 @Composable
-private fun Crumbs(path: String, onJump: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun Crumbs(
+    path: String,
+    mono: FontFamily,
+    onJump: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val names = SftpPaths.segments(path)
     // The slash of a separator belongs to the crumb before it, so the line reads as a path and
     // every character of it is part of a target. The root is a crumb of its own.
@@ -152,9 +167,9 @@ private fun Crumbs(path: String, onJump: (String) -> Unit, modifier: Modifier = 
         content = {
             // Measured always, placed only when something was dropped. Its menu is the whole
             // path, so what it offers never depends on where the line happened to be cut.
-            AncestorsCrumb(labels = labels, targets = targets, onJump = onJump)
+            AncestorsCrumb(labels = labels, targets = targets, mono = mono, onJump = onJump)
             labels.forEachIndexed { i, label ->
-                Crumb(label = label, onClick = { onJump(targets[i]) })
+                Crumb(label = label, mono = mono, onClick = { onJump(targets[i]) })
             }
         },
     ) { measurables, constraints ->
@@ -196,17 +211,22 @@ private fun Crumbs(path: String, onJump: (String) -> Unit, modifier: Modifier = 
 
 /** The `…` that stands for the crumbs there was no room for: a menu of the whole path. */
 @Composable
-private fun AncestorsCrumb(labels: List<String>, targets: List<String>, onJump: (String) -> Unit) {
+private fun AncestorsCrumb(
+    labels: List<String>,
+    targets: List<String>,
+    mono: FontFamily,
+    onJump: (String) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Crumb(label = "…/", onClick = { open = true })
+        Crumb(label = "…/", mono = mono, onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             labels.forEachIndexed { i, label ->
                 DropdownMenuItem(
                     text = {
                         Text(
                             if (i == 0) "/" else label.trimEnd('/'),
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = mono,
                         )
                     },
                     onClick = { open = false; onJump(targets[i]) },
@@ -225,7 +245,7 @@ private fun AncestorsCrumb(labels: List<String>, targets: List<String>, onJump: 
  * ripple and the focus a D-pad needs.
  */
 @Composable
-private fun Crumb(label: String, onClick: () -> Unit) {
+private fun Crumb(label: String, mono: FontFamily, onClick: () -> Unit) {
     // No padding across: the crumbs have to abut, or the separators read as spaces and the path
     // comes out as "/ home/ payne". The slash of each crumb is what divides them.
     Box(
@@ -238,7 +258,7 @@ private fun Crumb(label: String, onClick: () -> Unit) {
             label,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = mono,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
