@@ -65,10 +65,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private val ExtraKeyFont = FontFamily(
-    Font(R.font.roboto_condensed_regular),
-    Font(R.font.roboto_condensed_bold, FontWeight.Bold),
-)
+private val ExtraKeyFont = com.sshborg.ui.common.condensedFont
 /**
  * Arrow glyphs in the terminal's own font, which the app already ships — the Nerd Font is a
  * superset of plain JetBrains Mono, so a second copy in res/font would have been half a

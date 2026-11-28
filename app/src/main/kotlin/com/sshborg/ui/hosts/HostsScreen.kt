@@ -48,7 +48,7 @@ import com.sshborg.data.db.HostEntity
 import com.sshborg.isTouchless
 import com.sshborg.ui.common.onMenuKey
 import com.sshborg.service.SessionManager
-import com.sshborg.ui.common.monoFont
+import com.sshborg.ui.common.condensedFont
 import java.text.DateFormat
 import java.util.Date
 
@@ -578,8 +578,12 @@ private fun HostItem(
  * the price of saying "3 days ago" was a taller list with its icons out of line. The address
  * yields first when there is not enough width, since the row's own name is in the headline above.
  *
+ * The address is in the app's narrow face and not its fixed-width one. Monospace is for text
+ * that is compared character by character or lines up in columns; an address is read. See
+ * [condensedFont] for the measurement that decided it.
+ *
  * **The two are aligned by baseline, and that is load-bearing.** They are in different fonts —
- * the address in the app's fixed-width one, the date in the body font — and two fonts centred
+ * the address in the narrow face, the date in the body font — and two fonts centred
  * against each other sit on different baselines. `ListItem` reads the first and last baseline of
  * its supporting content, finds them apart, and lays the item out as a three-line one: 88dp
  * instead of 72dp, an empty band under every host that has ever been connected to. Measured on
@@ -590,7 +594,7 @@ internal fun HostSupportingLine(host: HostEntity) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             "${host.username}@${host.hostname}:${host.port}",
-            fontFamily = monoFont(),
+            fontFamily = condensedFont,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
