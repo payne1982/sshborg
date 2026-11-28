@@ -14,8 +14,8 @@ android {
         applicationId = "com.sshborg"
         minSdk = 28
         targetSdk = 36
-        versionCode = 40
-        versionName = "1.22.0"
+        versionCode = 41
+        versionName = "1.23.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
