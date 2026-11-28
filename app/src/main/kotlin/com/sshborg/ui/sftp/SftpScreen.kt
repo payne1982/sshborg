@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -55,6 +54,9 @@ import com.sshborg.data.ssh.SftpEntry
 import com.sshborg.service.BackgroundTransfer
 import com.sshborg.ui.common.ProblemContent
 import com.sshborg.ui.common.ServerBanner
+import com.sshborg.ui.common.ErrorReport
+import com.sshborg.ui.common.ErrorReportDialog
+import com.sshborg.ui.common.ForwardNotice
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -77,6 +79,9 @@ fun SftpScreen(
 
     var selectionMode by remember { mutableStateOf(false) }
     var selectedEntries by remember { mutableStateOf(setOf<SftpEntry>()) }
+    /** Whether the path bar is a field right now. See [SftpPathBar]. */
+    var editingPath by remember { mutableStateOf(false) }
+    val hostLabel by vm.hostLabel.collectAsState()
 
     LaunchedEffect(sessionId) {
         vm.attach(sessionId)
@@ -115,6 +120,7 @@ fun SftpScreen(
 
     // Clear selection when navigating to a different directory
     LaunchedEffect(currentPath) {
+        editingPath = false
         if (selectionMode) {
             selectionMode = false
             selectedEntries = emptySet()
@@ -167,6 +173,7 @@ fun SftpScreen(
     // Hardware back: exit selection mode first; then navigate up; at root, disconnect and go back
     BackHandler {
         when {
+            editingPath -> editingPath = false
             selectionMode -> { selectionMode = false; selectedEntries = emptySet() }
             !vm.navigateUp() -> { vm.disconnect(); onBack() }
         }
@@ -204,87 +211,99 @@ fun SftpScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    if (selectionMode) {
-                        Text(stringResource(R.string.sftp_n_selected, selectedEntries.size))
-                    } else {
-                        Text(
-                            currentPath.ifEmpty { "SFTP" },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontFamily = FontFamily.Monospace,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        if (selectionMode) { selectionMode = false; selectedEntries = emptySet() }
-                        else onBack()
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.sftp_back_cd))
-                    }
-                },
-                actions = {
-                    if (isListing) {
+            Column {
+                TopAppBar(
+                    title = {
                         if (selectionMode) {
-                            IconButton(
-                                onClick = {
-                                    vm.downloadEntries(selectedEntries.toList(), currentPath)
-                                    selectionMode = false
-                                    selectedEntries = emptySet()
-                                },
-                                enabled = selectedEntries.isNotEmpty(),
-                            ) {
-                                Icon(Icons.Default.Download, stringResource(R.string.sftp_download_selected_cd))
-                            }
-                            IconButton(
-                                onClick = {
-                                    vm.cutEntries(selectedEntries.toList(), currentPath)
-                                    selectionMode = false
-                                    selectedEntries = emptySet()
-                                },
-                                enabled = selectedEntries.isNotEmpty(),
-                            ) {
-                                Icon(Icons.Default.ContentCut, stringResource(R.string.sftp_cut_cd))
-                            }
-                            IconButton(
-                                onClick = { pendingBulkDelete = selectedEntries.toList() },
-                                enabled = selectedEntries.isNotEmpty(),
-                            ) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    stringResource(R.string.sftp_delete_selected_cd),
-                                    tint = if (selectedEntries.isNotEmpty()) MaterialTheme.colorScheme.error
-                                           else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                                )
-                            }
+                            Text(stringResource(R.string.sftp_n_selected, selectedEntries.size))
                         } else {
-                            IconButton(onClick = { vm.toggleHidden() }) {
-                                HiddenFilesEye(
-                                    active = showHidden,
-                                    contentDesc = stringResource(
-                                        if (showHidden) R.string.sftp_hide_hidden_cd
-                                        else R.string.sftp_show_hidden_cd
-                                    ),
-                                )
-                            }
-                            IconButton(onClick = { selectionMode = true }) {
-                                Icon(Icons.Default.CheckBox, stringResource(R.string.sftp_select_items_cd))
-                            }
-                            IconButton(onClick = { vm.refreshListing() }) {
-                                Icon(Icons.Default.Refresh, stringResource(R.string.sftp_refresh_cd))
+                            Text(
+                                hostLabel.ifEmpty { "SFTP" },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            if (selectionMode) { selectionMode = false; selectedEntries = emptySet() }
+                            else onBack()
+                        }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.sftp_back_cd))
+                        }
+                    },
+                    actions = {
+                        if (isListing) {
+                            if (selectionMode) {
+                                IconButton(
+                                    onClick = {
+                                        vm.downloadEntries(selectedEntries.toList(), currentPath)
+                                        selectionMode = false
+                                        selectedEntries = emptySet()
+                                    },
+                                    enabled = selectedEntries.isNotEmpty(),
+                                ) {
+                                    Icon(Icons.Default.Download, stringResource(R.string.sftp_download_selected_cd))
+                                }
+                                IconButton(
+                                    onClick = {
+                                        vm.cutEntries(selectedEntries.toList(), currentPath)
+                                        selectionMode = false
+                                        selectedEntries = emptySet()
+                                    },
+                                    enabled = selectedEntries.isNotEmpty(),
+                                ) {
+                                    Icon(Icons.Default.ContentCut, stringResource(R.string.sftp_cut_cd))
+                                }
+                                IconButton(
+                                    onClick = { pendingBulkDelete = selectedEntries.toList() },
+                                    enabled = selectedEntries.isNotEmpty(),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        stringResource(R.string.sftp_delete_selected_cd),
+                                        tint = if (selectedEntries.isNotEmpty()) MaterialTheme.colorScheme.error
+                                               else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                                    )
+                                }
+                            } else {
+                                IconButton(onClick = { vm.toggleHidden() }) {
+                                    HiddenFilesEye(
+                                        active = showHidden,
+                                        contentDesc = stringResource(
+                                            if (showHidden) R.string.sftp_hide_hidden_cd
+                                            else R.string.sftp_show_hidden_cd
+                                        ),
+                                    )
+                                }
+                                IconButton(onClick = { selectionMode = true }) {
+                                    Icon(Icons.Default.CheckBox, stringResource(R.string.sftp_select_items_cd))
+                                }
+                                IconButton(onClick = { vm.refreshListing() }) {
+                                    Icon(Icons.Default.Refresh, stringResource(R.string.sftp_refresh_cd))
+                                }
                             }
                         }
-                    }
-                    if (!selectionMode) {
-                        IconButton(onClick = { vm.disconnect(); onBack() }) {
-                            Icon(Icons.Default.Close, stringResource(R.string.sftp_disconnect_cd))
+                        if (!selectionMode) {
+                            IconButton(onClick = { vm.disconnect(); onBack() }) {
+                                Icon(Icons.Default.Close, stringResource(R.string.sftp_disconnect_cd))
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+                // Not in selection mode: there the toolbar says how many are picked and a tap on a
+                // crumb would be a navigation in the middle of choosing files.
+                if (isListing && !selectionMode) {
+                    SftpPathBar(
+                        path         = currentPath.ifEmpty { "/" },
+                        editing      = editingPath,
+                        onEdit       = { editingPath = true },
+                        onCancelEdit = { editingPath = false },
+                        onGo         = { typed -> editingPath = false; vm.navigateToTyped(typed) },
+                        onJump       = { target -> vm.navigateTo(target) },
+                    )
+                }
+            }
         },
         floatingActionButton = {
             if (isListing && !selectionMode) {
@@ -546,6 +565,14 @@ fun SftpScreen(
     }
 
     vm.report.collectAsState().value?.let { ErrorReportDialog(it, onDismiss = vm::dismissReport) }
+
+    // A forwarding rule that did not open. The file browser opens the host's rules too, so it is
+    // as likely as the terminal to be the screen that has to say so.
+    ForwardNotice(
+        outcomes = vm.forwards.collectAsState().value,
+        snackbarHostState = snackbarHostState,
+        onShown = vm::forwardsReported,
+    )
 
     when (val e = editor) {
         is EditorState.Unsupported -> EditorUnsupportedDialog(

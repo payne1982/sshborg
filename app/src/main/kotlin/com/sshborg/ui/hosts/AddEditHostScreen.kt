@@ -71,6 +71,7 @@ fun AddEditHostScreen(
     val sftpStartDir by vm.sftpStartDir.collectAsState()
     val sftpShowHidden by vm.sftpShowHidden.collectAsState()
     val allowLegacyCiphers by vm.allowLegacyCiphers.collectAsState()
+    val clipboardWrite by vm.clipboardWrite.collectAsState()
     val mosh by vm.mosh.collectAsState()
     val moshFamily by vm.moshFamily.collectAsState()
     val moshPorts by vm.moshPorts.collectAsState()
@@ -339,8 +340,9 @@ fun AddEditHostScreen(
                 }
             }
 
-            HorizontalDivider()
-
+            // Both of these belong to the login rather than to anything after it: the agent is
+            // what authenticates, and the weak ciphers are offered during the handshake. They sat
+            // in a block of their own for as long as there was no section that wanted them.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(checked = agentForwarding, onCheckedChange = { vm.agentForwarding.value = it })
                 Spacer(Modifier.width(8.dp))
@@ -352,6 +354,9 @@ fun AddEditHostScreen(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.host_allow_legacy_ciphers))
             }
+
+            HorizontalDivider()
+            Text(stringResource(R.string.host_section_terminal), style = MaterialTheme.typography.titleSmall)
 
             // Mosh, immediately above the three settings it reveals and immediately above the
             // jump-host section whose first hop can change what it does. It used to share the
@@ -449,6 +454,26 @@ fun AddEditHostScreen(
                     placeholder = stringResource(R.string.host_mosh_command_placeholder),
                     supporting = stringResource(R.string.host_mosh_command_supporting),
                 )
+            }
+
+            // Under mosh rather than above it: mosh is what most people came to this section
+            // for, and this is the one that needs the line of explanation underneath.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { vm.clipboardWrite.value = !clipboardWrite },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Switch(checked = clipboardWrite, onCheckedChange = { vm.clipboardWrite.value = it })
+                Spacer(Modifier.width(8.dp))
+                Column {
+                    Text(stringResource(R.string.host_clipboard_write))
+                    Text(
+                        stringResource(R.string.host_clipboard_write_supporting),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             HorizontalDivider()

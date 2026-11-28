@@ -185,6 +185,7 @@ module.exports = {
             <p>The SFTP file manager lets you browse, upload, download, rename, and delete files on your server directly from your phone. Open it from the hosts screen with <strong>Files</strong> in a host's menu.</p>
             <h3>Navigation</h3>
             <p>Tap a folder to open it. Use the back arrow or tap any segment of the path bar to jump up the directory tree. A tap on a file opens what you can do with it: download, open in the editor, rename, delete.</p>
+            <p>The path can also be written: the pencil at the end of the bar turns it into a field. A leading <code>~</code> is your home directory, a name on its own is taken from the folder you are in, and <code>..</code> goes up a level — as in a shell. If what you wrote is not a folder, nothing moves and the reason is shown.</p>
             <p>Symbolic links are shown with a small link icon badge. Tapping a symlink navigates to its target: if it points to a directory you enter it, if it points to a file it behaves like a regular file.</p>
             <h3>Uploading files</h3>
             <p>Tap the <strong>upload</strong> button (↑) to pick one or more files from your phone's storage. The upload starts immediately and progress is shown at the top of the screen.</p>
@@ -314,6 +315,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Copy text</strong> — long-press anywhere on the terminal to enter selection mode. Drag the handles to adjust the selected area, then tap <em>Copy selection</em> to copy only the highlighted text, or <em>Copy all</em> to copy the entire output. Tap anywhere else to cancel. On iOS a long press selects the word under your finger and opens the system menu with <em>Copy</em>, <em>Paste</em> and <em>Select All</em>; drag from either end of the selection to extend it.</li>
                 <li><strong>Paste</strong> — use the <em>Paste</em> button in the extra-key bar (visible when the keyboard is open).</li>
             </ul>
+            <p><strong>The host can be allowed to copy for you.</strong> A program on the server — tmux, vim, a script — can put text straight on the device clipboard by sending <code>OSC 52</code>. It is off for every host, and turned on one host at a time: <strong>host editor → Write to the clipboard</strong>. Per host because what it grants is trust in a machine rather than a convenience: anything able to write to the terminal can use it, a line of a log being tailed included. When it happens the app says so, and the message carries a <em>Disable</em> for that host. The reverse direction — a server <em>asking</em> to be given the clipboard, which <code>OSC 52</code> also allows — is not implemented and will not be.</p>
             <p><strong>The title bar.</strong> Three seconds after the session comes up, the bar at the top slides away and the text takes the whole height of the screen. A tap anywhere brings it back for another three seconds, and it does not leave while a finger is resting on it, so there is time to reach its buttons. If you would rather keep it in sight, turn <em>Auto-hide the title bar</em> off in <strong>Settings &rarr; Terminal</strong>. On a television the bar never hides: there would be nothing to tap to bring it back.</p>
 
             <p><strong>Full-screen apps.</strong> Programs that take over the whole screen — tmux, vim, nano, less — have no scrollback of their own, so while one is running the view stays on the live screen instead of drifting into the shell output underneath it.</p>
@@ -497,7 +499,8 @@ screen -r work</code></pre>
             <p>The cost of a long one is not battery but the server: a session you forget about holds a <code>mosh-server</code> and its shell, with whatever was running in it, for that whole time. An hour is the careful choice; raise it if you want to close the phone in the evening and find the session in the morning, knowing that this is what you are agreeing to.</p>
             <p>While contact is missing the presence packets slow down on their own — from three seconds out to one a minute, the longer the silence lasts — so a session allowed to last hours does not cost hours of radio. Type something and they start again at once: coming back does not wait for the slowdown.</p>
             <h3>What is different in the terminal</h3>
-            <p><strong>The scrollback starts empty.</strong> Over SSH, everything the server has ever printed passes through your phone, so it can all be kept. Over mosh only the screen is sent, so the history fills up with the lines that genuinely scroll off the top — and a program that redraws the screen without scrolling leaves nothing behind. The scroll gesture still works; there is simply less to find above a fresh session.</p>
+            <p><strong>The scrollback is partial, and mosh is the reason.</strong> Over SSH everything the server has ever printed passes through your phone, so all of it can be kept. Over mosh only the screen is sent, and a line reaches the history only when the far end expresses the change as <em>scrolling</em>, which it does for anything up to a screenful at a time. One command at a time, that is what happens and the history fills as you would expect. Faster than that, and the whole screen arrives redrawn instead: a build log, a <code>cat</code> of a long file, a long listing leave nothing behind at all. The lines in between never reached the phone, so no app can go back and find them. The scroll gesture is not the problem; there is simply less above the screen than there is over SSH.</p>
+            <p>For a history you can rely on over mosh, run <strong>tmux</strong> on the server and scroll in its copy mode: it keeps the lines where they are printed.</p>
             <p><strong>Typing is not faster.</strong> Mosh is famous for instant local echo, which SSHBorg does not do yet: a keystroke still goes to the server and back. Measured on a phone over the same network, typing over mosh is about as quick as over SSH. What you gain is the session not dying.</p>
             <h3>Mosh through a bastion</h3>
             <p>Mosh cannot be tunnelled. A jump hop is a channel inside an SSH connection, and mosh has no channels: it carries one terminal's screen over UDP and nothing else. A host reachable only through a bastion therefore cannot be reached over mosh — and not only here. The stock mosh client cannot do it either, because the UDP has to travel between your phone and the target directly, while a bastion forwards TCP.</p>
@@ -672,7 +675,7 @@ Host target
             <h3>JSON format</h3>
             <p>The export file is a plain JSON object. You can also create it by hand to bulk-import a server list from another source.</p>
             <pre><code>{
-  "version": 10,
+  "version": 11,
   "exported_at": "2026-05-14T10:00:00Z",
   "groups": [
     { "name": "Production", "color": -1754827, "position": 0 }
@@ -696,6 +699,7 @@ Host target
       "moshFamily":      "auto",
       "moshPorts":       null,
       "moshCommand":     null,
+      "clipboardWrite":  false,
       "position":        0,
       "lastConnected":   1757404800000,
       "connectCount":    12,
@@ -721,7 +725,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code> to enable SSH agent forwarding. Defaults to <code>false</code>.</li>
                 <li><code>jumpMode</code> — <code>"simple"</code> (use the <code>jumpHosts</code> text) or <code>"host_list"</code> (use SSHBorg internal host IDs). Use <code>"simple"</code> when creating the file manually.</li>
                 <li><code>jumpHosts</code> — comma-separated jump hosts in <code>[user@]host[:port]</code> format. Only used when <code>jumpMode</code> is <code>"simple"</code>.</li>
-                <li><code>portForwardings</code> — newline-separated local port-forwarding rules in SSH <code>-L</code> syntax, e.g. <code>"8080:localhost:8080"</code>.</li>
+                <li><code>portForwardings</code> — newline-separated forwarding rules in SSH syntax, <code>-L</code> (the default) or <code>-R</code>, e.g. <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>.</li>
                 <li><code>sftpStartMode</code> — SFTP starting directory: <code>"last"</code> (remember last visited), <code>"fixed"</code> (always use <code>sftpStartDir</code>), <code>"home"</code> (server home). Defaults to <code>"last"</code>.</li>
                 <li><code>sftpStartDir</code> — path to use when <code>sftpStartMode</code> is <code>"fixed"</code>.</li>
                 <li><code>sftpShowHidden</code> — <code>true</code> to show hidden files (dotfiles, names starting with ".") in the SFTP browser for this host. Defaults to <code>false</code>.</li>
@@ -730,6 +734,7 @@ Host target
                 <li><code>moshFamily</code> — which address family the session is made over: <code>"auto"</code>, <code>"ipv4"</code> or <code>"ipv6"</code>. A session stays on the family it was born on, so this is what lets it follow you between networks. Default: <code>"auto"</code>.</li>
                 <li><code>moshPorts</code> — the UDP ports <code>mosh-server</code> may choose from, as <code>60001-60999</code> or a single port. Omitted, mosh uses its own range of a thousand.</li>
                 <li><code>moshCommand</code> — what to run on the server when <code>mosh-server</code> is not what a non-interactive shell finds on its PATH.</li>
+                <li><code>clipboardWrite</code> — <code>true</code> to let programs on this host put text on the device clipboard, with <code>OSC 52</code>. Off for every host that does not say so, including every host in a backup written before this field existed: it grants a machine something, so a silence can only mean no.</li>
                 <li><code>keyLabel</code> — name of the SSH key this host uses. On import, if a key with this name exists it is linked to the host; otherwise the field is ignored. The key itself is never included in the backup.</li>
                 <li><code>group</code> — name of the group the host belongs to. Groups are listed in the top-level <code>groups</code> array with their <code>name</code> and <code>color</code> (ARGB as a signed 32-bit integer). If a host references a group that is not in the array, it is created automatically with a default color — so you can omit the array entirely when writing the file by hand.</li>
                 <li><code>color</code> — optional per-host color (ARGB as a signed 32-bit integer). It overrides the group color.</li>

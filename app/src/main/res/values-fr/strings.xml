@@ -122,6 +122,7 @@
     <string name="host_field_username">Nom d\'utilisateur</string>
     <string name="host_field_port">Port</string>
     <string name="host_section_authentication">Authentification</string>
+    <string name="host_section_terminal">Terminal</string>
     <string name="host_auth_ssh_key">Clé SSH</string>
     <string name="host_auth_password">Mot de passe</string>
     <string name="host_field_password">Mot de passe</string>
@@ -130,6 +131,10 @@
     <string name="host_key_no_keys">Aucune clé – ajoutez-en une d\'abord</string>
     <string name="host_agent_forwarding">Transfert d\'agent</string>
     <string name="host_allow_legacy_ciphers">Chiffrements legacy</string>
+    <string name="host_clipboard_write">Écrire dans le presse-papiers</string>
+    <string name="host_clipboard_write_supporting">Active l\'écriture du presse-papiers via OSC 52</string>
+    <string name="terminal_clipboard_from_host">L\'hôte a écrit dans le presse-papiers</string>
+    <string name="terminal_clipboard_disable">Désactiver</string>
     <string name="host_section_jump_hosts">Hôtes de Saut</string>
     <string name="host_field_jump_hosts">Hôtes de saut (-J)</string>
     <string name="host_jump_hosts_placeholder">hôte1:22,utilisateur@hôte2:2222</string>
@@ -145,8 +150,13 @@
     <string name="host_jump_mosh_password_unused">Mot de passe enregistré ignoré</string>
     <string name="host_section_port_forwarding">Transfert de port</string>
     <string name="host_field_port_forwarding">Règles de transfert (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">Une règle par ligne : [portLocal:hôteDistant:portDistant] ou [bind:portLocal:hôteDistant:portDistant]. Préfixe -L facultatif.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">Une règle par ligne : [adresse:]port:hôte:portHôte. -L (par défaut) écoute sur le téléphone, -R sur le serveur. Sans adresse, loopback seulement.</string>
+    <string name="forward_report_title">Redirection de ports</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d tunnel ne s\'est pas ouvert</item>
+        <item quantity="other">%d tunnels ne se sont pas ouverts</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP : Répertoire de démarrage</string>
     <string name="host_start_mode_last">Dernier dossier visité</string>
     <string name="host_start_mode_fixed">Dossier fixe</string>
@@ -294,6 +304,10 @@
     <string name="sftp_upload_file_cd">Envoyer un fichier</string>
     <string name="sftp_download_cd">Télécharger</string>
     <string name="sftp_empty_directory">Dossier vide</string>
+    <string name="sftp_path_edit_cd">Modifier le chemin</string>
+    <string name="sftp_path_cancel_cd">Annuler</string>
+    <string name="sftp_path_go_cd">Aller à ce chemin</string>
+    <string name="sftp_not_a_directory">Ce n\'est pas un dossier</string>
     <string name="sftp_disconnected">Déconnecté</string>
 
     <string name="sftp_downloading_label">Téléchargement :</string>

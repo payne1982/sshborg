@@ -73,6 +73,15 @@ app never does for keyboard dictation. Users will still report it as our bug.
 - **`batchDepth`** — nesting counter for `beginBatchEdit`/`endBatchEdit`. The
   batch boundary is the signal that separates an atomic IME correction
   (commit + delete in one batch) from an independent user edit (its own batch).
+- **`wordMode` itself lives on the session**, in `SessionManager.ActiveSession`,
+  not in the terminal screen's own state: that state is dropped whenever the
+  terminal leaves the composition — going to the background and coming back is
+  enough — and the mode was off again with nobody having turned it off. It is
+  deliberately not persisted anywhere: it lasts as long as the session.
+  `TerminalView.setWordMode(value, askForKeyboard)` exists for the same reason.
+  A press on the bar asks for the keyboard, because the user just reached for
+  it; putting the mode back onto a freshly built view must not, or returning to
+  a tab would open the keyboard by itself. `WordModeTest` holds both halves.
 
 ---
 

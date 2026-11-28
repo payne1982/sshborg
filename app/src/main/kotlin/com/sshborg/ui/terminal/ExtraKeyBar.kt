@@ -65,10 +65,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private val ExtraKeyFont = FontFamily(
-    Font(R.font.roboto_condensed_regular),
-    Font(R.font.roboto_condensed_bold, FontWeight.Bold),
-)
+private val ExtraKeyFont = com.sshborg.ui.common.condensedFont
 /**
  * Arrow glyphs in the terminal's own font, which the app already ships — the Nerd Font is a
  * superset of plain JetBrains Mono, so a second copy in res/font would have been half a
@@ -229,7 +226,10 @@ private fun RowScope.ExtraKeyItem(
                 onClick = click(state.onPinToggle),
             )
             BarAction.WORD_MODE -> IconKey(
-                Icons.Filled.Spellcheck, null, modifier, active = highlighted || state.wordMode, hPad = hPad,
+                // Named like every other key on the bar: it was the one left without a label,
+                // which left a screen reader with a button that says nothing.
+                Icons.Filled.Spellcheck, stringResource(R.string.extra_key_action_word_mode),
+                modifier, active = highlighted || state.wordMode, hPad = hPad,
                 onClick = click(state.onWordModeToggle),
             )
             BarAction.KEYBOARD -> IconKey(

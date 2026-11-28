@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardActions
@@ -54,6 +53,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sshborg.R
 import com.sshborg.SshBorgApp
@@ -66,6 +69,8 @@ import com.sshborg.data.ssh.MoshUnavailable
 import com.sshborg.ui.common.hideKeyboard
 import com.sshborg.ui.common.ProblemContent
 import com.sshborg.ui.common.ServerBanner
+import com.sshborg.ui.common.ForwardNotice
+import com.sshborg.ui.common.monoFont
 import kotlinx.coroutines.delay
 
 /** How long the auto-hiding title bar stays down after the tap that called it. */
@@ -197,7 +202,10 @@ fun TerminalScreen(
 
     var ctrlActive by remember { mutableStateOf(false) }
     var altActive  by remember { mutableStateOf(false) }
-    var wordMode   by remember { mutableStateOf(false) }
+    // Ctrl and Alt are momentary and belong to the screen; word mode belongs to the session, or
+    // it is off again every time the terminal has been in the background. See
+    // [SessionManager.ActiveSession.wordMode].
+    val wordMode = currentSession?.wordMode == true
 
     val sendInput: (ByteArray) -> Unit = { bytes ->
         val out = when {
@@ -355,8 +363,61 @@ fun TerminalScreen(
         )
     }
 
+    // OSC 52: the host asking to put text on the clipboard. Three gates stand between the request
+    // and the clipboard, and none of them is in the parser:
+    //
+    //  - the **host's** own switch, which the ViewModel applies before anything reaches here;
+    //  - **RESUMED**, so a session running in the background cannot do it. The sessions outlive
+    //    this screen and keep parsing, which is exactly why this is tied to the lifecycle and not
+    //    to the composition, and why nothing is buffered: an event nobody is there for is dropped;
+    //  - the **lock gate**, because the screen being covered is not somebody looking at it.
+    //
+    // And it is never silent: the message names what happened and carries the way to stop it.
+    val snackbarHostState = remember { SnackbarHostState() }
+    // From the view tree rather than by casting the context: the cast is the usual way and it
+    // works until something wraps the context, and then the whole feature is simply silent.
+    val lifecycleOwner = rootView.findViewTreeLifecycleOwner() ?: ctx as? LifecycleOwner
+    val clipboardWritten = stringResource(R.string.terminal_clipboard_from_host)
+    val clipboardDisable = stringResource(R.string.terminal_clipboard_disable)
+    LaunchedEffect(lifecycleOwner, sessionId) {
+        val lifecycle = lifecycleOwner?.lifecycle ?: return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            vm.clipboardFromHost.collect { text ->
+                if (app.lockGateUp) return@collect
+                val cb = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                        as android.content.ClipboardManager
+                cb.setPrimaryClip(android.content.ClipData.newPlainText("terminal", text))
+                val answer = snackbarHostState.showSnackbar(
+                    message = clipboardWritten,
+                    actionLabel = clipboardDisable,
+                    duration = SnackbarDuration.Long,
+                )
+                if (answer == SnackbarResult.ActionPerformed) vm.refuseClipboardFromHost()
+            }
+        }
+    }
+
+    // A forwarding rule that did not open: said once, here, where the session was asked for.
+    ForwardNotice(
+        outcomes = vm.forwards.collectAsState().value,
+        snackbarHostState = snackbarHostState,
+        onShown = vm::forwardsReported,
+    )
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        // The Scaffold's own insets are zero because the terminal takes them itself, row by
+        // measured row — so the snackbar has to be given the ones it needs, or it sits under the
+        // navigation bar and behind the keyboard. Same bottom inset the terminal uses.
+        snackbarHost = {
+            SnackbarHost(
+                snackbarHostState,
+                modifier = Modifier.windowInsetsPadding(
+                    WindowInsets.ime.union(WindowInsets.navigationBars)
+                        .only(WindowInsetsSides.Bottom)
+                ),
+            )
+        },
         // Fixed: the bar is the Scaffold's, and the terminal starts below it, exactly as before.
         // Auto-hiding: the Scaffold has no top bar at all and the terminal owns the whole height,
         // with the bar drawn over it further down.
@@ -414,7 +475,9 @@ fun TerminalScreen(
                         view.onTapConfirmed        = { barTick++; barShown = true }
                         vm.onNeedsRedraw           = { view.postInvalidate() }
                         terminalView               = view
-                        view.wordMode              = wordMode
+                        // Without asking for the keyboard: this assignment is also how the
+                        // mode is put back onto a view built on the way back from the background.
+                        view.setWordMode(wordMode, askForKeyboard = false)
                         // Re-read on every recomposition, not inside onResize: the bar is measured
                         // a frame after the terminal, and no resize follows to ask again.
                         vm.rowsUnderTitleBar =
@@ -489,7 +552,11 @@ fun TerminalScreen(
                             keyboardVisible  = imeVisible,
                             onCtrlToggle     = { ctrlActive = !ctrlActive },
                             onAltToggle      = { altActive  = !altActive  },
-                            onWordModeToggle = { wordMode   = !wordMode   },
+                            onWordModeToggle = {
+                                // The view first, so the IME is restarted by the press itself.
+                                terminalView?.setWordMode(!wordMode, askForKeyboard = true)
+                                vm.setWordMode(!wordMode)
+                            },
                             onPinToggle      = { vm.toggleExtraBarPinned() },
                             onKeyboardToggle = {
                                 if (imeVisible) hideKeyboard(rootView)
@@ -1024,7 +1091,7 @@ private fun MoshFailedDialog(
                                     .verticalScroll(rememberScrollState())
                                     .padding(8.dp),
                                 style = MaterialTheme.typography.bodySmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = monoFont(),
                             )
                         }
                     }

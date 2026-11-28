@@ -182,6 +182,7 @@ module.exports = {
             <p>Der SFTP-Dateimanager ermöglicht es, Dateien auf dem Server direkt vom Telefon aus zu durchsuchen, hochzuladen, herunterzuladen, umzubenennen und zu löschen. Öffne ihn vom Host-Bildschirm aus über <strong>Dateien</strong> im Menü eines Hosts.</p>
             <h3>Navigation</h3>
             <p>Tippe auf einen Ordner, um ihn zu öffnen. Verwende den Zurück-Pfeil oder tippe auf ein Segment der Pfadleiste, um im Verzeichnisbaum nach oben zu navigieren. Ein Tippen auf eine Datei öffnet, was du mit ihr tun kannst: herunterladen, im Editor öffnen, umbenennen, löschen.</p>
+            <p>Der Pfad lässt sich auch schreiben: Der Stift am Ende der Leiste macht daraus ein Eingabefeld. Ein führendes <code>~</code> ist dein Home-Verzeichnis, ein Name allein zählt ab dem aktuellen Ordner, und <code>..</code> geht eine Ebene nach oben — wie in einer Shell. Ist das Geschriebene kein Ordner, bleibt alles, wo es war, und der Grund wird angezeigt.</p>
             <p>Symbolische Links werden mit einem kleinen Ketten-Badge angezeigt. Antippen eines Symlinks navigiert zum Ziel: Zeigt er auf ein Verzeichnis, wird es geöffnet; zeigt er auf eine Datei, verhält er sich wie eine normale Datei.</p>
             <h3>Dateien hochladen</h3>
             <p>Tippe auf die <strong>Upload</strong>-Schaltfläche (↑), um eine oder mehrere Dateien aus dem Gerätespeicher auszuwählen. Der Upload startet sofort, der Fortschritt wird oben im Bildschirm angezeigt.</p>
@@ -311,6 +312,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Text kopieren</strong> — lange auf das Terminal drücken, um den Auswahlmodus zu aktivieren. Griffe ziehen, um den ausgewählten Bereich anzupassen, dann auf <em>Auswahl kopieren</em> tippen für den markierten Text, oder <em>Alles kopieren</em> für die gesamte Ausgabe. Außerhalb tippen zum Abbrechen. Unter iOS wählt ein langer Druck das Wort unter dem Finger aus und öffnet das Systemmenü mit <em>Kopieren</em>, <em>Einsetzen</em> und <em>Alles auswählen</em>; ziehe an einem Ende der Auswahl, um sie zu erweitern.</li>
                 <li><strong>Einfügen</strong> — die Schaltfläche <em>Einfügen</em> in der Zusatztastenleiste verwenden (sichtbar, wenn die Tastatur geöffnet ist).</li>
             </ul>
+            <p><strong>Der Host darf für Sie kopieren, wenn Sie es erlauben.</strong> Ein Programm auf dem Server — tmux, vim, ein Skript — kann Text direkt in die Zwischenablage des Geräts legen, indem es <code>OSC 52</code> sendet. Für jeden Host ist das aus und wird einzeln eingeschaltet: <strong>Host-Editor → In die Zwischenablage schreiben</strong>. Pro Host, weil es Vertrauen in eine Maschine gewährt und keine Bequemlichkeit: alles, was ins Terminal schreiben kann, kann es nutzen, auch eine Zeile eines Logs, dem Sie folgen. Wenn es passiert, sagt die App es, und die Meldung trägt ein <em>Abschalten</em> für diesen Host. Die Gegenrichtung — ein Server, der die Zwischenablage <em>anfordert</em>, was <code>OSC 52</code> ebenfalls erlaubt — ist nicht umgesetzt und wird es nicht werden.</p>
             <p><strong>Die Titelleiste.</strong> Drei Sekunden nachdem die Sitzung steht, fährt die Leiste oben ein und der Text nutzt die volle Höhe des Bildschirms. Ein Tippen an beliebiger Stelle holt sie für weitere drei Sekunden zurück, und sie verschwindet nicht, solange ein Finger auf ihr liegt &mdash; so bleibt Zeit, ihre Schaltflächen zu erreichen. Wenn du sie lieber immer im Blick hast, schalte <em>Titelleiste automatisch ausblenden</em> unter <strong>Einstellungen &rarr; Terminal</strong> aus. Auf einem Fernseher blendet sie sich nie aus: es gäbe nichts anzutippen, um sie zurückzuholen.</p>
 
             <p><strong>Vollbild-Anwendungen.</strong> Programme, die den ganzen Bildschirm übernehmen — tmux, vim, nano, less — haben keinen eigenen Verlauf, daher bleibt die Ansicht währenddessen auf dem laufenden Bildschirm und rutscht nicht in die darunterliegende Shell-Ausgabe.</p>
@@ -494,7 +496,8 @@ screen -r work</code></pre>
             <p>Der Preis eines langen Werts ist nicht der Akku, sondern der Server: eine vergessene Sitzung hält einen <code>mosh-server</code> und seine Shell — mitsamt dem, was darin lief — die ganze Zeit offen. Eine Stunde ist die vorsichtige Wahl; erhöhen Sie sie, wenn Sie abends das Telefon zuklappen und die Sitzung morgens wiederfinden wollen, im Wissen, worauf Sie sich damit einlassen.</p>
             <p>Solange der Kontakt fehlt, werden die Lebenszeichen von selbst seltener — von drei Sekunden bis auf eines pro Minute, je länger die Stille dauert — damit eine Sitzung, die Stunden dauern darf, nicht Stunden Funk kostet. Tippen Sie etwas, beginnen sie sofort wieder: die Rückkehr wartet nicht auf die Verlangsamung.</p>
             <h3>Was im Terminal anders ist</h3>
-            <p><strong>Der Verlauf beginnt leer.</strong> Über SSH geht alles, was der Server je ausgegeben hat, durch Ihr Telefon und kann deshalb vollständig aufbewahrt werden. Über mosh wird nur der Bildschirm übertragen, also füllt sich der Verlauf mit den Zeilen, die wirklich oben hinausscrollen — und ein Programm, das den Bildschirm neu zeichnet, ohne zu scrollen, lässt nichts zurück. Die Wischgeste funktioniert weiterhin; über einer frischen Sitzung gibt es nur weniger zu finden.</p>
+            <p><strong>Der Verlauf ist unvollständig, und mosh ist der Grund.</strong> Über SSH geht alles, was der Server je ausgegeben hat, durch Ihr Telefon und kann deshalb vollständig aufbewahrt werden. Über mosh wird nur der Bildschirm übertragen, und eine Zeile erreicht den Verlauf nur dann, wenn die Gegenseite die Änderung als <em>Scrollen</em> ausdrückt — was sie für bis zu einen ganzen Bildschirm auf einmal kann. Ein Befehl nach dem anderen ist genau das, und der Verlauf füllt sich wie erwartet. Geht es schneller, kommt stattdessen der neu gezeichnete Bildschirm: ein Build-Protokoll, ein <code>cat</code> einer langen Datei, eine lange Auflistung lassen gar nichts zurück. Die Zeilen dazwischen haben das Telefon nie erreicht, also kann keine App sie nachträglich finden. Die Wischgeste ist nicht das Problem; über dem Bildschirm ist nur weniger zu finden als über SSH.</p>
+            <p>Für einen Verlauf, auf den Sie sich über mosh verlassen können: <strong>tmux</strong> auf dem Server starten und in seinem Copy-Mode scrollen — es behält die Zeilen dort, wo sie ausgegeben werden.</p>
             <p><strong>Tippen wird nicht schneller.</strong> Mosh ist für sein sofortiges lokales Echo bekannt, das SSHBorg noch nicht hat: ein Tastendruck geht nach wie vor zum Server und zurück. Auf einem Telefon im selben Netz gemessen ist Tippen über mosh etwa so schnell wie über SSH. Der Gewinn ist, dass die Sitzung nicht stirbt.</p>
             <h3>Mosh über einen Bastion-Host</h3>
             <p>Mosh lässt sich nicht tunneln. Ein Jump-Hop ist ein Kanal innerhalb einer SSH-Verbindung, und mosh hat keine Kanäle: es überträgt den Bildschirm eines Terminals über UDP und sonst nichts. Ein Host, der nur über einen Bastion-Host erreichbar ist, ist deshalb nicht über mosh erreichbar — und das nicht nur hier. Auch der Original-Client von mosh kann es nicht, weil das UDP direkt zwischen Telefon und Ziel laufen muss, während ein Bastion-Host TCP weiterleitet.</p>
@@ -669,7 +672,7 @@ Host target
             <h3>JSON-Format</h3>
             <p>Die Exportdatei ist ein einfaches JSON-Objekt. Du kannst sie auch manuell erstellen, um eine Serverliste aus einer anderen Quelle massenweise zu importieren.</p>
             <pre><code>{
-  "version": 10,
+  "version": 11,
   "exported_at": "2026-05-14T10:00:00Z",
   "groups": [
     { "name": "Produktion", "color": -1754827, "position": 0 }
@@ -693,6 +696,7 @@ Host target
       "moshFamily":      "auto",
       "moshPorts":       null,
       "moshCommand":     null,
+      "clipboardWrite":  false,
       "position":        0,
       "lastConnected":   1757404800000,
       "connectCount":    12,
@@ -718,7 +722,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code>, um SSH-Agent-Forwarding zu aktivieren. Standard: <code>false</code>.</li>
                 <li><code>jumpMode</code> — <code>"simple"</code> (verwendet den <code>jumpHosts</code>-Text) oder <code>"host_list"</code> (verwendet interne SSHBorg-Host-IDs). Verwende <code>"simple"</code> beim manuellen Erstellen.</li>
                 <li><code>jumpHosts</code> — kommagetrennte Jump-Hosts im Format <code>[benutzer@]host[:port]</code>. Nur verwendet, wenn <code>jumpMode</code> <code>"simple"</code> ist.</li>
-                <li><code>portForwardings</code> — zeilengetrennte lokale Port-Weiterleitungsregeln in SSH-<code>-L</code>-Syntax, z.B. <code>"8080:localhost:8080"</code>.</li>
+                <li><code>portForwardings</code> — zeilengetrennte Weiterleitungsregeln in SSH-Syntax, <code>-L</code> (Standard) oder <code>-R</code>, z.B. <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>.</li>
                 <li><code>sftpStartMode</code> — SFTP-Startverzeichnis: <code>"last"</code> (letztes besuchtes merken), <code>"fixed"</code> (immer <code>sftpStartDir</code> verwenden), <code>"home"</code> (Server-Home). Standard: <code>"last"</code>.</li>
                 <li><code>sftpStartDir</code> — Pfad, der verwendet wird, wenn <code>sftpStartMode</code> <code>"fixed"</code> ist.</li>
                 <li><code>sftpShowHidden</code> — <code>true</code>, um versteckte Dateien (Dotfiles, Namen mit "." am Anfang) im SFTP-Browser dieses Hosts anzuzeigen. Standard <code>false</code>.</li>
@@ -727,6 +731,7 @@ Host target
                 <li><code>moshFamily</code> — über welche Adressfamilie die Sitzung aufgebaut wird: <code>"auto"</code>, <code>"ipv4"</code> oder <code>"ipv6"</code>. Eine Sitzung bleibt bei der Familie, in der sie entstanden ist; dieses Feld ist es also, das sie Ihnen zwischen Netzen folgen lässt. Standard: <code>"auto"</code>.</li>
                 <li><code>moshPorts</code> — die UDP-Ports, aus denen <code>mosh-server</code> wählen darf, als <code>60001-60999</code> oder als einzelner Port. Ohne Angabe nimmt mosh seinen eigenen Bereich von tausend.</li>
                 <li><code>moshCommand</code> — was auf dem Server auszuführen ist, wenn <code>mosh-server</code> nicht das ist, was eine nicht-interaktive Shell im PATH findet.</li>
+                <li><code>clipboardWrite</code> — <code>true</code>, damit Programme auf diesem Host Text in die Zwischenablage des Geräts legen dürfen, per <code>OSC 52</code>. Für jeden Host aus, der es nicht sagt, auch für jeden Host in einem Backup, das vor diesem Feld geschrieben wurde: es gewährt einer Maschine etwas, also kann ein Schweigen nur Nein bedeuten.</li>
                 <li><code>keyLabel</code> — Name des von diesem Host verwendeten SSH-Schlüssels. Beim Import wird der Host mit einem vorhandenen Schlüssel dieses Namens verknüpft; andernfalls wird das Feld ignoriert. Der Schlüssel selbst ist nie im Backup enthalten.</li>
                 <li><code>group</code> — Name der Gruppe, zu der der Host gehört. Gruppen stehen im Array <code>groups</code> auf oberster Ebene, mit <code>name</code> und <code>color</code> (ARGB als vorzeichenbehaftete 32-Bit-Ganzzahl). Verweist ein Host auf eine Gruppe, die im Array fehlt, wird sie automatisch mit einer Standardfarbe angelegt — beim manuellen Erstellen der Datei kannst du das Array also weglassen.</li>
                 <li><code>color</code> — optionale Farbe des einzelnen Hosts (ARGB als vorzeichenbehaftete 32-Bit-Ganzzahl). Sie überschreibt die Gruppenfarbe.</li>

@@ -1,42 +1,73 @@
 package com.sshborg.data.ssh
 
+/** Which end of the connection listens. */
+enum class ForwardDirection {
+    /** `-L`: the phone listens, the server dials out. */
+    LOCAL,
+
+    /** `-R`: the server listens, the phone dials out. */
+    REMOTE,
+}
+
 /**
- * A single local port-forwarding rule (-L).
- * Connections to [bindAddress]:[localPort] are tunnelled to [remoteHost]:[remotePort]
- * through the SSH session.
+ * One forwarding rule.
+ *
+ * [bindAddress] is where the listening end listens and [bindPort] the port it listens on; what
+ * comes in is carried to [targetHost]:[targetPort], dialled from the *other* end. Which end is
+ * which is [direction], and that is the whole difference between `-L` and `-R`.
+ *
+ * A null [bindAddress] means loopback at the listening end — 127.0.0.1 here, and for `-R`
+ * whatever the server makes of `localhost`. It is never "every interface" by default: a rule
+ * written in four words should not be what opens a port to the network around it.
  */
 data class PortForwarding(
-    val bindAddress: String = "127.0.0.1",
-    val localPort: Int,
-    val remoteHost: String,
-    val remotePort: Int,
+    val bindAddress: String? = null,
+    val bindPort: Int,
+    val targetHost: String,
+    val targetPort: Int,
+    val direction: ForwardDirection = ForwardDirection.LOCAL,
 )
 
 /**
- * Parses a newline-separated list of -L forwarding specs into [PortForwarding] objects.
- * Accepted formats:  localPort:remoteHost:remotePort
- *                    bindAddress:localPort:remoteHost:remotePort
- * Lines that are blank or unparseable are silently skipped.
+ * Parses the host's forwarding field: one rule per line, in ssh's own syntax.
+ *
+ *     8080:localhost:80              a -L rule, listening on 127.0.0.1 here
+ *     -L 0.0.0.0:8080:localhost:80   the same, open to the network this phone is on
+ *     -R 9000:localhost:8080         the server listens, and reaches a server on this phone
+ *     -R *:9000:localhost:8080       the same, on every interface the server allows
+ *
+ * The direction prefix is optional and `-L` is what a line without one has always meant, so
+ * every rule written before `-R` existed still parses the same way.
+ *
+ * A line that cannot be read is skipped rather than refused. That is not kindness: this field is
+ * free text in the host editor, and a half-typed rule should not be able to stop a connection.
+ * What it costs — a rule silently doing nothing — is why each rule now reports what became of it.
  */
 fun parsePortForwardings(raw: String?): List<PortForwarding> {
     if (raw.isNullOrBlank()) return emptyList()
     return raw.lines().mapNotNull { line ->
-        val spec = line.trim().removePrefix("-L").trim()
+        var spec = line.trim()
         if (spec.isEmpty()) return@mapNotNull null
-        val parts = spec.split(":")
-        when (parts.size) {
-            3 -> {
-                val lPort = parts[0].toIntOrNull() ?: return@mapNotNull null
-                val rPort = parts[2].toIntOrNull() ?: return@mapNotNull null
-                PortForwarding(localPort = lPort, remoteHost = parts[1], remotePort = rPort)
-            }
-            4 -> {
-                val lPort = parts[1].toIntOrNull() ?: return@mapNotNull null
-                val rPort = parts[3].toIntOrNull() ?: return@mapNotNull null
-                PortForwarding(bindAddress = parts[0], localPort = lPort, remoteHost = parts[2], remotePort = rPort)
-            }
+        val direction = when {
+            spec.startsWith("-L", ignoreCase = true) -> ForwardDirection.LOCAL
+            spec.startsWith("-R", ignoreCase = true) -> ForwardDirection.REMOTE
             else -> null
         }
+        if (direction != null) spec = spec.substring(2).trim()
+        if (spec.isEmpty()) return@mapNotNull null
+        val parts = spec.split(":")
+        val (bind, rest) = when (parts.size) {
+            3 -> null to parts
+            4 -> parts[0].trim().takeIf { it.isNotEmpty() } to parts.drop(1)
+            else -> return@mapNotNull null
+        }
+        PortForwarding(
+            bindAddress = bind,
+            bindPort    = rest[0].trim().toIntOrNull() ?: return@mapNotNull null,
+            targetHost  = rest[1].trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null,
+            targetPort  = rest[2].trim().toIntOrNull() ?: return@mapNotNull null,
+            direction   = direction ?: ForwardDirection.LOCAL,
+        )
     }
 }
 

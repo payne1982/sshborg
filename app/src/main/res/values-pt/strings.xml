@@ -122,6 +122,7 @@
     <string name="host_field_username">Utilizador</string>
     <string name="host_field_port">Porta</string>
     <string name="host_section_authentication">Autenticação</string>
+    <string name="host_section_terminal">Terminal</string>
     <string name="host_auth_ssh_key">Chave SSH</string>
     <string name="host_auth_password">Palavra-passe</string>
     <string name="host_field_password">Palavra-passe</string>
@@ -130,6 +131,10 @@
     <string name="host_key_no_keys">Sem chaves – adicione uma primeiro</string>
     <string name="host_agent_forwarding">Encaminhamento de agente</string>
     <string name="host_allow_legacy_ciphers">Cifras legadas</string>
+    <string name="host_clipboard_write">Escrever na área de transferência</string>
+    <string name="host_clipboard_write_supporting">Ativa a escrita na área de transferência com OSC 52</string>
+    <string name="terminal_clipboard_from_host">O host escreveu na área de transferência</string>
+    <string name="terminal_clipboard_disable">Desativar</string>
     <string name="host_section_jump_hosts">Hosts de Salto</string>
     <string name="host_field_jump_hosts">Hosts de salto (-J)</string>
     <string name="host_jump_hosts_placeholder">host1:22,utilizador@host2:2222</string>
@@ -145,8 +150,13 @@
     <string name="host_jump_mosh_password_unused">Palavra-passe guardada ignorada</string>
     <string name="host_section_port_forwarding">Encaminhamento de portas</string>
     <string name="host_field_port_forwarding">Regras de encaminhamento (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">Uma regra por linha: [portaLocal:hostRemoto:portaRemota] ou [bind:portaLocal:hostRemoto:portaRemota]. Prefixo -L opcional.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">Uma regra por linha: [endereço:]porta:host:portaHost. -L (predefinido) escuta no telemóvel, -R no servidor. Sem endereço, apenas loopback.</string>
+    <string name="forward_report_title">Reencaminhamento de portas</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d túnel não abriu</item>
+        <item quantity="other">%d túneis não abriram</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP: Diretório inicial</string>
     <string name="host_start_mode_last">Última pasta visitada</string>
     <string name="host_start_mode_fixed">Pasta fixa</string>
@@ -294,6 +304,10 @@
     <string name="sftp_upload_file_cd">Enviar ficheiro</string>
     <string name="sftp_download_cd">Transferir</string>
     <string name="sftp_empty_directory">Diretório vazio</string>
+    <string name="sftp_path_edit_cd">Editar o caminho</string>
+    <string name="sftp_path_cancel_cd">Cancelar</string>
+    <string name="sftp_path_go_cd">Ir para este caminho</string>
+    <string name="sftp_not_a_directory">Não é uma pasta</string>
     <string name="sftp_disconnected">Desligado</string>
 
     <string name="sftp_downloading_label">A transferir:</string>

@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -34,6 +33,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import com.sshborg.R
 import com.sshborg.data.AppLockManager
+import com.sshborg.ui.common.monoFont
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -199,7 +199,7 @@ private fun PinKeypad(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.heightIn(min = 28.dp), contentAlignment = Alignment.Center) {
                 if (reveal) {
-                    Text(value, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
+                    Text(value, style = MaterialTheme.typography.headlineSmall, fontFamily = monoFont())
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         repeat(value.length) {
@@ -365,7 +365,7 @@ private fun PassphraseInput(
             onValueChange = onChange,
             enabled = enabled,
             singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = monoFont()),
             visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onSubmit() }),

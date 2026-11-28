@@ -1,0 +1,5 @@
+• Added OSC 52 support, switched on per host in the host settings.
+• Better terminal history in mosh sessions, as far as mosh allows.
+• In the SFTP browser, tap a folder in the path to jump there, or write the path by hand.
+• Port forwarding now does -R as well, and a tunnel that cannot open no longer takes the connection with it.
+• The same fixed-width font everywhere, instead of the one each phone picks.

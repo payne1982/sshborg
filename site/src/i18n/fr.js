@@ -182,6 +182,7 @@ module.exports = {
             <p>Le gestionnaire de fichiers SFTP vous permet de parcourir, envoyer, télécharger, renommer et supprimer des fichiers sur votre serveur directement depuis votre téléphone. Ouvrez-le depuis l'écran des hôtes avec <strong>Fichiers</strong> dans le menu d'un hôte.</p>
             <h3>Navigation</h3>
             <p>Appuyez sur un dossier pour l'ouvrir. Utilisez la flèche de retour ou appuyez sur un segment de la barre de chemin pour remonter dans l'arborescence. Un appui sur un fichier ouvre ce que vous pouvez en faire : télécharger, ouvrir dans l'éditeur, renommer, supprimer.</p>
+            <p>Le chemin peut aussi s'écrire : le crayon au bout de la barre le transforme en champ de saisie. Un <code>~</code> en tête est votre dossier personnel, un nom seul part du dossier courant et <code>..</code> remonte d'un niveau, comme dans un shell. Si ce que vous avez écrit n'est pas un dossier, rien ne bouge et la raison est affichée.</p>
             <p>Les liens symboliques sont affichés avec un petit badge en forme de chaîne. Appuyer sur un lien symbolique navigue vers sa cible : s'il pointe vers un répertoire, vous y entrez ; s'il pointe vers un fichier, il se comporte comme un fichier normal.</p>
             <h3>Envoyer des fichiers</h3>
             <p>Appuyez sur le bouton d'<strong>envoi</strong> (↑) pour sélectionner un ou plusieurs fichiers depuis le stockage de votre téléphone. L'envoi commence immédiatement et la progression est affichée en haut de l'écran.</p>
@@ -311,6 +312,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Copier du texte</strong> — appuyez longuement n'importe où sur le terminal pour entrer en mode sélection. Faites glisser les poignées pour ajuster la zone sélectionnée, puis appuyez sur <em>Copier la sélection</em> pour le texte surligné, ou <em>Tout copier</em> pour toute la sortie. Appuyez en dehors pour annuler. Sur iOS, un appui long sélectionne le mot sous le doigt et ouvre le menu système avec <em>Copier</em>, <em>Coller</em> et <em>Tout sélectionner</em> ; faites glisser une extrémité de la sélection pour l'étendre.</li>
                 <li><strong>Coller</strong> — utilisez le bouton <em>Coller</em> dans la barre de touches supplémentaires (visible lorsque le clavier est ouvert).</li>
             </ul>
+            <p><strong>L'hôte peut copier pour vous, si vous l'y autorisez.</strong> Un programme sur le serveur — tmux, vim, un script — peut placer du texte directement dans le presse-papiers de l'appareil en envoyant <code>OSC 52</code>. C'est désactivé pour chaque hôte et s'active un hôte à la fois : <strong>éditeur d'hôte → Écrire dans le presse-papiers</strong>. Par hôte, parce que ce que cela accorde est une confiance en une machine et non un confort : tout ce qui peut écrire dans le terminal peut s'en servir, y compris une ligne d'un journal que vous suivez. Quand cela arrive, l'application le dit, et le message porte un <em>Désactiver</em> pour cet hôte. Le sens inverse — un serveur qui <em>demande</em> qu'on lui donne le presse-papiers, ce que <code>OSC 52</code> permet aussi — n'est pas implémenté et ne le sera pas.</p>
             <p><strong>La barre de titre.</strong> Trois secondes après l'ouverture de la session, la barre du haut se retire et le texte occupe toute la hauteur de l'écran. Un appui n'importe où la ramène pour trois secondes, et elle ne s'en va pas tant qu'un doigt reste posé dessus : vous avez le temps d'atteindre ses boutons. Si vous préférez l'avoir toujours sous les yeux, désactivez <em>Masquer automatiquement la barre de titre</em> dans <strong>Réglages &rarr; Terminal</strong>. Sur un téléviseur, elle ne se masque jamais : il n'y aurait rien à toucher pour la faire revenir.</p>
 
             <p><strong>Applications plein écran.</strong> Les programmes qui occupent tout l'écran — tmux, vim, nano, less — n'ont pas d'historique propre : pendant leur exécution, la vue reste sur l'écran actif au lieu de glisser dans la sortie du shell située en dessous.</p>
@@ -494,7 +496,8 @@ screen -r work</code></pre>
             <p>Le prix d'une longue durée n'est pas la batterie mais le serveur : une session que vous oubliez maintient un <code>mosh-server</code> et son shell, avec ce qui y tournait, pendant tout ce temps. Une heure est le choix prudent ; augmentez-le si vous voulez fermer le téléphone le soir et retrouver la session le matin, en sachant que c'est ce que vous acceptez.</p>
             <p>Tant que le contact manque, les paquets de présence s'espacent d'eux-mêmes — de trois secondes jusqu'à un par minute, à mesure que le silence dure — pour qu'une session autorisée à durer des heures ne coûte pas des heures de radio. Dès que vous tapez quelque chose, ils reprennent aussitôt : le retour n'attend pas le ralentissement.</p>
             <h3>Ce qui change dans le terminal</h3>
-            <p><strong>L'historique démarre vide.</strong> En SSH, tout ce que le serveur a affiché passe par votre téléphone : on peut donc tout conserver. En mosh, seul l'écran circule, de sorte que l'historique se remplit des lignes qui défilent réellement par le haut — et un programme qui redessine l'écran sans le faire défiler ne laisse rien derrière lui. Le geste de défilement fonctionne toujours ; il y a simplement moins à trouver au-dessus d'une session fraîche.</p>
+            <p><strong>L'historique est partiel, et c'est à cause de mosh.</strong> En SSH, tout ce que le serveur a affiché passe par votre téléphone : on peut donc tout conserver. En mosh, seul l'écran circule, et une ligne n'atteint l'historique que si l'autre bout exprime le changement comme un <em>défilement</em>, ce qu'il sait faire jusqu'à un écran entier d'un coup. Une commande à la fois, c'est exactement ce qui se passe et l'historique se remplit comme on l'attend. Plus vite que cela, et c'est l'écran redessiné qui arrive : le journal d'une compilation, un <code>cat</code> d'un fichier long, un listing long ne laissent rien du tout. Les lignes intermédiaires n'ont jamais atteint le téléphone : aucune application ne peut aller les rechercher. Le geste de défilement n'est pas en cause ; il y a simplement moins au-dessus de l'écran qu'en SSH.</p>
+            <p>Pour un historique sur lequel compter en mosh, lancez <strong>tmux</strong> sur le serveur et défilez dans son mode copie : il garde les lignes là où elles sont affichées.</p>
             <p><strong>On ne tape pas plus vite.</strong> Mosh est réputé pour son écho local instantané, que SSHBorg ne fait pas encore : une frappe va toujours jusqu'au serveur et revient. Mesuré sur un téléphone sur le même réseau, taper en mosh va à peu près aussi vite qu'en SSH. Ce que l'on gagne, c'est que la session ne meurt pas.</p>
             <h3>Mosh à travers un bastion</h3>
             <p>Mosh ne peut pas être encapsulé. Un saut est un canal à l'intérieur d'une connexion SSH, et mosh n'a pas de canaux : il transporte l'écran d'un terminal sur UDP et rien d'autre. Un hôte que l'on n'atteint qu'à travers un bastion n'est donc pas joignable en mosh — et pas seulement ici : le client mosh d'origine n'y arrive pas non plus, parce que l'UDP doit circuler directement entre le téléphone et la cible, alors qu'un bastion relaie du TCP.</p>
@@ -669,7 +672,7 @@ Host target
             <h3>Format JSON</h3>
             <p>Le fichier exporté est un objet JSON standard. Vous pouvez également le créer manuellement pour importer en masse une liste de serveurs depuis une autre source.</p>
             <pre><code>{
-  "version": 10,
+  "version": 11,
   "exported_at": "2026-05-14T10:00:00Z",
   "groups": [
     { "name": "Production", "color": -1754827, "position": 0 }
@@ -693,6 +696,7 @@ Host target
       "moshFamily":      "auto",
       "moshPorts":       null,
       "moshCommand":     null,
+      "clipboardWrite":  false,
       "position":        0,
       "lastConnected":   1757404800000,
       "connectCount":    12,
@@ -718,7 +722,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code> pour activer le transfert de l'agent SSH. Par défaut : <code>false</code>.</li>
                 <li><code>jumpMode</code> — <code>"simple"</code> (utilise le texte de <code>jumpHosts</code>) ou <code>"host_list"</code> (utilise les ID internes SSHBorg). Utilisez <code>"simple"</code> lors d'une création manuelle.</li>
                 <li><code>jumpHosts</code> — jump hosts séparés par des virgules au format <code>[utilisateur@]hôte[:port]</code>. Utilisé uniquement quand <code>jumpMode</code> est <code>"simple"</code>.</li>
-                <li><code>portForwardings</code> — règles de redirection de port local séparées par des sauts de ligne en syntaxe SSH <code>-L</code>, ex. <code>"8080:localhost:8080"</code>.</li>
+                <li><code>portForwardings</code> — règles de redirection séparées par des sauts de ligne en syntaxe SSH, <code>-L</code> (par défaut) ou <code>-R</code>, ex. <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>.</li>
                 <li><code>sftpStartMode</code> — répertoire de départ SFTP : <code>"last"</code> (mémoriser le dernier visité), <code>"fixed"</code> (toujours utiliser <code>sftpStartDir</code>), <code>"home"</code> (dossier personnel du serveur). Par défaut : <code>"last"</code>.</li>
                 <li><code>sftpStartDir</code> — chemin à utiliser quand <code>sftpStartMode</code> est <code>"fixed"</code>.</li>
                 <li><code>sftpShowHidden</code> — <code>true</code> pour afficher les fichiers cachés (dotfiles, noms commençant par ".") dans l'explorateur SFTP de cet hôte. Par défaut <code>false</code>.</li>
@@ -727,6 +731,7 @@ Host target
                 <li><code>moshFamily</code> — sur quelle famille d'adresses la session est établie : <code>"auto"</code>, <code>"ipv4"</code> ou <code>"ipv6"</code>. Une session reste sur la famille où elle est née ; c'est donc ce champ qui lui permet de vous suivre d'un réseau à l'autre. Par défaut : <code>"auto"</code>.</li>
                 <li><code>moshPorts</code> — les ports UDP parmi lesquels <code>mosh-server</code> peut choisir, sous la forme <code>60001-60999</code> ou un port unique. Omis, mosh utilise sa propre plage de mille.</li>
                 <li><code>moshCommand</code> — ce qu'il faut lancer sur le serveur quand <code>mosh-server</code> n'est pas ce qu'un shell non interactif trouve dans son PATH.</li>
+                <li><code>clipboardWrite</code> — <code>true</code> pour autoriser les programmes de cet hôte à placer du texte dans le presse-papiers de l'appareil, via <code>OSC 52</code>. Désactivé pour tout hôte qui ne le dit pas, y compris ceux d'une sauvegarde écrite avant l'existence de ce champ : cela accorde quelque chose à une machine, donc un silence ne peut vouloir dire que non.</li>
                 <li><code>keyLabel</code> — nom de la clé SSH utilisée par cet hôte. À l'import, si une clé de ce nom existe, l'hôte y est relié ; sinon le champ est ignoré. La clé elle-même n'est jamais incluse dans la sauvegarde.</li>
                 <li><code>group</code> — nom du groupe auquel appartient l'hôte. Les groupes figurent dans le tableau <code>groups</code> au niveau racine, avec <code>name</code> et <code>color</code> (ARGB en entier 32 bits signé). Si un hôte référence un groupe absent du tableau, celui-ci est créé automatiquement avec une couleur par défaut — vous pouvez donc omettre le tableau en écrivant le fichier à la main.</li>
                 <li><code>color</code> — couleur facultative de l'hôte (ARGB en entier 32 bits signé). Elle prime sur la couleur du groupe.</li>

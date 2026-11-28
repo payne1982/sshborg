@@ -127,6 +127,7 @@
     <string name="host_field_username">Username</string>
     <string name="host_field_port">Port</string>
     <string name="host_section_authentication">Authentication</string>
+    <string name="host_section_terminal">Terminal</string>
     <string name="host_auth_ssh_key">SSH Key</string>
     <string name="host_auth_password">Password</string>
     <string name="host_field_password">Password</string>
@@ -135,6 +136,10 @@
     <string name="host_key_no_keys">No keys – go add one first</string>
     <string name="host_agent_forwarding">Agent Forwarding</string>
     <string name="host_allow_legacy_ciphers">Allow Legacy Ciphers</string>
+    <string name="host_clipboard_write">Write to the clipboard</string>
+    <string name="host_clipboard_write_supporting">Enables OSC 52 clipboard writes</string>
+    <string name="terminal_clipboard_from_host">The host wrote to the clipboard</string>
+    <string name="terminal_clipboard_disable">Disable</string>
     <string name="host_section_jump_hosts">Jump Hosts</string>
     <string name="host_field_jump_hosts">Jump hosts (-J)</string>
     <string name="host_jump_hosts_placeholder">host1:22,user@host2:2222</string>
@@ -150,8 +155,13 @@
     <string name="host_jump_mosh_password_unused">Saved password ignored</string>
     <string name="host_section_port_forwarding">Port Forwarding</string>
     <string name="host_field_port_forwarding">Forwarding rules (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">One rule per line: [localPort:remoteHost:remotePort] or [bindAddr:localPort:remoteHost:remotePort]. Optional -L prefix.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">One rule per line: [bindAddr:]port:host:hostPort. -L (the default) listens on the phone, -R on the server. No bind address means loopback.</string>
+    <string name="forward_report_title">Port forwarding</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d tunnel did not open</item>
+        <item quantity="other">%d tunnels did not open</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP: Starting Directory</string>
     <string name="host_start_mode_last">Last visited folder</string>
     <string name="host_start_mode_fixed">Fixed folder</string>
@@ -311,6 +321,10 @@
     <string name="sftp_upload_file_cd">Upload file</string>
     <string name="sftp_download_cd">Download</string>
     <string name="sftp_empty_directory">Empty directory</string>
+    <string name="sftp_path_edit_cd">Edit path</string>
+    <string name="sftp_path_cancel_cd">Cancel</string>
+    <string name="sftp_path_go_cd">Go to this path</string>
+    <string name="sftp_not_a_directory">Not a directory</string>
     <string name="sftp_disconnected">Disconnected</string>
 
     <string name="sftp_downloading_label">Downloading:</string>

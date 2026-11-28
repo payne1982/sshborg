@@ -800,12 +800,25 @@ class TerminalView @JvmOverloads constructor(
     override fun onCheckIsTextEditor() = true
 
     var wordMode: Boolean = false
-        set(value) {
-            // The keyboard is asked for here: word mode is a key on the extra bar, so the user
-            // has just reached for the keyboard's own behaviour, and the IME has to be restarted
-            // anyway for it to read the new inputType.
-            if (field != value) { field = value; post { reattachIme(show = true) } }
-        }
+        private set
+
+    /**
+     * Turns word mode on or off.
+     *
+     * [askForKeyboard] restarts the IME and brings it up, which is right when the user has just
+     * pressed the key on the extra bar: they reached for the keyboard's own behaviour, and the
+     * IME has to be restarted anyway before it will read the new inputType.
+     *
+     * It is wrong when the mode is being put back onto a view that has just been built — coming
+     * back to a session whose word mode was left on. There is no IME attached yet to restart,
+     * `onCreateInputConnection` will read the field when the keyboard is next asked for, and
+     * opening the keyboard because somebody returned to a tab is not what they asked for.
+     */
+    fun setWordMode(value: Boolean, askForKeyboard: Boolean) {
+        if (wordMode == value) return
+        wordMode = value
+        if (askForKeyboard) post { reattachIme(show = true) }
+    }
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
         outAttrs.inputType = if (wordMode)

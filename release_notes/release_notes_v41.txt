@@ -1,0 +1,79 @@
+<en-US>
+• Added OSC 52 support, switched on per host in the host settings.
+• Better terminal history in mosh sessions, as far as mosh allows.
+• In the SFTP browser, tap a folder in the path to jump there, or write the path by hand.
+• Port forwarding now does -R as well, and a tunnel that cannot open no longer takes the connection with it.
+• The same fixed-width font everywhere, instead of the one each phone picks.
+</en-US>
+
+<it-IT>
+• Aggiunto il supporto per OSC 52, da attivare nelle impostazioni dell'host.
+• Migliorata la gestione dello storico nei terminali con mosh, per quanto possibile.
+• Nel browser SFTP, tocca una cartella del percorso per saltarci o scrivi il percorso a mano.
+• Il port forwarding ora fa anche -R, e un tunnel che non si apre non si porta più via la connessione.
+• Stesso font a larghezza fissa ovunque, non quello scelto da ogni telefono.
+</it-IT>
+
+<de-DE>
+• OSC 52 wird unterstützt, pro Host in den Host-Einstellungen einschaltbar.
+• Besserer Terminalverlauf in mosh-Sitzungen, soweit mosh es zulässt.
+• Im SFTP-Browser auf einen Ordner im Pfad tippen, um dorthin zu springen, oder den Pfad selbst schreiben.
+• Portweiterleitung kann jetzt auch -R, und ein Tunnel, der nicht öffnet, reißt die Verbindung nicht mehr mit.
+• Überall dieselbe dicktengleiche Schrift statt der des jeweiligen Telefons.
+</de-DE>
+
+<es-ES>
+• Añadido soporte de OSC 52, se activa en los ajustes del host.
+• Mejor historial del terminal en sesiones mosh, hasta donde mosh lo permite.
+• En el navegador SFTP, toca una carpeta de la ruta para saltar allí, o escribe la ruta a mano.
+• El reenvío de puertos ahora también hace -R, y un túnel que no se abre ya no se lleva por delante la conexión.
+• La misma fuente de ancho fijo en todas partes, no la que elija cada teléfono.
+</es-ES>
+
+<fr-FR>
+• Prise en charge d'OSC 52, à activer dans les réglages de l'hôte.
+• Meilleur historique du terminal dans les sessions mosh, autant que mosh le permet.
+• Dans le navigateur SFTP, appuyez sur un dossier du chemin pour y aller, ou écrivez le chemin vous-même.
+• La redirection de ports fait maintenant aussi -R, et un tunnel qui ne s’ouvre pas n’emporte plus la connexion.
+• La même police à chasse fixe partout, et non celle que choisit chaque téléphone.
+</fr-FR>
+
+<pt-PT>
+• Adicionado suporte de OSC 52, a ativar nas definições do host.
+• Melhor histórico do terminal em sessões mosh, até onde o mosh permite.
+• No navegador SFTP, toque numa pasta do caminho para ir lá, ou escreva o caminho à mão.
+• O reencaminhamento de portas agora também faz -R, e um túnel que não abre já não leva a ligação com ele.
+• A mesma letra de largura fixa em todo o lado, não a que cada telemóvel escolhe.
+</pt-PT>
+
+<uk>
+• Додано підтримку OSC 52, вмикається в налаштуваннях вузла.
+• Краща історія термінала в сеансах mosh, наскільки це дозволяє mosh.
+• У браузері SFTP торкніться папки у шляху, щоб перейти до неї, або напишіть шлях вручну.
+• Прокидання портів тепер уміє й -R, а тунель, який не відкрився, більше не забирає з собою зʼєднання.
+• Один і той самий моноширинний шрифт усюди, а не обраний телефоном.
+</uk>
+
+<ru-RU>
+• Добавлена поддержка OSC 52, включается в настройках узла.
+• Улучшена история терминала в сеансах mosh, насколько это позволяет mosh.
+• В браузере SFTP нажмите на папку в пути, чтобы перейти к ней, или напишите путь вручную.
+• Проброс портов теперь умеет и -R, а туннель, который не открылся, больше не уносит с собой соединение.
+• Один и тот же моноширинный шрифт везде, а не выбранный телефоном.
+</ru-RU>
+
+<zh-CN>
+• 新增 OSC 52 支持，在主机设置里开启。
+• 改进 mosh 会话中的终端历史，在 mosh 允许的范围内。
+• SFTP 浏览器中，点击路径里的文件夹即可跳转，也可以手动输入路径。
+• 端口转发现在也支持 -R；某条隧道打不开也不再连带断开连接。
+• 全应用使用同一种等宽字体，而不是各手机自选的那种。
+</zh-CN>
+
+<ja-JP>
+• OSC 52 に対応しました。ホストの設定でオンにします。
+• mosh のセッションでのターミナル履歴を、mosh に可能な範囲で改善しました。
+• SFTP ブラウザで、パス内のフォルダをタップしてそこへ移動できます。パスを手で書くこともできます。
+• ポート転送が -R にも対応し、開けないトンネルがあっても接続が切れなくなりました。
+• 等幅フォントをアプリ全体で統一しました（端末任せではなく）。
+</ja-JP>

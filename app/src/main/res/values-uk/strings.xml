@@ -128,6 +128,7 @@
     <string name="host_field_username">Ім\'я користувача</string>
     <string name="host_field_port">Порт</string>
     <string name="host_section_authentication">Автентифікація</string>
+    <string name="host_section_terminal">Термінал</string>
     <string name="host_auth_ssh_key">Ключ SSH</string>
     <string name="host_auth_password">Пароль</string>
     <string name="host_field_password">Пароль</string>
@@ -136,6 +137,10 @@
     <string name="host_key_no_keys">Немає ключів – спочатку додайте один</string>
     <string name="host_agent_forwarding">Пересилання агента</string>
     <string name="host_allow_legacy_ciphers">Дозволити застарілі шифри</string>
+    <string name="host_clipboard_write">Запис у буфер обміну</string>
+    <string name="host_clipboard_write_supporting">Вмикає запис у буфер обміну через OSC 52</string>
+    <string name="terminal_clipboard_from_host">Вузол записав у буфер обміну</string>
+    <string name="terminal_clipboard_disable">Вимкнути</string>
     <string name="host_section_jump_hosts">Проміжні хости</string>
     <string name="host_field_jump_hosts">Проміжні хости (-J)</string>
     <string name="host_jump_hosts_placeholder">host1:22,user@host2:2222</string>
@@ -151,8 +156,15 @@
     <string name="host_jump_mosh_password_unused">Збережений пароль ігнорується</string>
     <string name="host_section_port_forwarding">Переадресація портів</string>
     <string name="host_field_port_forwarding">Правила переадресації (-L)</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">Одне правило на рядок: [локПорт:хостВіддалений:портВіддалений] або [bind:локПорт:хостВіддалений:портВіддалений]. Префікс -L необов\'язковий.</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">Одне правило на рядок: [адреса:]порт:хост:портХоста. -L (типово) слухає на телефоні, -R — на сервері. Без адреси — лише loopback.</string>
+    <string name="forward_report_title">Прокидання портів</string>
+    <plurals name="forward_not_opened">
+        <item quantity="one">%d тунель не відкрився</item>
+        <item quantity="few">%d тунелі не відкрилися</item>
+        <item quantity="many">%d тунелів не відкрилося</item>
+        <item quantity="other">%d тунелів не відкрилося</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP: Початковий каталог</string>
     <string name="host_start_mode_last">Остання відвідана папка</string>
     <string name="host_start_mode_fixed">Фіксована папка</string>
@@ -302,6 +314,10 @@
     <string name="sftp_upload_file_cd">Завантажити файл</string>
     <string name="sftp_download_cd">Завантажити</string>
     <string name="sftp_empty_directory">Порожня директорія</string>
+    <string name="sftp_path_edit_cd">Змінити шлях</string>
+    <string name="sftp_path_cancel_cd">Скасувати</string>
+    <string name="sftp_path_go_cd">Перейти за цим шляхом</string>
+    <string name="sftp_not_a_directory">Це не каталог</string>
     <string name="sftp_disconnected">Відключено</string>
 
     <string name="sftp_downloading_label">Завантаження:</string>

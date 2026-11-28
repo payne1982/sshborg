@@ -1,0 +1,5 @@
+• Añadido soporte de OSC 52, se activa en los ajustes del host.
+• Mejor historial del terminal en sesiones mosh, hasta donde mosh lo permite.
+• En el navegador SFTP, toca una carpeta de la ruta para saltar allí, o escribe la ruta a mano.
+• El reenvío de puertos ahora también hace -R, y un túnel que no se abre ya no se lleva por delante la conexión.
+• La misma fuente de ancho fijo en todas partes, no la que elija cada teléfono.

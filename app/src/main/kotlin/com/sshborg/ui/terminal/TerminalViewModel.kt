@@ -21,6 +21,7 @@ import com.sshborg.data.terminal.ScreenPast
 import com.sshborg.terminal.TerminalEmulator
 import com.sshborg.terminal.TerminalScreenHistory
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.*
 import java.io.ByteArrayOutputStream
 
@@ -90,6 +91,25 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     var onNeedsRedraw: (() -> Unit)? = null
 
     private var shellSession: ShellSession? = null
+
+    /**
+     * What became of the host's forwarding rules, for the screen to report — emptied once it
+     * has, so that coming back to this tab does not say it again. See [ForwardOutcome].
+     */
+    private val _forwards = MutableStateFlow<List<ForwardOutcome>>(emptyList())
+    val forwards: StateFlow<List<ForwardOutcome>> = _forwards.asStateFlow()
+
+    fun forwardsReported() { _forwards.value = emptyList() }
+
+    /**
+     * Remembers word mode for as long as the session lives. See [SessionManager.ActiveSession]:
+     * the screen's own state does not survive the terminal leaving the composition, and nothing
+     * about this belongs in the database.
+     */
+    fun setWordMode(on: Boolean) {
+        val id = sessionId ?: return
+        sessionManager.update(id) { it.copy(wordMode = on) }
+    }
 
     /**
      * Where the terminal's bytes come from. Separate from [shellSession] on purpose: the SSH
@@ -193,6 +213,40 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     val barWouldHideOutput: StateFlow<Boolean> = _barWouldHideOutput.asStateFlow()
 
     /**
+     * Whether the host of this session may put text on the clipboard with `OSC 52`, kept current.
+     *
+     * Observed and not read once: the switch lives in the host editor, and the message the screen
+     * shows when it happens carries a *Disable* of its own, so the answer can change while the
+     * session is open.
+     */
+    private val clipboardAllowed = MutableStateFlow(false)
+
+    private val _clipboardFromHost = MutableSharedFlow<String>(
+        replay = 0, extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+
+    /**
+     * Text the far end has asked to put on the clipboard, for the screen to act on — or to drop.
+     *
+     * An event nobody is there for is **dropped rather than queued**: only the session on screen
+     * is collected, and only while the app is in front, and a clipboard that changes minutes
+     * later with no visible cause is the surprise this feature exists to avoid. The emulator
+     * keeps parsing in the background — the sessions outlive the screen — so this is where that
+     * is decided.
+     *
+     * **One slot and `DROP_OLDEST`, not a rendezvous.** The first attempt said "no buffer at
+     * all", which reads like the strictest possible version of that rule and does the opposite:
+     * on a rendezvous shared flow `tryEmit` fails whenever anybody *is* subscribed, because
+     * delivery there needs the emitter to suspend, and succeeds when nobody is, dropping the
+     * value. So the clipboard was written in exactly the case where nothing should happen and
+     * never in the case it was built for — measured, after a phone reported the title changing
+     * and the clipboard never doing. `ClipboardHandoffTest` holds the two apart. And `tryEmit`
+     * rather than `emit` is not a detail: this is called on the thread that applies host bytes,
+     * which must never be suspended by a screen that is slow or absent.
+     */
+    val clipboardFromHost: SharedFlow<String> = _clipboardFromHost.asSharedFlow()
+
+    /**
      * Attaches this ViewModel to an existing session in [SessionManager].
      * Must be called before [connect]. If the session is already connected, starts reading.
      */
@@ -208,7 +262,18 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
             sessionManager.update(id) { it.copy(emulator = newEm) }
         }
         em.onTitleChanged = { t -> _title.value = t }
+        em.onClipboard = { text -> if (clipboardAllowed.value) _clipboardFromHost.tryEmit(text) }
         _emulator.value = em
+
+        // The host's own answer about the clipboard, followed rather than fetched: the list is
+        // already observable, and this way the switch moving in the editor — or the Disable on
+        // the message itself — is in force at once, without a session having to be reopened.
+        viewModelScope.launch {
+            hostDao.getAll()
+                .map { hosts -> hosts.firstOrNull { it.id == session.hostId }?.clipboardWrite == true }
+                .distinctUntilChanged()
+                .collect { clipboardAllowed.value = it }
+        }
 
         // Asked of the host rather than of the transport, because the bar's own countdown is
         // shorter than a login: by the time there is a transport to ask, it would already have
@@ -492,6 +557,7 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                 val session = result.getOrNull()
                 if (session != null) {
                     shellSession = session
+                    _forwards.value = session.forwards
                     val em = _emulator.value
                     // Mosh when the machine being dialled asks for it and there is no chain left
                     // for SSH to walk. [target] is what makes that one test instead of two: it is
@@ -746,6 +812,8 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                     override fun forget() = synchronized(em) { history.forget() }
                     override fun ignoreRepaint(lines: Int) =
                         synchronized(em) { history.ignoreRepaint(lines) }
+                    override fun paintingFor(rows: Int) =
+                        synchronized(em) { history.paintingFor(rows) }
                 },
             ) { buffer, n ->
                 synchronized(em) { em.process(buffer, 0, n) }
@@ -876,6 +944,21 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
         synchronized(em) { em.resize(cols, rows) }
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { transport?.resize(cols, rows) }
+        }
+    }
+
+    /**
+     * Takes the clipboard away from this session's host, which is what the message's action does.
+     *
+     * Written to the host row rather than held for this session, because that is where the
+     * decision belongs: it shows in the host editor afterwards, and it holds for the next session
+     * too. Somebody who is surprised by their clipboard changing wants it to stop, not to stop
+     * until they come back.
+     */
+    fun refuseClipboardFromHost() {
+        val id = sessionId?.let { sessionManager.get(it) }?.hostId ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            hostDao.getById(id)?.let { hostDao.upsert(it.copy(clipboardWrite = false)) }
         }
     }
 

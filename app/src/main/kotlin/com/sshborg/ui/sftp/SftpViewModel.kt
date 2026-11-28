@@ -24,6 +24,8 @@ import com.sshborg.service.TransferTask
 import com.sshborg.ui.editor.EDITOR_MAX_BYTES
 import com.sshborg.ui.editor.EditorState
 import com.sshborg.ui.editor.TextFile
+import com.sshborg.ui.common.ErrorReport
+import com.sshborg.ui.common.ErrorReportDialog
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -455,6 +457,23 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
 
     fun resolveMoveConflict(decision: MoveDecision) { moveDecision.tryEmit(decision) }
 
+    /**
+     * What became of the host's forwarding rules, for the screen to report once. The file
+     * browser opens them too — a host's rules belong to the host, not to the terminal — so it
+     * is also the screen that has to explain a rule that did not open. See [ForwardOutcome].
+     */
+    private val _forwards = MutableStateFlow<List<ForwardOutcome>>(emptyList())
+    val forwards: StateFlow<List<ForwardOutcome>> = _forwards.asStateFlow()
+
+    fun forwardsReported() { _forwards.value = emptyList() }
+
+    private val _hostLabel = MutableStateFlow("")
+    /**
+     * The host this session is on, which is the screen's title now that the path has a bar of its
+     * own. Taken from the session rather than the host row: it is what the tab was opened as.
+     */
+    val hostLabel: StateFlow<String> = _hostLabel.asStateFlow()
+
     private val _cut = MutableStateFlow<SessionManager.SftpCut?>(null)
     /** What is waiting to be pasted, or null. Mirrors the session's own copy. */
     val cut: StateFlow<SessionManager.SftpCut?> = _cut.asStateFlow()
@@ -481,6 +500,8 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
         val session = sessionManager.get(id) ?: run {
             _state.value = State.Error(getApplication<Application>().getString(R.string.error_session_not_found)); return
         }
+
+        _hostLabel.value = session.hostLabel
 
         if (session.sftpSession != null) {
             sftpSession = session.sftpSession
@@ -620,6 +641,7 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
                 val session = result.getOrNull()
                 if (session != null) {
                     sftpSession = session
+                    _forwards.value = session.forwards
                     sessionManager.update(id) { it.copy(sftpSession = session, status = SessionManager.Status.Connected) }
                     val saved = hostDao.getById(hostId) ?: host
                     val pinned = KnownHosts.replacing(saved.knownHostsEntry, session.hostKeyLine)
@@ -690,12 +712,33 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── Navigation ────────────────────────────────────────────────────────────
 
-    fun navigateTo(path: String) {
+    fun navigateTo(path: String) = navigate(path, typed = false)
+
+    /**
+     * Goes where the user wrote, which is a shell habit and not a path: it is resolved against the
+     * directory they are standing in and the home the connection opened in (see [SftpPaths]), and
+     * then checked to be a directory, which a tapped folder never needs to be.
+     *
+     * A path that is not there is left as it was found: nothing moves, and the failure goes to the
+     * error report carrying the server's own words for it.
+     */
+    fun navigateToTyped(input: String) {
+        val here = (state.value as? State.Listing)?.path?.ifEmpty { "/" } ?: "/"
+        val target = SftpPaths.resolve(input, here, sftpSession?.homePath ?: "/") ?: return
+        if (target == here) return
+        navigate(target, typed = true)
+    }
+
+    private fun navigate(path: String, typed: Boolean) {
         // Drop the tap if a navigation is already running (see [navigating]).
         if (!navigating.compareAndSet(false, true)) return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 runCatching {
+                    // Inside the guard: one SFTP channel serves one exchange at a time.
+                    if (typed && !sftpSession!!.isDirectory(path)) {
+                        throw java.io.IOException(str(R.string.sftp_not_a_directory))
+                    }
                     val entries = sftpSession!!.listDir(path)
                     pathStack.add(path)
                     sessionManager.update(sessionId ?: return@launch) { it.copy(sftpCurrentPath = path) }

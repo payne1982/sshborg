@@ -1,0 +1,5 @@
+• Adicionado suporte de OSC 52, a ativar nas definições do host.
+• Melhor histórico do terminal em sessões mosh, até onde o mosh permite.
+• No navegador SFTP, toque numa pasta do caminho para ir lá, ou escreva o caminho à mão.
+• O reencaminhamento de portas agora também faz -R, e um túnel que não abre já não leva a ligação com ele.
+• A mesma letra de largura fixa em todo o lado, não a que cada telemóvel escolhe.

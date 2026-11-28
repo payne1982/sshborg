@@ -122,6 +122,7 @@
     <string name="host_field_username">ユーザー名</string>
     <string name="host_field_port">ポート</string>
     <string name="host_section_authentication">認証</string>
+    <string name="host_section_terminal">ターミナル</string>
     <string name="host_auth_ssh_key">SSH 鍵</string>
     <string name="host_auth_password">パスワード</string>
     <string name="host_field_password">パスワード</string>
@@ -130,6 +131,10 @@
     <string name="host_key_no_keys">鍵がありません — 先に追加してください</string>
     <string name="host_agent_forwarding">エージェント転送</string>
     <string name="host_allow_legacy_ciphers">レガシー暗号を許可</string>
+    <string name="host_clipboard_write">クリップボードへの書き込み</string>
+    <string name="host_clipboard_write_supporting">OSC 52 によるクリップボードへの書き込みを有効にします</string>
+    <string name="terminal_clipboard_from_host">ホストがクリップボードに書き込みました</string>
+    <string name="terminal_clipboard_disable">無効にする</string>
     <string name="host_section_jump_hosts">踏み台ホスト</string>
     <string name="host_field_jump_hosts">踏み台ホスト（-J）</string>
     <string name="host_jump_hosts_placeholder">host1:22,user@host2:2222</string>
@@ -145,8 +150,12 @@
     <string name="host_jump_mosh_password_unused">保存したパスワードは使われません</string>
     <string name="host_section_port_forwarding">ポートフォワーディング</string>
     <string name="host_field_port_forwarding">転送ルール（-L）</string>
-    <string name="host_port_forwarding_placeholder">8080:localhost:8080\nbindAddr:8443:server:443</string>
-    <string name="host_port_forwarding_supporting">1行1ルール：[ローカルポート:リモートホスト:リモートポート] または [バインドアドレス:ローカルポート:リモートホスト:リモートポート]。-L プレフィックスは省略可。</string>
+    <string name="host_port_forwarding_placeholder">8080:localhost:8080\n-R 9000:localhost:3000</string>
+    <string name="host_port_forwarding_supporting">1行1ルール：[アドレス:]ポート:ホスト:ホストポート。-L（既定）はこの端末で、-R はサーバーで待ち受けます。アドレスなしはループバックのみ。</string>
+    <string name="forward_report_title">ポート転送</string>
+    <plurals name="forward_not_opened">
+        <item quantity="other">トンネル %d 件が開けませんでした</item>
+    </plurals>
     <string name="host_section_start_directory">SFTP：開始ディレクトリ</string>
     <string name="host_start_mode_last">前回のフォルダ</string>
     <string name="host_start_mode_fixed">固定フォルダ</string>
@@ -304,6 +313,10 @@
     <string name="sftp_upload_file_cd">ファイルをアップロード</string>
     <string name="sftp_download_cd">ダウンロード</string>
     <string name="sftp_empty_directory">空のディレクトリ</string>
+    <string name="sftp_path_edit_cd">パスを編集</string>
+    <string name="sftp_path_cancel_cd">キャンセル</string>
+    <string name="sftp_path_go_cd">このパスへ移動</string>
+    <string name="sftp_not_a_directory">ディレクトリではありません</string>
     <string name="sftp_disconnected">切断されました</string>
 
     <string name="sftp_downloading_label">ダウンロード中：</string>

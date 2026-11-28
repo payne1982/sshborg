@@ -182,6 +182,7 @@ module.exports = {
             <p>El gestor de archivos SFTP te permite explorar, subir, descargar, renombrar y eliminar archivos en tu servidor directamente desde el teléfono. Ábrelo desde la pantalla de hosts con <strong>Archivos</strong> en el menú de un host.</p>
             <h3>Navegación</h3>
             <p>Toca una carpeta para abrirla. Usa la flecha de retroceso o toca cualquier segmento de la barra de ruta para subir en el árbol de directorios. Al tocar un archivo se abre lo que puedes hacer con él: descargar, abrir en el editor, renombrar, eliminar.</p>
+            <p>La ruta también se puede escribir: el lápiz al final de la barra la convierte en un campo. Una <code>~</code> inicial es tu carpeta personal, un nombre suelto parte de la carpeta actual y <code>..</code> sube un nivel, como en un shell. Si lo que has escrito no es una carpeta, no se mueve nada y se muestra el motivo.</p>
             <p>Los enlaces simbólicos se muestran con un pequeño distintivo de cadena. Al tocar un enlace simbólico se navega a su destino: si apunta a un directorio se entra en él; si apunta a un archivo se comporta como un archivo normal.</p>
             <h3>Subir archivos</h3>
             <p>Toca el botón de <strong>subida</strong> (↑) para seleccionar uno o varios archivos del almacenamiento del teléfono. La subida comienza de inmediato y el progreso se muestra en la parte superior de la pantalla.</p>
@@ -311,6 +312,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Copiar texto</strong> — mantén pulsado en cualquier lugar del terminal para entrar en modo selección. Arrastra los controladores para ajustar el área seleccionada, luego toca <em>Copiar selección</em> para copiar solo el texto resaltado, o <em>Copiar todo</em> para copiar toda la salida. Toca fuera para cancelar. En iOS, una pulsación larga selecciona la palabra bajo el dedo y abre el menú del sistema con <em>Copiar</em>, <em>Pegar</em> y <em>Seleccionar todo</em>; arrastra desde un extremo de la selección para ampliarla.</li>
                 <li><strong>Pegar</strong> — usa el botón <em>Pegar</em> en la barra de teclas adicionales (visible cuando el teclado está abierto).</li>
             </ul>
+            <p><strong>El host puede copiar por ti, si se lo permites.</strong> Un programa del servidor — tmux, vim, un script — puede poner texto directamente en el portapapeles del dispositivo enviando <code>OSC 52</code>. Está desactivado en todos los hosts y se activa de uno en uno: <strong>editor del host → Escribir en el portapapeles</strong>. Por host, porque lo que concede es confianza en una máquina y no una comodidad: puede usarlo cualquier cosa capaz de escribir en el terminal, incluida una línea de un registro que estés siguiendo. Cuando ocurre, la aplicación lo dice, y el mensaje lleva un <em>Desactivar</em> para ese host. La dirección contraria — un servidor que <em>pide</em> que se le dé el portapapeles, algo que <code>OSC 52</code> también permite — no está implementada ni lo estará.</p>
             <p><strong>La barra de título.</strong> Tres segundos después de que la sesión esté abierta, la barra superior se retira y el texto ocupa todo el alto de la pantalla. Un toque en cualquier punto la trae de vuelta otros tres segundos, y no se va mientras mantienes el dedo sobre ella, así que hay tiempo para llegar a sus botones. Si prefieres tenerla siempre a la vista, desactiva <em>Ocultar la barra de título automáticamente</em> en <strong>Ajustes &rarr; Terminal</strong>. En un televisor nunca se oculta: no habría nada que tocar para recuperarla.</p>
 
             <p><strong>Aplicaciones a pantalla completa.</strong> Los programas que ocupan toda la pantalla — tmux, vim, nano, less — no tienen historial propio, así que mientras están en ejecución la vista permanece en la pantalla activa en lugar de deslizarse hacia la salida de la shell que hay debajo.</p>
@@ -494,7 +496,8 @@ screen -r work</code></pre>
             <p>El precio de una duración larga no es la batería sino el servidor: una sesión que olvidas mantiene en pie un <code>mosh-server</code> y su shell, con lo que estuviera ejecutándose dentro, todo ese tiempo. Una hora es la elección prudente; súbela si quieres cerrar el teléfono por la noche y encontrar la sesión por la mañana, sabiendo que eso es lo que aceptas.</p>
             <p>Mientras falta el contacto, los paquetes de presencia se espacian por sí solos — de tres segundos a uno por minuto, cuanto más dura el silencio — así que una sesión que puede durar horas no cuesta horas de radio. En cuanto escribes algo vuelven a empezar: la vuelta no espera a la ralentización.</p>
             <h3>Qué cambia en el terminal</h3>
-            <p><strong>El historial empieza vacío.</strong> Con SSH, todo lo que el servidor ha impreso pasa por tu teléfono, así que puede guardarse por completo. Con mosh solo viaja la pantalla, de modo que el historial se llena con las líneas que de verdad se van por arriba — y un programa que redibuja la pantalla sin desplazarla no deja nada detrás. El gesto de desplazamiento sigue funcionando; simplemente hay menos que encontrar por encima de una sesión recién abierta.</p>
+            <p><strong>El historial es parcial, y el motivo es mosh.</strong> Con SSH, todo lo que el servidor ha impreso pasa por tu teléfono, así que puede guardarse por completo. Con mosh solo viaja la pantalla, y una línea llega al historial únicamente cuando el otro extremo expresa el cambio como un <em>desplazamiento</em>, algo que sabe hacer hasta de una pantalla entera de una vez. Un comando a la vez es exactamente eso, y el historial se llena como cabría esperar. Más rápido que eso y lo que llega es la pantalla redibujada: el registro de una compilación, un <code>cat</code> de un archivo largo, un listado largo no dejan nada. Las líneas intermedias nunca llegaron al teléfono, así que ninguna aplicación puede ir a buscarlas. El gesto de desplazamiento no es el problema; simplemente hay menos por encima de la pantalla que con SSH.</p>
+            <p>Para un historial con el que contar sobre mosh, usa <strong>tmux</strong> en el servidor y desplázate en su modo de copia: guarda las líneas donde se imprimen.</p>
             <p><strong>No se escribe más rápido.</strong> Mosh es famoso por su eco local instantáneo, que SSHBorg todavía no hace: una tecla sigue yendo al servidor y volviendo. Medido en un teléfono en la misma red, escribir con mosh es más o menos igual de rápido que con SSH. Lo que se gana es que la sesión no muere.</p>
             <h3>Mosh a través de un bastión</h3>
             <p>Mosh no se puede encapsular. Un salto es un canal dentro de una conexión SSH, y mosh no tiene canales: lleva la pantalla de un terminal por UDP y nada más. Un host al que solo se llega a través de un bastión, por tanto, no se puede alcanzar por mosh — y no solo aquí: tampoco puede el cliente original de mosh, porque el UDP tiene que viajar directamente entre el teléfono y el destino, mientras un bastión reenvía TCP.</p>
@@ -669,7 +672,7 @@ Host target
             <h3>Formato JSON</h3>
             <p>El archivo exportado es un objeto JSON estándar. También puedes crearlo manualmente para importar en bloque una lista de servidores desde otra fuente.</p>
             <pre><code>{
-  "version": 10,
+  "version": 11,
   "exported_at": "2026-05-14T10:00:00Z",
   "groups": [
     { "name": "Producción", "color": -1754827, "position": 0 }
@@ -693,6 +696,7 @@ Host target
       "moshFamily":      "auto",
       "moshPorts":       null,
       "moshCommand":     null,
+      "clipboardWrite":  false,
       "position":        0,
       "lastConnected":   1757404800000,
       "connectCount":    12,
@@ -718,7 +722,7 @@ Host target
                 <li><code>agentForwarding</code> — <code>true</code> para habilitar el reenvío del agente SSH. Por defecto: <code>false</code>.</li>
                 <li><code>jumpMode</code> — <code>"simple"</code> (usa el texto de <code>jumpHosts</code>) o <code>"host_list"</code> (usa IDs internos de SSHBorg). Usa <code>"simple"</code> al crear el archivo manualmente.</li>
                 <li><code>jumpHosts</code> — jump hosts separados por comas en formato <code>[usuario@]host[:puerto]</code>. Solo se usa cuando <code>jumpMode</code> es <code>"simple"</code>.</li>
-                <li><code>portForwardings</code> — reglas de reenvío de puerto local separadas por saltos de línea en sintaxis SSH <code>-L</code>, p. ej. <code>"8080:localhost:8080"</code>.</li>
+                <li><code>portForwardings</code> — reglas de reenvío separadas por saltos de línea en sintaxis SSH, <code>-L</code> (por defecto) o <code>-R</code>, p. ej. <code>"8080:localhost:8080\\n-R 9000:localhost:3000"</code>.</li>
                 <li><code>sftpStartMode</code> — directorio de inicio SFTP: <code>"last"</code> (recordar el último visitado), <code>"fixed"</code> (usar siempre <code>sftpStartDir</code>), <code>"home"</code> (directorio principal del servidor). Por defecto: <code>"last"</code>.</li>
                 <li><code>sftpStartDir</code> — ruta a usar cuando <code>sftpStartMode</code> es <code>"fixed"</code>.</li>
                 <li><code>sftpShowHidden</code> — <code>true</code> para mostrar los archivos ocultos (dotfiles, nombres que empiezan por ".") en el explorador SFTP de este host. Predeterminado <code>false</code>.</li>
@@ -727,6 +731,7 @@ Host target
                 <li><code>moshFamily</code> — sobre qué familia de direcciones se hace la sesión: <code>"auto"</code>, <code>"ipv4"</code> o <code>"ipv6"</code>. Una sesión se queda en la familia en la que nació, así que es este campo el que le permite seguirte entre redes. Predeterminado: <code>"auto"</code>.</li>
                 <li><code>moshPorts</code> — los puertos UDP entre los que <code>mosh-server</code> puede elegir, como <code>60001-60999</code> o un puerto único. Si se omite, mosh usa su propio rango de mil.</li>
                 <li><code>moshCommand</code> — qué ejecutar en el servidor cuando <code>mosh-server</code> no es lo que una shell no interactiva encuentra en su PATH.</li>
+                <li><code>clipboardWrite</code> — <code>true</code> para permitir que los programas de este host pongan texto en el portapapeles del dispositivo, con <code>OSC 52</code>. Desactivado en todo host que no lo diga, incluidos los de una copia escrita antes de que este campo existiera: concede algo a una máquina, así que un silencio solo puede significar no.</li>
                 <li><code>keyLabel</code> — nombre de la clave SSH que usa este host. Al importar, si existe una clave con este nombre se vincula al host; de lo contrario, el campo se ignora. La clave en sí nunca se incluye en la copia.</li>
                 <li><code>group</code> — nombre del grupo al que pertenece el host. Los grupos se listan en el array <code>groups</code> del nivel superior, con <code>name</code> y <code>color</code> (ARGB como entero de 32 bits con signo). Si un host hace referencia a un grupo que no está en el array, se crea automáticamente con un color por defecto — al escribir el archivo a mano puedes omitir el array.</li>
                 <li><code>color</code> — color opcional del host (ARGB como entero de 32 bits con signo). Prevalece sobre el color del grupo.</li>
