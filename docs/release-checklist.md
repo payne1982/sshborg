@@ -56,6 +56,12 @@ was skipped is said out loud rather than left to be discovered on a store.
       Play's test track has closed, so F-Droid is not building a version that may still change.
       A tag that is late is a decision; a tag that is forgotten is how 1.22.0 nearly shipped
       without F-Droid seeing it at all. Write down which of the two it is.
+      **Holding one takes a different command, not a missing one**: a plain `git push` leaves the
+      tag behind, but `--tags` and `--follow-tags` take it along, so holding means pushing the
+      branches by name and nothing else. Say when it does go up, because afterwards nobody can
+      tell: these tags are lightweight and carry no date, and the only thing left to read is that
+      the ref exists. From this machine, which cannot push, that read is over https — ssh has no
+      usable key here: `git ls-remote --tags https://github.com/<owner>/<repo>.git`.
 - [ ] Upload the AAB to Play (test track first) and to Huawei AppGallery.
 - [ ] Play asks, under **App content → Foreground service permissions**, what the service is for.
       The service is declared `specialUse`, so the answer has to match the manifest's
