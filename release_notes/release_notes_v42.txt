@@ -1,59 +1,69 @@
 <en-US>
-• Programs that paint a background now look right: the colour fills the whole screen, and the faint lines between the rows are gone.
-• With mosh through a bastion, logging out of the far host closes the session instead of leaving you on the bastion, and a jump that fails says why.
-• A host can set the terminal's colours now: the palette and the default text and background, and editors can ask whether the terminal is light or dark. Not over mosh, which does not carry them.
+• Programs that paint a background look right now: the colour fills the screen, and the faint lines between the rows are gone.
+• Quitting a full-screen program gives your screen back, even if the terminal changed size while it was open.
+• A host can set the terminal's colours: palette, text and background, and editors can ask if it is light or dark. Not over mosh.
+• With mosh through a bastion, logging out of the far host closes the session, and a jump that fails says why.
 </en-US>
 
 <it-IT>
-• I programmi che dipingono uno sfondo ora si vedono come devono: il colore riempie tutto lo schermo e spariscono le righe sottili fra una riga e l'altra.
-• Con mosh attraverso un bastione, uscire dall'host finale chiude la sessione invece di lasciarti sul bastione, e un salto che fallisce dice perché.
-• Un host può impostare i colori del terminale: tavolozza, testo e sfondo, e gli editor possono chiedere se è chiaro o scuro. Non su mosh, che non li trasporta.
+• I programmi che dipingono uno sfondo ora si vedono bene: il colore riempie lo schermo e spariscono le righe sottili fra le righe.
+• Uscendo da un programma a schermo intero ritrovi il tuo schermo, anche se il terminale ha cambiato dimensione.
+• Un host può impostare i colori del terminale: tavolozza, testo e sfondo, e gli editor possono chiedere se è chiaro o scuro. Non su mosh.
+• Con mosh attraverso un bastione, uscire dall'host finale chiude la sessione, e un salto che fallisce dice perché.
 </it-IT>
 
 <de-DE>
-• Programme mit farbigem Hintergrund sehen jetzt richtig aus: die Farbe füllt den ganzen Bildschirm, und die feinen Linien zwischen den Zeilen sind weg.
-• Mit mosh über einen Bastion-Host beendet das Abmelden vom Zielhost die Sitzung, statt Sie auf dem Bastion-Host zurückzulassen; ein fehlgeschlagener Sprung sagt den Grund.
-• Ein Host kann die Terminalfarben setzen: Palette, Text- und Hintergrundfarbe; Editoren können hell oder dunkel abfragen. Nicht über mosh, das sie nicht überträgt.
+• Programme mit farbigem Hintergrund sehen richtig aus: die Farbe füllt den Bildschirm, die feinen Linien dazwischen sind weg.
+• Nach einem Vollbildprogramm ist Ihr Bildschirm wieder da, auch wenn sich die Terminalgröße geändert hat.
+• Ein Host kann die Terminalfarben setzen: Palette, Text und Hintergrund; Editoren können hell oder dunkel abfragen. Nicht über mosh.
+• Mit mosh über einen Bastion-Host beendet das Abmelden vom Zielhost die Sitzung; ein fehlgeschlagener Sprung nennt den Grund.
 </de-DE>
 
 <es-ES>
-• Los programas que pintan un fondo se ven ahora como deben: el color llena toda la pantalla y desaparecen las líneas finas entre las filas.
-• Con mosh a través de un bastión, salir del host final cierra la sesión en vez de dejarte en el bastión, y un salto que falla dice por qué.
-• Un host ya puede fijar los colores del terminal: la paleta y los colores de texto y fondo, y los editores pueden preguntar si el terminal es claro u oscuro. No por mosh, que no los transporta.
+• Los programas que pintan un fondo se ven bien: el color llena la pantalla y desaparecen las líneas finas entre las filas.
+• Al salir de un programa a pantalla completa recuperas tu pantalla, aunque el terminal haya cambiado de tamaño entretanto.
+• Un host puede fijar los colores del terminal: paleta, texto y fondo, y los editores pueden preguntar si es claro u oscuro. No por mosh.
+• Con mosh a través de un bastión, salir del host final cierra la sesión, y un salto que falla dice por qué.
 </es-ES>
 
 <fr-FR>
-• Les programmes qui peignent un fond s'affichent enfin correctement : la couleur remplit tout l'écran et les fines lignes entre les lignes de texte ont disparu.
-• Avec mosh via un bastion, se déconnecter de l'hôte final ferme la session au lieu de vous laisser sur le bastion, et un saut qui échoue dit pourquoi.
-• Un hôte peut fixer les couleurs du terminal : palette, texte et fond ; les éditeurs peuvent demander clair ou sombre. Pas en mosh, qui ne les transporte pas.
+• Les programmes qui peignent un fond s'affichent bien : la couleur remplit l'écran et les fines lignes entre les lignes ont disparu.
+• En quittant un programme en plein écran, vous retrouvez votre écran, même si le terminal a changé de taille entre-temps.
+• Un hôte peut fixer les couleurs du terminal : palette, texte et fond ; les éditeurs peuvent demander clair ou sombre. Pas en mosh.
+• Avec mosh via un bastion, quitter l'hôte final ferme la session, et un saut qui échoue dit pourquoi.
 </fr-FR>
 
 <pt-PT>
-• Os programas que pintam um fundo passam a ver-se como devem: a cor preenche todo o ecrã e desaparecem as linhas ténues entre as linhas de texto.
-• Com mosh através de um bastião, sair do host final fecha a sessão em vez de o deixar no bastião, e um salto que falha diz porquê.
-• Um host pode agora definir as cores do terminal: a paleta e as cores de texto e fundo, e os editores podem perguntar se o terminal é claro ou escuro. Não por mosh, que não as transporta.
+• Os programas que pintam um fundo veem-se bem: a cor preenche o ecrã e desaparecem as linhas ténues entre as linhas.
+• Ao sair de um programa em ecrã inteiro recupera o seu ecrã, mesmo que o terminal tenha mudado de tamanho entretanto.
+• Um host pode definir as cores do terminal: paleta, texto e fundo, e os editores podem perguntar se é claro ou escuro. Não por mosh.
+• Com mosh através de um bastião, sair do host final fecha a sessão, e um salto que falha diz porquê.
 </pt-PT>
 
 <uk>
-• Програми, що малюють тло, тепер виглядають як слід: колір заповнює весь екран, а тонкі смужки між рядками зникли.
-• З mosh через бастіон вихід із кінцевого хоста закриває сеанс, а не залишає вас на бастіоні, і невдалий перехід повідомляє причину.
-• Хост тепер може задавати кольори термінала: палітру та кольори тексту й тла, а редактори можуть запитати, світлий він чи темний. Не через mosh, який їх не передає.
+• Програми, що малюють тло, тепер виглядають як слід: колір заповнює екран, тонкі смужки між рядками зникли.
+• Після виходу з повноекранної програми ваш екран повертається, навіть якщо розмір термінала змінився.
+• Хост може задавати кольори термінала: палітру, текст і тло, а редактори — запитати, світлий він чи темний. Не через mosh.
+• З mosh через бастіон вихід із кінцевого хоста закриває сеанс, а невдалий перехід повідомляє причину.
 </uk>
 
 <ru-RU>
-• Программы с цветным фоном наконец выглядят правильно: цвет заполняет весь экран, а тонкие полосы между строками исчезли.
-• При работе mosh через бастион выход с конечного хоста закрывает сеанс, а не оставляет вас на бастионе, и неудавшийся переход сообщает причину.
-• Хост теперь может задавать цвета терминала: палитру и цвета текста и фона, а редакторы могут спросить, светлый он или тёмный. Не по mosh, который их не передаёт.
+• Программы с цветным фоном выглядят правильно: цвет заполняет экран, тонкие полосы между строками исчезли.
+• После выхода из полноэкранной программы экран возвращается, даже если размер терминала изменился.
+• Хост может задавать цвета терминала: палитру, текст и фон, а редакторы — спросить, светлый он или тёмный. Не по mosh.
+• При mosh через бастион выход с конечного хоста закрывает сеанс, а неудавшийся переход сообщает причину.
 </ru-RU>
 
 <zh-CN>
-• 绘制背景色的程序现在显示正常：颜色铺满整个屏幕，行与行之间的细线也不见了。
-• 通过跳板机使用 mosh 时，从目标主机退出会直接结束会话，而不是把你留在跳板机上；跳转失败也会说明原因。
-• 主机现在可以设定终端颜色：调色板以及默认的文字和背景色，编辑器也能询问终端是浅色还是深色。mosh 下不支持，它不传递这些。
+• 绘制背景色的程序现在显示正常：颜色铺满屏幕，行与行之间的细线也不见了。
+• 退出全屏程序后会回到原来的屏幕，即使期间终端大小变过。
+• 主机可以设定终端颜色：调色板、文字和背景，编辑器也能询问深浅。mosh 下不支持。
+• 通过跳板机使用 mosh 时，从目标主机退出会结束会话；跳转失败也会说明原因。
 </zh-CN>
 
 <ja-JP>
-• 背景色を塗るプログラムが正しく表示されるようになりました。色が画面全体に行き渡り、行と行の間の細い筋も消えました。
-• 踏み台経由の mosh では、最終ホストからログアウトするとセッションが閉じるようになり、踏み台に取り残されません。ジャンプが失敗した場合は理由も表示されます。
-• ホストが端末の色を指定できるようになりました。パレットと文字・背景の既定色で、エディタから明るい端末か暗い端末かを問い合わせられます。mosh では使えません。
+• 背景色を塗るプログラムが正しく表示されるようになりました。色が画面全体に行き渡り、行間の細い筋も消えました。
+• 全画面のプログラムを終了すると元の画面に戻ります。途中で端末の大きさが変わっても同じです。
+• ホストが端末の色を指定できます。パレットと文字・背景色で、エディタから明暗を問い合わせられます。mosh では使えません。
+• 踏み台経由の mosh では、最終ホストからログアウトするとセッションが閉じ、ジャンプが失敗した場合は理由も表示されます。
 </ja-JP>
