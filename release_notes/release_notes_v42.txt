@@ -1,0 +1,49 @@
+<en-US>
+• Programs that paint a background now look right: the colour fills the whole screen, and the faint lines between the rows are gone.
+• With mosh through a bastion, logging out of the far host closes the session instead of leaving you on the bastion, and a jump that fails says why.
+</en-US>
+
+<it-IT>
+• I programmi che dipingono uno sfondo ora si vedono come devono: il colore riempie tutto lo schermo e spariscono le righe sottili fra una riga e l'altra.
+• Con mosh attraverso un bastione, uscire dall'host finale chiude la sessione invece di lasciarti sul bastione, e un salto che fallisce dice perché.
+</it-IT>
+
+<de-DE>
+• Programme mit farbigem Hintergrund sehen jetzt richtig aus: die Farbe füllt den ganzen Bildschirm, und die feinen Linien zwischen den Zeilen sind weg.
+• Mit mosh über einen Bastion-Host beendet das Abmelden vom Zielhost die Sitzung, statt Sie auf dem Bastion-Host zurückzulassen; ein fehlgeschlagener Sprung sagt den Grund.
+</de-DE>
+
+<es-ES>
+• Los programas que pintan un fondo se ven ahora como deben: el color llena toda la pantalla y desaparecen las líneas finas entre las filas.
+• Con mosh a través de un bastión, salir del host final cierra la sesión en vez de dejarte en el bastión, y un salto que falla dice por qué.
+</es-ES>
+
+<fr-FR>
+• Les programmes qui peignent un fond s'affichent enfin correctement : la couleur remplit tout l'écran et les fines lignes entre les lignes de texte ont disparu.
+• Avec mosh via un bastion, se déconnecter de l'hôte final ferme la session au lieu de vous laisser sur le bastion, et un saut qui échoue dit pourquoi.
+</fr-FR>
+
+<pt-PT>
+• Os programas que pintam um fundo passam a ver-se como devem: a cor preenche todo o ecrã e desaparecem as linhas ténues entre as linhas de texto.
+• Com mosh através de um bastião, sair do host final fecha a sessão em vez de o deixar no bastião, e um salto que falha diz porquê.
+</pt-PT>
+
+<uk>
+• Програми, що малюють тло, тепер виглядають як слід: колір заповнює весь екран, а тонкі смужки між рядками зникли.
+• З mosh через бастіон вихід із кінцевого хоста закриває сеанс, а не залишає вас на бастіоні, і невдалий перехід повідомляє причину.
+</uk>
+
+<ru-RU>
+• Программы с цветным фоном наконец выглядят правильно: цвет заполняет весь экран, а тонкие полосы между строками исчезли.
+• При работе mosh через бастион выход с конечного хоста закрывает сеанс, а не оставляет вас на бастионе, и неудавшийся переход сообщает причину.
+</ru-RU>
+
+<zh-CN>
+• 绘制背景色的程序现在显示正常：颜色铺满整个屏幕，行与行之间的细线也不见了。
+• 通过跳板机使用 mosh 时，从目标主机退出会直接结束会话，而不是把你留在跳板机上；跳转失败也会说明原因。
+</zh-CN>
+
+<ja-JP>
+• 背景色を塗るプログラムが正しく表示されるようになりました。色が画面全体に行き渡り、行と行の間の細い筋も消えました。
+• 踏み台経由の mosh では、最終ホストからログアウトするとセッションが閉じるようになり、踏み台に取り残されません。ジャンプが失敗した場合は理由も表示されます。
+</ja-JP>

@@ -208,7 +208,7 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
                 screen[r] = screen[r + 1]
                 screenWrapped[r] = screenWrapped[r + 1]
             }
-            screen[scrollBottom] = Array(columns) { Cell() }
+            screen[scrollBottom] = Array(columns) { eraseCell() }
             screenWrapped[scrollBottom] = false
         }
     }
@@ -220,9 +220,35 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
                 screen[r] = screen[r - 1]
                 screenWrapped[r] = screenWrapped[r - 1]
             }
-            screen[scrollTop] = Array(columns) { Cell() }
+            screen[scrollTop] = Array(columns) { eraseCell() }
             screenWrapped[scrollTop] = false
         }
+    }
+
+    /**
+     * A cell to erase with: blank, carrying the background the far end has selected and nothing
+     * else of its pen.
+     *
+     * This is **`bce`**, background colour erase, and it is a promise the app was already making
+     * and not keeping. A session is opened with `TERM=xterm-256color`, whose terminfo carries the
+     * `bce` capability, and ncurses reads that and optimises on it: rather than write out a
+     * screenful of coloured spaces it sets the colour once and asks for an erase. Filling with a
+     * default cell left the app's own background wherever a program had trusted that promise —
+     * which is what made a coloured `htop` come out in stripes, the colour where it had written
+     * characters and the theme's own background where it had only cleared.
+     *
+     * Only the background travels. Bold, underline and the rest belong to the text being erased,
+     * not to the space left behind. `inverse` is carried because under it the colour the screen
+     * shows as its background is the *foreground* one, and the swap is done where the colours are
+     * resolved rather than here.
+     *
+     * The default case returns a plain [Cell] on purpose: it is by far the commonest, and a
+     * screenful of identical default cells should not each carry a copy of a style.
+     */
+    private fun eraseCell(): Cell {
+        val s = currentStyle
+        if (s.bg == TextStyle.COLOR_DEFAULT && !s.inverse) return Cell()
+        return Cell(style = TextStyle(fg = s.fg, bg = s.bg, inverse = s.inverse))
     }
 
     /** Inserts [count] blank lines at [row], pushing lines down (bottom lines disappear). */
@@ -233,7 +259,7 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
             screenWrapped[r] = screenWrapped[r - n]
         }
         for (r in row until row + n) {
-            screen[r] = Array(columns) { Cell() }
+            screen[r] = Array(columns) { eraseCell() }
             screenWrapped[r] = false
         }
     }
@@ -246,7 +272,7 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
             screenWrapped[r] = screenWrapped[r + n]
         }
         for (r in scrollBottom - n + 1..scrollBottom) {
-            screen[r] = Array(columns) { Cell() }
+            screen[r] = Array(columns) { eraseCell() }
             screenWrapped[r] = false
         }
     }
@@ -289,19 +315,19 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
             0 -> { // cursor to end
                 eraseInLine(0)
                 for (r in cursorRow + 1 until rows) {
-                    screen[r] = Array(columns) { Cell() }
+                    screen[r] = Array(columns) { eraseCell() }
                     screenWrapped[r] = false
                 }
             }
             1 -> { // beginning to cursor
                 for (r in 0 until cursorRow) {
-                    screen[r] = Array(columns) { Cell() }
+                    screen[r] = Array(columns) { eraseCell() }
                     screenWrapped[r] = false
                 }
                 eraseInLine(1)
             }
             2, 3 -> { // whole screen (3 also clears scrollback)
-                for (r in 0 until rows) screen[r] = Array(columns) { Cell() }
+                for (r in 0 until rows) screen[r] = Array(columns) { eraseCell() }
                 screenWrapped.fill(false)
                 if (mode == 3) { scrollback.clear(); scrollbackWrapped.clear() }
             }
@@ -311,13 +337,13 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
     fun eraseInLine(mode: Int) {
         when (mode) {
             0 -> {
-                for (c in cursorCol until columns) screen[cursorRow][c] = Cell()
+                for (c in cursorCol until columns) screen[cursorRow][c] = eraseCell()
                 screenWrapped[cursorRow] = false
                 sanitizeWide(cursorRow)
             }
-            1 -> { for (c in 0..cursorCol) screen[cursorRow][c] = Cell(); sanitizeWide(cursorRow) }
+            1 -> { for (c in 0..cursorCol) screen[cursorRow][c] = eraseCell(); sanitizeWide(cursorRow) }
             2 -> {
-                screen[cursorRow] = Array(columns) { Cell() }
+                screen[cursorRow] = Array(columns) { eraseCell() }
                 screenWrapped[cursorRow] = false
             }
         }
@@ -325,7 +351,7 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
 
     fun eraseChars(count: Int) {
         for (c in cursorCol until (cursorCol + count.coerceAtLeast(0)).coerceAtMost(columns)) {
-            screen[cursorRow][c] = Cell()
+            screen[cursorRow][c] = eraseCell()
         }
         if (cursorCol + count >= columns) screenWrapped[cursorRow] = false
         sanitizeWide(cursorRow)
@@ -337,7 +363,7 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
         for (c in columns - 1 downTo cursorCol + n) {
             row[c] = row[c - n]
         }
-        for (c in cursorCol until cursorCol + n) row[c] = Cell()
+        for (c in cursorCol until cursorCol + n) row[c] = eraseCell()
         // The tail of the line changed, so any auto-wrap continuation is broken
         screenWrapped[cursorRow] = false
         sanitizeWide(cursorRow)
@@ -347,7 +373,7 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
         val row = screen[cursorRow]
         val n = count.coerceIn(0, columns - cursorCol)
         for (c in cursorCol until columns - n) row[c] = row[c + n]
-        for (c in columns - n until columns) row[c] = Cell()
+        for (c in columns - n until columns) row[c] = eraseCell()
         screenWrapped[cursorRow] = false
         sanitizeWide(cursorRow)
     }
