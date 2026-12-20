@@ -89,15 +89,25 @@ object BastionHop {
      * How soon after the line is typed a clean end means the ssh failed rather than somebody
      * having logged out.
      *
-     * Two seconds. Nobody walks into two machines and back out of them in two: the end of a real
-     * session is minutes away at the very least. What lands inside the window is ssh's own
+     * Ten seconds, and the generosity is the point. What lands inside the window is ssh's own
      * refusals — a host key it will not accept, no route to the target, a connection refused, a
-     * name that does not resolve — and every one of those is printed before any prompt appears,
-     * so the window covers exactly the failures whose message is worth keeping. Three wrong
-     * passwords take longer and fall outside it, which is the one hole and the cheapest one:
-     * somebody who has just mistyped a password three times knows what happened to them.
+     * name that does not resolve — and every one of those is printed before any prompt appears.
+     * Three wrong passwords take longer and fall outside it, which is the one hole and the
+     * cheapest one: somebody who has just mistyped a password three times knows what happened.
+     *
+     * It was two seconds first, and two is **tight** rather than wrong. The inner ssh runs on the
+     * bastion, so the phone's network has nothing to do with how fast a target refuses; but the
+     * two ends of the interval are the phone's — the line going out, and the end of the session
+     * coming back — and the second of those carries `MoshTerminalTransport.FAREWELL_GRACE` with
+     * it, always. On a slow link that is most of a second before anything has gone wrong yet.
+     *
+     * The cost of being generous is one case: a *real* logout inside the window is reported as a
+     * failure. That is somebody who logged into two machines and straight back out of them in ten
+     * seconds — having connected by mistake — and it costs them a tap on Close instead of the
+     * screen closing by itself. Being mean costs a failure reported as a logout, which is the
+     * whole thing this exists to stop.
      */
-    const val FAILED_WITHIN_MS = 2_000L
+    const val FAILED_WITHIN_MS = 10_000L
 
     /**
      * Whether a session that ended cleanly ended because this line failed.
