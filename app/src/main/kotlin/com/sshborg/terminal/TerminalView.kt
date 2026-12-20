@@ -331,6 +331,11 @@ class TerminalView @JvmOverloads constructor(
 
                 val top = r * cellH
                 val bottom = top + cellH
+                // Where the *painted* row begins and ends. Separate from [top]/[bottom], which
+                // stay fractional because the glyphs sit on them: see [CellGrid] for why a filled
+                // rectangle may not end where a letter does.
+                val fillTop = CellGrid.edge(r, cellH)
+                val fillBottom = CellGrid.edge(r + 1, cellH)
 
                 for (c in 0 until visibleCols.coerceAtMost(cells.size)) {
                     val cell = cells[c]
@@ -345,7 +350,11 @@ class TerminalView @JvmOverloads constructor(
 
                     if (bg != defaultBg) {
                         textPaint.color = bg
-                        canvas.drawRect(left, top, left + span, bottom, textPaint)
+                        canvas.drawRect(
+                            CellGrid.edge(c, cellW), fillTop,
+                            CellGrid.edge(c + if (cell.wide) 2 else 1, cellW), fillBottom,
+                            textPaint,
+                        )
                     }
 
                     if (cell.code != ' '.code && !style.invisible) {
@@ -368,11 +377,12 @@ class TerminalView @JvmOverloads constructor(
 
                 // Cursor (only on screen portion, not scrollback)
                 if (scrollbackOffset == 0 && absLine == totalScrollback + buf.cursorRow && buf.cursorVisible) {
-                    val cursorLeft = buf.cursorCol * cellW
-                    val cursorSpan = if (buf.getCell(buf.cursorRow, buf.cursorCol).wide) cellW * 2 else cellW
+                    val cursorWide = buf.getCell(buf.cursorRow, buf.cursorCol).wide
+                    val cursorLeft = CellGrid.edge(buf.cursorCol, cellW)
+                    val cursorRight = CellGrid.edge(buf.cursorCol + if (cursorWide) 2 else 1, cellW)
                     textPaint.color = defaultFg
                     textPaint.alpha = 180
-                    canvas.drawRect(cursorLeft, top, cursorLeft + cursorSpan, bottom, textPaint)
+                    canvas.drawRect(cursorLeft, fillTop, cursorRight, fillBottom, textPaint)
                     textPaint.alpha = 255
                 }
             }
@@ -419,10 +429,13 @@ class TerminalView @JvmOverloads constructor(
         for (r in 0 until termRows) {
             val absLine = vStart + r
             if (absLine < s.first || absLine > e.first) continue
-            val top    = r * cellH
-            val bottom = top + cellH
-            val left   = if (absLine == s.first) s.second * cellW else 0f
-            val right  = if (absLine == e.first) (e.second + 1) * cellW else width.toFloat()
+            // Snapped like every other fill, and here it shows twice over: the overlay is
+            // semi-transparent, so a partially covered boundary pixel takes a share from the row
+            // above *and* the row below and comes out darker than either. See [CellGrid].
+            val top    = CellGrid.edge(r, cellH)
+            val bottom = CellGrid.edge(r + 1, cellH)
+            val left   = if (absLine == s.first) CellGrid.edge(s.second, cellW) else 0f
+            val right  = if (absLine == e.first) CellGrid.edge(e.second + 1, cellW) else width.toFloat()
             canvas.drawRect(left, top, right, bottom, selectionPaint)
         }
 
