@@ -86,6 +86,38 @@ object BastionHop {
     }
 
     /**
+     * How soon after the line is typed a clean end means the ssh failed rather than somebody
+     * having logged out.
+     *
+     * Two seconds. Nobody walks into two machines and back out of them in two: the end of a real
+     * session is minutes away at the very least. What lands inside the window is ssh's own
+     * refusals — a host key it will not accept, no route to the target, a connection refused, a
+     * name that does not resolve — and every one of those is printed before any prompt appears,
+     * so the window covers exactly the failures whose message is worth keeping. Three wrong
+     * passwords take longer and fall outside it, which is the one hole and the cheapest one:
+     * somebody who has just mistyped a password three times knows what happened to them.
+     */
+    const val FAILED_WITHIN_MS = 2_000L
+
+    /**
+     * Whether a session that ended cleanly ended because this line failed.
+     *
+     * It has to be asked of the clock, because it cannot be asked of the shell. The line ends
+     * with `; exit`, so ssh's own failure takes the bastion's shell with it and reaches us as an
+     * ordinary clean exit — by then indistinguishable from a logout. The exit status would say
+     * which of the two it was, and reading that status is the one thing no portable line can do:
+     * see this object's own documentation for `$?` and the shells that do not have it. The time
+     * between the line going out and the session ending is ours, measured on the phone, and needs
+     * to know nothing about the shell on the other side.
+     *
+     * @param typedAt when the line went to the far end, or 0 when no line was ever typed — which
+     *  is every session that is not a jump walked from a bastion, and they all answer false. That
+     *  is the whole of the gate: nothing else changes behaviour because nothing else has a line.
+     */
+    fun failedRatherThanLoggedOut(typedAt: Long, endedAt: Long): Boolean =
+        typedAt != 0L && endedAt - typedAt in 0..FAILED_WITHIN_MS
+
+    /**
      * An IPv6 literal inside `-J` needs its brackets: `user@2001:db8::1:2222` has no reading, and
      * ssh's own answer to that is `user@[2001:db8::1]:2222`. The final target never takes a port
      * suffix — it gets `-p` — so it is left exactly as it was typed.

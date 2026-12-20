@@ -290,6 +290,7 @@
     <string name="terminal_connection_failed">Ligação falhada</string>
     <string name="terminal_connection_lost">Ligação perdida</string>
     <string name="terminal_disconnected">Desligado</string>
+    <string name="terminal_jump_ended_at_once">O ssh a partir do bastião terminou de imediato</string>
     <string name="terminal_error_details">Detalhes</string>
     <string name="terminal_copy_error">Copiar erro</string>
 

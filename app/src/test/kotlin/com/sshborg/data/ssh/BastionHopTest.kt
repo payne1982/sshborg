@@ -4,6 +4,7 @@ import com.sshborg.data.ssh.BastionHop.Endpoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -132,6 +133,35 @@ class BastionHopTest {
             // Once, and after the machine it is reaching rather than in the middle of the flags.
             assertEquals(1, Regex("exit").findAll(line).count())
         }
+    }
+
+    /**
+     * The clock is asked because the shell cannot be: with `; exit` on the line, ssh's own
+     * failure arrives as the same clean exit a logout does. Inside the window is a failure and
+     * the reason is worth keeping on screen; outside it is somebody who was there a while and
+     * left.
+     */
+    @Test fun `a session that ends at once failed, one that lasts was logged out of`() {
+        val typed = 10_000L
+        assertTrue(BastionHop.failedRatherThanLoggedOut(typed, typed))
+        assertTrue(BastionHop.failedRatherThanLoggedOut(typed, typed + 1))
+        assertTrue(BastionHop.failedRatherThanLoggedOut(typed, typed + BastionHop.FAILED_WITHIN_MS))
+        assertFalse(BastionHop.failedRatherThanLoggedOut(typed, typed + BastionHop.FAILED_WITHIN_MS + 1))
+        assertFalse(BastionHop.failedRatherThanLoggedOut(typed, typed + 60_000L))
+    }
+
+    @Test fun `a session with no line typed into it is never one of these`() {
+        // Every host that is not a jump walked from a bastion: there is no line, so there is
+        // nothing that can have failed, so the ordinary clean exit stands.
+        assertFalse(BastionHop.failedRatherThanLoggedOut(0L, 0L))
+        assertFalse(BastionHop.failedRatherThanLoggedOut(0L, 500L))
+        assertFalse(BastionHop.failedRatherThanLoggedOut(0L, 10_000_000L))
+    }
+
+    @Test fun `a clock that went backwards is not a failure`() {
+        // Cannot happen on the monotonic clock this is read from, and is still not allowed to
+        // turn a logout into a report.
+        assertFalse(BastionHop.failedRatherThanLoggedOut(10_000L, 9_999L))
     }
 
     @Test fun `a port outside the range is refused`() {

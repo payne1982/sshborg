@@ -307,6 +307,7 @@
     <string name="terminal_connection_failed">Connection failed</string>
     <string name="terminal_connection_lost">Connection lost</string>
     <string name="terminal_disconnected">Disconnected</string>
+    <string name="terminal_jump_ended_at_once">The ssh from the bastion ended at once</string>
     <string name="terminal_error_details">Details</string>
     <string name="terminal_copy_error">Copy error</string>
 
