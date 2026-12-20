@@ -73,6 +73,23 @@ class AlternateScreenRestoreTest {
         )
     }
 
+    @Test fun `a resize while the program is up does not lose the screen underneath`() {
+        // The one the screenshots caught. On a phone the terminal changes height while a program
+        // is running — the title bar retracts, the keyboard comes or goes — and the screen saved
+        // on the way in no longer has the shape of the screen it has to be put back onto.
+        val em = TerminalEmulator(40, 10)
+        em.process("line one\r\nline two\r\npayne@fatberry:~ $ htop\r\n")
+
+        em.process("\u001b[?1049h")
+        em.process("\u001b[44m\u001b[2J\u001b[Hfull screen program")
+        em.resize(40, 12)                 // two rows more: the title bar retracted
+        em.process("\u001b[?1049l")
+
+        val rows = (0 until em.buffer.rows).map { em.buffer.getRowText(it) }
+        assertEquals("the screen underneath did not come back", "line one", rows[0])
+        assertEquals("", rows.firstOrNull { it.contains("full screen program") } ?: "")
+    }
+
     @Test fun `a colour chosen with OSC survives the trip, because it is not the screen's`() {
         // OSC 10 and 11 are the terminal's own colours, not a cell's: a full-screen program coming
         // and going must not disturb them, and must not be able to undo them either.

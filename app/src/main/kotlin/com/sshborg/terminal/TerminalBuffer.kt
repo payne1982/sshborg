@@ -280,10 +280,26 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
     /** Returns a snapshot of the current visible screen (for alt-screen save/restore). */
     fun copyScreen(): Array<Array<Cell>> = Array(rows) { r -> screen[r].copyOf() }
 
-    /** Restores a previously saved screen snapshot. No-op if dimensions don't match. */
+    /**
+     * Puts a saved screen back, **reshaping it** when the terminal is no longer the size it was.
+     *
+     * It used to give up silently on a size it did not recognise, and on a phone that is not a
+     * corner case: the terminal changes height while a full-screen program is running every time
+     * the title bar retracts or the keyboard comes and goes. The screen saved on the way into the
+     * alternate screen then had the wrong shape on the way out, the restore quietly did nothing,
+     * and what stayed on display was the program's own screen — with the cursor put back in the
+     * middle of it, because restoring the cursor was never the part that failed. That is the bug
+     * two screenshots caught, and the silence is what made it look like the alternate screen had
+     * stopped working altogether.
+     *
+     * Anchored at the top left, keeping what fits and padding with blanks, which is the rule
+     * [resize] already uses for the live screen.
+     */
     fun restoreScreen(snapshot: Array<Array<Cell>>) {
-        if (snapshot.size != rows || snapshot.any { it.size != columns }) return
-        for (r in 0 until rows) screen[r] = snapshot[r].copyOf()
+        for (r in 0 until rows) {
+            val row = snapshot.getOrNull(r)
+            screen[r] = Array(columns) { c -> row?.getOrNull(c) ?: Cell() }
+        }
     }
 
     /**
@@ -304,10 +320,9 @@ class TerminalBuffer(var columns: Int, var rows: Int, wantedScrollback: Int = DE
     /** Returns a snapshot of the screen wrap flags (for alt-screen save/restore). */
     fun copyWrapFlags(): BooleanArray = screenWrapped.copyOf()
 
-    /** Restores previously saved wrap flags. No-op if dimensions don't match. */
+    /** Restores saved wrap flags, reshaped to the screen's size — see [restoreScreen]. */
     fun restoreWrapFlags(flags: BooleanArray) {
-        if (flags.size != rows) return
-        screenWrapped = flags.copyOf()
+        screenWrapped = BooleanArray(rows) { r -> flags.getOrNull(r) == true }
     }
 
     fun eraseInDisplay(mode: Int) {
