@@ -24,6 +24,12 @@ command -v mosh-server >/dev/null 2>&1 || {
     exit 1
 }
 
+# Compiled BEFORE the server is started, and that is not tidiness: mosh-server gives up if no
+# client has arrived within about a minute, and a cold build of the test sources takes longer than
+# that. The failure it produces is "the shell never answered", which looks like a protocol fault
+# and is nothing of the kind.
+./gradlew :app:compileDebugUnitTestKotlin -q || exit 1
+
 # The network timeout is also the safety net: if this script is killed before its trap runs, the
 # server gives up by itself instead of sitting on the port for ever.
 MOSH_SERVER_NETWORK_TMOUT="$TIMEOUT" mosh-server new -v -c 256 -p "$PORT" >"$LOG" 2>&1
