@@ -19,6 +19,12 @@ class TerminalView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     var emulator: TerminalEmulator? = null
+        set(value) {
+            field = value
+            // The terminal owns its palette once a host has chosen one; which colours it starts
+            // from is the theme's business, and this is where the two are introduced.
+            value?.useThemeColours(colorPalette, defaultFg, defaultBg)
+        }
     var onInput: ((ByteArray) -> Unit)? = null
     var onResize: ((cols: Int, rows: Int) -> Unit)? = null
 
@@ -195,8 +201,18 @@ class TerminalView @JvmOverloads constructor(
             colorPalette = if (value) lightPalette else darkPalette
             defaultFg = if (value) LIGHT_FG else DARK_FG
             defaultBg = if (value) LIGHT_BG else DARK_BG
+            // The theme moved; what a host chose with OSC 4/10/11 does not, and a phone that
+            // turns dark at sunset must not throw a session's colours away because of a clock.
+            emulator?.useThemeColours(colorPalette, defaultFg, defaultBg)
             invalidate()
         }
+
+    /**
+     * The default colours as the screen actually uses them: the host's choice where it made one
+     * (`OSC 10` and `OSC 11`), the theme's otherwise. See [TerminalEmulator.chosenBackground].
+     */
+    private val screenFg: Int get() = emulator?.chosenForeground ?: defaultFg
+    private val screenBg: Int get() = emulator?.chosenBackground ?: defaultBg
 
     /**
      * True where there is no touchscreen and the remote's OK key has to stand in for the tap.
@@ -301,7 +317,7 @@ class TerminalView @JvmOverloads constructor(
         super.onDraw(canvas)
         val emu = emulator ?: return
 
-        canvas.drawColor(defaultBg)
+        canvas.drawColor(screenBg)
 
         val visibleRows = termRows
         val visibleCols = termColumns
@@ -348,7 +364,7 @@ class TerminalView @JvmOverloads constructor(
 
                     val (fg, bg) = resolveColors(style)
 
-                    if (bg != defaultBg) {
+                    if (bg != screenBg) {
                         textPaint.color = bg
                         canvas.drawRect(
                             CellGrid.edge(c, cellW), fillTop,
@@ -359,7 +375,7 @@ class TerminalView @JvmOverloads constructor(
 
                     if (cell.code != ' '.code && !style.invisible) {
                         val paint = if (style.bold) boldPaint else textPaint
-                        paint.color = if (style.bold && style.fg in 0..7) colorPalette[style.fg + 8] else fg
+                        paint.color = if (style.bold && style.fg in 0..7) resolveSingleColor(style.fg + 8, fg) else fg
                         val n = Character.toChars(cell.code, charBuf, 0)
                         canvas.drawText(charBuf, 0, n, left, top + cellBaseline, paint)
 
@@ -380,7 +396,7 @@ class TerminalView @JvmOverloads constructor(
                     val cursorWide = buf.getCell(buf.cursorRow, buf.cursorCol).wide
                     val cursorLeft = CellGrid.edge(buf.cursorCol, cellW)
                     val cursorRight = CellGrid.edge(buf.cursorCol + if (cursorWide) 2 else 1, cellW)
-                    textPaint.color = defaultFg
+                    textPaint.color = screenFg
                     textPaint.alpha = 180
                     canvas.drawRect(cursorLeft, fillTop, cursorRight, fillBottom, textPaint)
                     textPaint.alpha = 255
@@ -460,15 +476,15 @@ class TerminalView @JvmOverloads constructor(
     }
 
     private fun resolveColors(style: TextStyle): Pair<Int, Int> {
-        var fg = resolveSingleColor(style.fg, defaultFg)
-        var bg = resolveSingleColor(style.bg, defaultBg)
+        var fg = resolveSingleColor(style.fg, screenFg)
+        var bg = resolveSingleColor(style.bg, screenBg)
         if (style.inverse) { val t = fg; fg = bg; bg = t }
         return fg to bg
     }
 
     private fun resolveSingleColor(color: Int, default: Int): Int = when {
         color == TextStyle.COLOR_DEFAULT -> default
-        color in 0..255 -> colorPalette[color]
+        color in 0..255 -> emulator?.chosenPaletteColour(color) ?: colorPalette[color]
         color and 0xFF000000.toInt() != 0 -> color or 0xFF000000.toInt() // 24-bit
         color >= 0x1000000 -> { // encoded 24-bit RGB
             val r = (color shr 16) and 0xFF

@@ -13,6 +13,9 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
     private val params = mutableListOf<Int>()
     private val oscBuf = java.io.ByteArrayOutputStream()
     private var oscOverflowed = false
+
+    /** How the last OSC string ended, so an answer can end the same way. */
+    private var oscEndedWithBel = true
     private var csiIntermediate = ""
     private var privMode = false   // '?' was seen after CSI
 
@@ -219,9 +222,9 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
             // BEL (0x07) terminates OSC. 0x9C (8-bit ST) is intentionally NOT treated as a
             // terminator because in UTF-8 mode 0x9C is a valid continuation byte (e.g. U+2726
             // ✦ encodes as E2 9C A6), so treating it as ST would corrupt multi-byte titles.
-            0x07 -> endOsc()
+            0x07 -> { oscEndedWithBel = true; endOsc() }
             0x1B -> { /* ESC \ terminator – wait for next byte */ }
-            '\\'.code -> endOsc()
+            '\\'.code -> { oscEndedWithBel = false; endOsc() }
             // A string that never ends would otherwise grow for as long as the far end keeps
             // typing. Past the limit the bytes are read and dropped: the parser still has to
             // reach the terminator, but nothing is kept and the string is not acted on.
@@ -404,16 +407,186 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
         }
     }
 
+    // --- The colours the far end may choose (OSC 4, 10, 11 and their undo) ---
+
+    /**
+     * What the screen paints with when nothing has been asked for, pushed in by the view.
+     *
+     * The palette belongs to the terminal — a far end that sets colour 1 to red expects colour 1
+     * to *be* red — while which colours it starts from is the app's theme, which the terminal has
+     * no business knowing about. So the view hands them over and they are used for two things
+     * only: as the answer to a query about a colour nobody has overridden, and as nothing else.
+     * Drawing still reads the theme's own copy.
+     */
+    private var themePalette: IntArray? = null
+    private var themeForeground: Int? = null
+    private var themeBackground: Int? = null
+
+    /**
+     * The colours chosen over the session, as opaque ARGB.
+     *
+     * They outlive a change of theme on purpose, and that was the user's call against mine: a
+     * phone that turns dark at sunset would otherwise throw away a scheme the host had asked for,
+     * in the middle of a session, because of a clock. Only `OSC 104/110/111` take them back, or
+     * the session ending — the emulator is the session's, so there is nothing to clean up.
+     *
+     * Volatile because the screen reads them while drawing, which is not always under the lock.
+     */
+    private val paletteOverride = HashMap<Int, Int>()
+    @Volatile private var foregroundOverride: Int? = null
+    @Volatile private var backgroundOverride: Int? = null
+
+    /** Told by the view, whenever it knows or its theme changes. */
+    fun useThemeColours(palette: IntArray, foreground: Int, background: Int) {
+        themePalette = palette
+        themeForeground = foreground
+        themeBackground = background
+    }
+
+    /** The colour the far end gave [index], or null where the theme's own still stands. */
+    fun chosenPaletteColour(index: Int): Int? = synchronized(paletteOverride) { paletteOverride[index] }
+
+    /** The default text colour the far end chose, or null. */
+    val chosenForeground: Int? get() = foregroundOverride
+
+    /** The default background the far end chose, or null. */
+    val chosenBackground: Int? get() = backgroundOverride
+
+    /**
+     * `OSC 4 ; index ; colour` — one palette entry, or several in a row, or a question.
+     *
+     * Pairs, because xterm takes `4;1;#ff0000;2;#00ff00` and the scripts that install a colour
+     * scheme send exactly that rather than one sequence per colour.
+     */
+    private fun paletteOsc(arg: String) {
+        val parts = arg.split(';')
+        var i = 0
+        while (i + 1 < parts.size) {
+            val index = parts[i].trim().toIntOrNull()
+            val spec = parts[i + 1]
+            if (index != null && index in 0..255) {
+                if (spec.trim() == "?") {
+                    val known = chosenPaletteColour(index) ?: themePalette?.getOrNull(index)
+                    if (known != null) answerColour(4, index, known)
+                } else {
+                    parseColourSpec(spec)?.let { synchronized(paletteOverride) { paletteOverride[index] = it } }
+                }
+            }
+            i += 2
+        }
+    }
+
+    /**
+     * `OSC 10` and `OSC 11` — the default text colour and the default background.
+     *
+     * A chain is allowed and is how xterm reads it: `OSC 10 ; fg ; bg` sets both, each argument
+     * belonging to the next command number along. Twelve is the cursor's colour, which this
+     * terminal does not have, so it is walked past rather than misapplied.
+     */
+    private fun defaultColoursOsc(first: Int, arg: String) {
+        var which = first
+        for (part in arg.split(';')) {
+            when (which) {
+                10 -> if (part.trim() == "?") answerColour(10, null, foregroundOverride ?: themeForeground ?: WHITE)
+                      else parseColourSpec(part)?.let { foregroundOverride = it }
+                11 -> if (part.trim() == "?") answerColour(11, null, backgroundOverride ?: themeBackground ?: BLACK)
+                      else parseColourSpec(part)?.let { backgroundOverride = it }
+                else -> {}
+            }
+            which++
+        }
+    }
+
+    /**
+     * Types the answer to a colour question back into the session, the way xterm does:
+     * `OSC <n> ; rgb:rrrr/gggg/bbbb` with the terminator the question itself used.
+     *
+     * This writes to the session, which is the machinery deliberately refused to `OSC 52`'s read
+     * form — and the difference is what is being handed over. There it was the phone's clipboard,
+     * which is quite often what a password manager put there a moment ago. Here it is a colour,
+     * and a far end learning that this terminal is black has learned nothing. **Only colours are
+     * ever answered**, the reply has a fixed shape and a fixed length, and the refusal in
+     * [handleClipboard] stays exactly where it is.
+     *
+     * It is worth answering rather than ignoring because editors ask: `OSC 11 ; ?` is how they
+     * find out whether they are on a light or a dark terminal, and an editor that gets no answer
+     * guesses — often wrongly, and then nothing it prints is readable.
+     */
+    private fun answerColour(cmd: Int, index: Int?, argb: Int) {
+        val r = (argb shr 16) and 0xFF
+        val g = (argb shr 8) and 0xFF
+        val b = argb and 0xFF
+        val body = "rgb:%02x%02x/%02x%02x/%02x%02x".format(r, r, g, g, b, b)
+        val head = if (index == null) "\u001b]$cmd;$body" else "\u001b]$cmd;$index;$body"
+        val end = if (oscEndedWithBel) "\u0007" else "\u001b\\"
+        onSendResponse?.invoke((head + end).toByteArray(Charsets.US_ASCII))
+    }
+
+    /**
+     * `#rgb`, `#rrggbb` and the rest of that family, or `rgb:r/g/b` — one to four hex digits a
+     * channel either way, which is what X11 accepts and what the colour-scheme scripts send.
+     *
+     * Anything else composes nothing rather than a guess: a name like `papayawhip` would need the
+     * whole X11 table, and a colour nobody can read is worse than the one that was already there.
+     */
+    private fun parseColourSpec(spec: String): Int? {
+        val s = spec.trim()
+        if (s.startsWith("#")) {
+            val hex = s.substring(1)
+            if (hex.isEmpty() || hex.length % 3 != 0) return null
+            val each = hex.length / 3
+            if (each !in 1..4) return null
+            return rgb(hex.substring(0, each), hex.substring(each, 2 * each), hex.substring(2 * each))
+        }
+        if (s.startsWith("rgb:", ignoreCase = true)) {
+            val parts = s.substring(4).split('/')
+            if (parts.size != 3) return null
+            return rgb(parts[0], parts[1], parts[2])
+        }
+        return null
+    }
+
+    private fun rgb(r: String, g: String, b: String): Int? {
+        val rr = channel(r) ?: return null
+        val gg = channel(g) ?: return null
+        val bb = channel(b) ?: return null
+        return (0xFF shl 24) or (rr shl 16) or (gg shl 8) or bb
+    }
+
+    /** One channel of one to four hex digits, brought down to the eight bits a screen has. */
+    private fun channel(part: String): Int? {
+        val t = part.trim()
+        if (t.isEmpty() || t.length > 4) return null
+        if (t.any { it.digitToIntOrNull(16) == null }) return null
+        val value = t.toIntOrNull(16) ?: return null
+        val full = (1 shl (4 * t.length)) - 1
+        return value * 255 / full
+    }
+
     // --- OSC ---
 
     private fun handleOsc(s: String) {
         val semi = s.indexOf(';')
-        if (semi < 0) return
+        if (semi < 0) {
+            // The three that take no argument at all. Everything else needs one and is dropped,
+            // which is what this did for all of them before.
+            when (s.trim().toIntOrNull()) {
+                104 -> paletteOverride.clear()
+                110 -> foregroundOverride = null
+                111 -> backgroundOverride = null
+            }
+            return
+        }
         val cmd = s.substring(0, semi).trim().toIntOrNull() ?: return
         val arg = s.substring(semi + 1)
         when (cmd) {
             0, 2 -> onTitleChanged?.invoke(arg) // set window title
+            4 -> paletteOsc(arg)
+            10, 11 -> defaultColoursOsc(cmd, arg)
             52 -> handleClipboard(arg)
+            104 -> arg.split(';').mapNotNull { it.trim().toIntOrNull() }.forEach { paletteOverride.remove(it) }
+            110 -> foregroundOverride = null
+            111 -> backgroundOverride = null
             else -> {}
         }
     }
@@ -579,5 +752,15 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
          * to reach the terminator, but nothing is kept and the string is not acted on.
          */
         const val MAX_OSC = 16 * 1024
+
+        /**
+         * What a colour question is answered with before the screen has said what its theme is.
+         *
+         * Only reachable from a test, or from a question asked in the instant between a terminal
+         * being built and the view attaching to it. Answering something is still better than
+         * answering nothing: an editor that gets no reply assumes a dark terminal anyway.
+         */
+        private const val WHITE = 0xFFFFFFFF.toInt()
+        private const val BLACK = 0xFF000000.toInt()
     }
 }
