@@ -89,25 +89,27 @@ object BastionHop {
      * How soon after the line is typed a clean end means the ssh failed rather than somebody
      * having logged out.
      *
-     * Ten seconds, and the generosity is the point. What lands inside the window is ssh's own
-     * refusals — a host key it will not accept, no route to the target, a connection refused, a
-     * name that does not resolve — and every one of those is printed before any prompt appears.
-     * Three wrong passwords take longer and fall outside it, which is the one hole and the
-     * cheapest one: somebody who has just mistyped a password three times knows what happened.
+     * Two seconds, and it is deliberately **mean**. Without a reading of ssh's exit status this
+     * window is a guess, and the two ways of being wrong do not cost the same: a failure reported
+     * as a logout costs somebody a reconnection to see the reason again, while a logout reported
+     * as a failure is the app telling them something false about what just happened in front of
+     * them. A guess is allowed to miss. It is not allowed to invent.
      *
-     * It was two seconds first, and two is **tight** rather than wrong. The inner ssh runs on the
-     * bastion, so the phone's network has nothing to do with how fast a target refuses; but the
-     * two ends of the interval are the phone's — the line going out, and the end of the session
-     * coming back — and the second of those carries `MoshTerminalTransport.FAREWELL_GRACE` with
-     * it, always. On a slow link that is most of a second before anything has gone wrong yet.
+     * Ten was tried, on the reasoning that the interval is not all ssh's: the inner ssh runs on
+     * the bastion, so the phone's network has nothing to do with how fast a target refuses, but
+     * the two ends of the interval are the phone's — the line going out, the end of the session
+     * coming back — and the second carries `MoshTerminalTransport.FAREWELL_GRACE` with it on
+     * every link there is. True, and not worth what it buys: ten seconds is long enough to hold a
+     * real session that somebody opened by mistake and left at once, and that one would be told
+     * its login had failed when it had not. Two seconds holds nothing that is not a failure.
      *
-     * The cost of being generous is one case: a *real* logout inside the window is reported as a
-     * failure. That is somebody who logged into two machines and straight back out of them in ten
-     * seconds — having connected by mistake — and it costs them a tap on Close instead of the
-     * screen closing by itself. Being mean costs a failure reported as a logout, which is the
-     * whole thing this exists to stop.
+     * What this catches, then, is ssh's own refusals and only the immediate ones — a host key it
+     * will not accept, no route to the target, a connection refused, a name that does not resolve
+     * — each of which is printed before any prompt appears. Three wrong passwords take longer and
+     * are not caught, and nor is a connection that times out, which takes ssh a couple of minutes.
+     * Both are losses of a message, which is the cheap way to be wrong.
      */
-    const val FAILED_WITHIN_MS = 10_000L
+    const val FAILED_WITHIN_MS = 2_000L
 
     /**
      * Whether a session that ended cleanly ended because this line failed.
