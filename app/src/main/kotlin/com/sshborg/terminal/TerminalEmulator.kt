@@ -106,12 +106,62 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
      */
     fun mouseWheelReport(up: Boolean, col: Int, row: Int): ByteArray? {
         if (mouseMode == 0) return null
-        val button = if (up) 64 else 65
+        return encodeMouse(if (up) 64 else 65, col, row, release = false)
+    }
+
+    /** What the pointer did, as the screen saw it. The shape it takes on the wire is decided here. */
+    enum class Pointer { Press, Release, Drag, Hover }
+
+    /**
+     * One thing the mouse did, as a report, or null when the far end has not asked for it.
+     *
+     * The mode decides what counts, which is why this lives here rather than in the view: `?1000`
+     * wants buttons going down and coming up and nothing else, `?1002` adds movement **while a
+     * button is held**, and `?1003` adds movement with no button at all — which only a real mouse
+     * can do, a finger having nowhere to hover.
+     *
+     * @param button 0 left, 1 middle, 2 right; ignored for [Pointer.Hover], which has none.
+     * @param modifiers shift 4, alt 8, ctrl 16, summed: the same bits the wire uses.
+     */
+    fun mousePointerReport(
+        what: Pointer,
+        button: Int,
+        col: Int,
+        row: Int,
+        modifiers: Int = 0,
+    ): ByteArray? {
+        when (what) {
+            Pointer.Press, Pointer.Release -> if (mouseMode == 0) return null
+            Pointer.Drag -> if (mouseMode != 1002 && mouseMode != 1003) return null
+            Pointer.Hover -> if (mouseMode != 1003) return null
+        }
+        if (what != Pointer.Hover && button !in 0..2) return null
+        // 3 is "no button": what a hover carries, and the only thing the old encoding can say
+        // about a release — there it cannot name the button that came up, while `?1006` can.
+        val code = when (what) {
+            Pointer.Press -> button
+            Pointer.Release -> if (mouseSgr) button else 3
+            Pointer.Drag -> button + 32
+            Pointer.Hover -> 3 + 32
+        }
+        return encodeMouse(code + modifiers, col, row, release = what == Pointer.Release)
+    }
+
+    /**
+     * The two encodings, which differ in more than their shape.
+     *
+     * `?1006` writes the numbers out, so it can address a screen of any size and can say which
+     * button was released. The original can do neither: one byte a field offset by 32, which runs
+     * out at **223**, and a release that names no button. Everything modern asks for `?1006`;
+     * what is left here is for whatever does not.
+     */
+    private fun encodeMouse(button: Int, col: Int, row: Int, release: Boolean): ByteArray? {
         val c = col.coerceAtLeast(0) + 1
         val r = row.coerceAtLeast(0) + 1
-        if (mouseSgr) return "[<$button;$c;${r}M".toByteArray(Charsets.US_ASCII)
-        // Legacy X10 encoding: one byte per field offset by 32, so it cannot address past
-        // column or row 223. Everything modern asks for ?1006 instead.
+        if (mouseSgr) {
+            val end = if (release) 'm' else 'M'
+            return "\u001b[<$button;$c;$r$end".toByteArray(Charsets.US_ASCII)
+        }
         if (c > 223 || r > 223) return null
         return byteArrayOf(
             0x1B, '['.code.toByte(), 'M'.code.toByte(),
@@ -321,8 +371,22 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
         }
     }
 
+    /**
+     * `DECSET` and `DECRST`, every parameter of them.
+     *
+     * One at a time was wrong and it was htop that showed it: on the way out it sends
+     * `ESC[?1006;1000l`, meaning "stop reporting with the SGR encoding **and** stop reporting at
+     * all". Reading only the first left `mouseMode` at 1000 — a terminal still convinced the
+     * program wanted the mouse, in the old encoding. Nothing could go wrong while there was no
+     * button report to send; the moment there was one, every click after quitting htop would have
+     * gone to the shell as rubbish.
+     */
     private fun executePrivateCsi(final: Char) {
-        val p = param(0, 0)
+        if (params.isEmpty()) executeOnePrivateCsi(final, 0)
+        else for (i in params.indices) executeOnePrivateCsi(final, param(i, 0))
+    }
+
+    private fun executeOnePrivateCsi(final: Char, p: Int) {
         when (final) {
             'h' -> when (p) {
                 1    -> applicationCursorKeys = true

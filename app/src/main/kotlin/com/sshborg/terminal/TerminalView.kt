@@ -498,6 +498,12 @@ class TerminalView @JvmOverloads constructor(
     // --- Touch and selection interaction ---
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // A real mouse, and only a real mouse, before anything else looks at the event. A finger
+        // never reaches this branch, so nothing a finger does on this screen changes: the tap is
+        // still what asks for the keyboard and what brings the title bar back, and giving that
+        // away to an application is a decision nobody has taken yet.
+        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE && sendMouseTouch(event)) return true
+
         if (inSelectionMode) {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -647,6 +653,94 @@ class TerminalView @JvmOverloads constructor(
      * Reports [notches] wheel steps (positive = up/back) at the given pixel position.
      * Coordinates matter: they tell the app which pane the pointer — or the finger — is over.
      */
+    /** Which button went down, so that the one coming up can be named. -1 when none is. */
+    private var mouseButtonHeld = -1
+
+    /** The cell the last report named, so that moving inside one cell says nothing. */
+    private var lastPointerCell = -1 to -1
+
+    /**
+     * A mouse event on its way to the application, or false to let the ordinary handling have it.
+     *
+     * False is the important half. It is what happens when no application has asked for the
+     * mouse, when a selection is in progress, and when the view is **scrolled back into the
+     * history** — there the cell under the pointer is not the cell the far end believes is there,
+     * and a click that names the wrong one is worse than a click that never arrives.
+     */
+    private fun sendMouseTouch(event: MotionEvent): Boolean {
+        val emu = emulator ?: return false
+        if (!reportsMouse(emu)) return false
+        return when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                mouseButtonHeld = buttonOf(event.buttonState)
+                if (mouseButtonHeld < 0) false
+                else sendPointer(emu, TerminalEmulator.Pointer.Press, mouseButtonHeld, event)
+            }
+            MotionEvent.ACTION_MOVE ->
+                mouseButtonHeld >= 0 &&
+                    sendPointer(emu, TerminalEmulator.Pointer.Drag, mouseButtonHeld, event)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val button = mouseButtonHeld
+                mouseButtonHeld = -1
+                // The button state is already empty by the time it comes up, which is why the
+                // one that went down had to be remembered.
+                button >= 0 && sendPointer(emu, TerminalEmulator.Pointer.Release, button, event)
+            }
+            else -> false
+        }
+    }
+
+    /** 0 left, 1 middle, 2 right, or -1 for a state naming none of them. */
+    private fun buttonOf(state: Int): Int = when {
+        state and MotionEvent.BUTTON_PRIMARY != 0 -> 0
+        state and MotionEvent.BUTTON_TERTIARY != 0 -> 1
+        state and MotionEvent.BUTTON_SECONDARY != 0 -> 2
+        else -> -1
+    }
+
+    /** shift 4, alt 8, ctrl 16, the way the wire wants them. */
+    private fun modifiersOf(event: MotionEvent): Int {
+        var m = 0
+        if (event.metaState and KeyEvent.META_SHIFT_ON != 0) m += 4
+        if (event.metaState and KeyEvent.META_ALT_ON != 0) m += 8
+        if (event.metaState and KeyEvent.META_CTRL_ON != 0) m += 16
+        return m
+    }
+
+    private fun reportsMouse(emu: TerminalEmulator): Boolean {
+        if (inSelectionMode) return false
+        // Scrolled up into the history, the rows on screen are not the rows the far end has.
+        if (scrollbackOffset != 0) return false
+        return synchronized(emu) { emu.mouseReporting }
+    }
+
+    /**
+     * Turns a pointer into a report and sends it, if the mode wants that kind and it has anything
+     * new to say.
+     *
+     * Movement is reported per **cell**, not per pixel: a mouse crossing a terminal sends tens of
+     * events a cell, and a far end does not need to hear about any of them twice. A press or a
+     * release is always sent, cell or no cell — those are the events an application counts.
+     */
+    private fun sendPointer(
+        emu: TerminalEmulator,
+        what: TerminalEmulator.Pointer,
+        button: Int,
+        event: MotionEvent,
+    ): Boolean {
+        if (cellW <= 0f || cellH <= 0f) return false
+        val col = (event.x / cellW).toInt().coerceIn(0, (termColumns - 1).coerceAtLeast(0))
+        val row = (event.y / cellH).toInt().coerceIn(0, (termRows - 1).coerceAtLeast(0))
+        val moving = what == TerminalEmulator.Pointer.Drag || what == TerminalEmulator.Pointer.Hover
+        if (moving && lastPointerCell == col to row) return true
+        val report = synchronized(emu) {
+            emu.mousePointerReport(what, button, col, row, modifiersOf(event))
+        } ?: return false
+        lastPointerCell = col to row
+        onInput?.invoke(report)
+        return true
+    }
+
     private fun sendWheel(emu: TerminalEmulator, notches: Int, x: Float, y: Float) {
         if (notches == 0 || cellW <= 0f || cellH <= 0f) return
         val col = (x / cellW).toInt().coerceIn(0, (termColumns - 1).coerceAtLeast(0))
@@ -881,6 +975,13 @@ class TerminalView @JvmOverloads constructor(
      * convention, so [invertScroll], which is about which way a finger drags, doesn't apply.
      */
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        // Hovering: a pointer moving with no button down, which exists only for a real mouse.
+        // `?1003` is the mode that asks for it, and it is how a menu lights up under the pointer.
+        if (event.actionMasked == MotionEvent.ACTION_HOVER_MOVE) {
+            val emu = emulator ?: return super.onGenericMotionEvent(event)
+            return sendPointer(emu, TerminalEmulator.Pointer.Hover, 0, event) ||
+                super.onGenericMotionEvent(event)
+        }
         if (event.action != MotionEvent.ACTION_SCROLL) return super.onGenericMotionEvent(event)
         val emu = emulator ?: return false
         val v = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
