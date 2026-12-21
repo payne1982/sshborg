@@ -1,69 +1,79 @@
 <en-US>
-• Programs that paint a background look right now: the colour fills the screen, and the faint lines between the rows are gone.
-• Quitting a full-screen program gives your screen back, even if the terminal changed size while it was open.
-• A host can set the terminal's colours: palette, text and background, and editors can ask if it is light or dark. Not over mosh.
-• With mosh through a bastion, logging out of the far host closes the session, and a jump that fails says why.
+• Coloured programs look right: the background fills the screen, and the faint lines between rows are gone.
+• A full-screen program gives your screen back, even if the terminal resized while it was open.
+• A host can set the palette and the default colours (OSC 4, 10, 11). SSH only.
+• Physical mouse: left, middle and right button, and dragging.
+• Mosh through a bastion: logging out of the far host closes the session, and a failed jump says why.
 </en-US>
 
 <it-IT>
-• I programmi che dipingono uno sfondo ora si vedono bene: il colore riempie lo schermo e spariscono le righe sottili fra le righe.
-• Uscendo da un programma a schermo intero ritrovi il tuo schermo, anche se il terminale ha cambiato dimensione.
-• Un host può impostare i colori del terminale: tavolozza, testo e sfondo, e gli editor possono chiedere se è chiaro o scuro. Non su mosh.
-• Con mosh attraverso un bastione, uscire dall'host finale chiude la sessione, e un salto che fallisce dice perché.
+• I programmi colorati si vedono bene: lo sfondo riempie lo schermo e spariscono le righe sottili fra le righe.
+• Un programma a schermo intero ti ridà il tuo schermo, anche se il terminale ha cambiato dimensione.
+• Un host può impostare la tavolozza e i colori predefiniti (OSC 4, 10, 11). Solo SSH.
+• Mouse fisico: tasto sinistro, centrale e destro, e trascinamento.
+• Mosh via bastione: uscire dall'host finale chiude la sessione, e un salto fallito dice perché.
 </it-IT>
 
 <de-DE>
-• Programme mit farbigem Hintergrund sehen richtig aus: die Farbe füllt den Bildschirm, die feinen Linien dazwischen sind weg.
-• Nach einem Vollbildprogramm ist Ihr Bildschirm wieder da, auch wenn sich die Terminalgröße geändert hat.
-• Ein Host kann die Terminalfarben setzen: Palette, Text und Hintergrund; Editoren können hell oder dunkel abfragen. Nicht über mosh.
-• Mit mosh über einen Bastion-Host beendet das Abmelden vom Zielhost die Sitzung; ein fehlgeschlagener Sprung nennt den Grund.
+• Farbige Programme sehen richtig aus: der Hintergrund füllt den Bildschirm, die feinen Linien zwischen den Zeilen sind weg.
+• Ein Vollbildprogramm gibt Ihren Bildschirm zurück, auch nach einer Größenänderung.
+• Ein Host kann Palette und Standardfarben setzen (OSC 4, 10, 11). Nur SSH.
+• Physische Maus: linke, mittlere und rechte Taste sowie Ziehen.
+• Mosh über Bastion: Abmelden vom Zielhost beendet die Sitzung; ein fehlgeschlagener Sprung nennt den Grund.
 </de-DE>
 
 <es-ES>
-• Los programas que pintan un fondo se ven bien: el color llena la pantalla y desaparecen las líneas finas entre las filas.
-• Al salir de un programa a pantalla completa recuperas tu pantalla, aunque el terminal haya cambiado de tamaño entretanto.
-• Un host puede fijar los colores del terminal: paleta, texto y fondo, y los editores pueden preguntar si es claro u oscuro. No por mosh.
-• Con mosh a través de un bastión, salir del host final cierra la sesión, y un salto que falla dice por qué.
+• Los programas con color se ven bien: el fondo llena la pantalla y desaparecen las líneas finas entre filas.
+• Un programa a pantalla completa te devuelve tu pantalla, aunque el terminal haya cambiado de tamaño.
+• Un host puede fijar la paleta y los colores por defecto (OSC 4, 10, 11). Solo SSH.
+• Ratón físico: botón izquierdo, central y derecho, y arrastrar.
+• Mosh por bastión: salir del host final cierra la sesión, y un salto fallido dice por qué.
 </es-ES>
 
 <fr-FR>
-• Les programmes qui peignent un fond s'affichent bien : la couleur remplit l'écran et les fines lignes entre les lignes ont disparu.
-• En quittant un programme en plein écran, vous retrouvez votre écran, même si le terminal a changé de taille entre-temps.
-• Un hôte peut fixer les couleurs du terminal : palette, texte et fond ; les éditeurs peuvent demander clair ou sombre. Pas en mosh.
-• Avec mosh via un bastion, quitter l'hôte final ferme la session, et un saut qui échoue dit pourquoi.
+• Les programmes colorés s'affichent bien : le fond remplit l'écran et les fines lignes entre les lignes ont disparu.
+• Un programme plein écran vous rend votre écran, même après un changement de taille.
+• Un hôte peut fixer la palette et les couleurs par défaut (OSC 4, 10, 11). SSH seulement.
+• Souris physique : boutons gauche, milieu et droit, et glisser.
+• Mosh via bastion : quitter l'hôte final ferme la session, et un saut échoué dit pourquoi.
 </fr-FR>
 
 <pt-PT>
-• Os programas que pintam um fundo veem-se bem: a cor preenche o ecrã e desaparecem as linhas ténues entre as linhas.
-• Ao sair de um programa em ecrã inteiro recupera o seu ecrã, mesmo que o terminal tenha mudado de tamanho entretanto.
-• Um host pode definir as cores do terminal: paleta, texto e fundo, e os editores podem perguntar se é claro ou escuro. Não por mosh.
-• Com mosh através de um bastião, sair do host final fecha a sessão, e um salto que falha diz porquê.
+• Os programas com cor veem-se bem: o fundo preenche o ecrã e desaparecem as linhas ténues entre linhas.
+• Um programa em ecrã inteiro devolve-lhe o seu ecrã, mesmo após mudar de tamanho.
+• Um host pode definir a paleta e as cores predefinidas (OSC 4, 10, 11). Só SSH.
+• Rato físico: botão esquerdo, central e direito, e arrastar.
+• Mosh via bastião: sair do host final fecha a sessão, e um salto falhado diz porquê.
 </pt-PT>
 
 <uk>
-• Програми, що малюють тло, тепер виглядають як слід: колір заповнює екран, тонкі смужки між рядками зникли.
-• Після виходу з повноекранної програми ваш екран повертається, навіть якщо розмір термінала змінився.
-• Хост може задавати кольори термінала: палітру, текст і тло, а редактори — запитати, світлий він чи темний. Не через mosh.
-• З mosh через бастіон вихід із кінцевого хоста закриває сеанс, а невдалий перехід повідомляє причину.
+• Кольорові програми виглядають як слід: тло заповнює екран, тонкі смужки між рядками зникли.
+• Повноекранна програма повертає ваш екран, навіть якщо розмір термінала змінився.
+• Хост може задавати палітру та типові кольори (OSC 4, 10, 11). Лише SSH.
+• Фізична миша: ліва, середня і права кнопки, а також перетягування.
+• Mosh через бастіон: вихід із кінцевого хоста закриває сеанс, невдалий перехід повідомляє причину.
 </uk>
 
 <ru-RU>
-• Программы с цветным фоном выглядят правильно: цвет заполняет экран, тонкие полосы между строками исчезли.
-• После выхода из полноэкранной программы экран возвращается, даже если размер терминала изменился.
-• Хост может задавать цвета терминала: палитру, текст и фон, а редакторы — спросить, светлый он или тёмный. Не по mosh.
-• При mosh через бастион выход с конечного хоста закрывает сеанс, а неудавшийся переход сообщает причину.
+• Цветные программы выглядят правильно: фон заполняет экран, тонкие полосы между строками исчезли.
+• Полноэкранная программа возвращает ваш экран, даже если размер терминала изменился.
+• Хост может задавать палитру и цвета по умолчанию (OSC 4, 10, 11). Только SSH.
+• Физическая мышь: левая, средняя и правая кнопки, а также перетаскивание.
+• Mosh через бастион: выход с конечного хоста закрывает сеанс, неудавшийся переход сообщает причину.
 </ru-RU>
 
 <zh-CN>
-• 绘制背景色的程序现在显示正常：颜色铺满屏幕，行与行之间的细线也不见了。
-• 退出全屏程序后会回到原来的屏幕，即使期间终端大小变过。
-• 主机可以设定终端颜色：调色板、文字和背景，编辑器也能询问深浅。mosh 下不支持。
-• 通过跳板机使用 mosh 时，从目标主机退出会结束会话；跳转失败也会说明原因。
+• 彩色程序显示正常：背景铺满屏幕，行间的细线也不见了。
+• 全屏程序退出后会还给你原来的屏幕，期间终端改过大小也一样。
+• 主机可以设定调色板和默认颜色（OSC 4、10、11）。仅限 SSH。
+• 实体鼠标：左键、中键、右键，以及拖动。
+• 经跳板机的 mosh：从目标主机退出会结束会话，跳转失败会说明原因。
 </zh-CN>
 
 <ja-JP>
-• 背景色を塗るプログラムが正しく表示されるようになりました。色が画面全体に行き渡り、行間の細い筋も消えました。
-• 全画面のプログラムを終了すると元の画面に戻ります。途中で端末の大きさが変わっても同じです。
-• ホストが端末の色を指定できます。パレットと文字・背景色で、エディタから明暗を問い合わせられます。mosh では使えません。
-• 踏み台経由の mosh では、最終ホストからログアウトするとセッションが閉じ、ジャンプが失敗した場合は理由も表示されます。
+• 色を使うプログラムが正しく表示されます。背景が画面全体に行き渡り、行間の細い筋も消えました。
+• 全画面プログラムを終えると元の画面に戻ります。途中で端末の大きさが変わっても同じです。
+• ホストがパレットと既定色を指定できます（OSC 4, 10, 11）。SSH のみ。
+• 物理マウス: 左・中・右ボタンとドラッグ。
+• 踏み台経由の mosh: 最終ホストからログアウトするとセッションが閉じ、ジャンプ失敗時は理由も出ます。
 </ja-JP>
