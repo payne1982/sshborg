@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -131,7 +134,14 @@ fun ExtraKeyBar(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+      // IntrinsicSize.Min is what lets the key beside the rows be exactly as tall as they are:
+      // the row takes the height its own content asks for, and a child filling that height gets
+      // the same number. Without it the key is its own small self and sits centred against two
+      // or three rows of keys, which is where this started.
+      Row(
+          Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+          horizontalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
         // The way back, and it may not be a key among the keys: the rows scroll sideways, so
         // anything inside one can be scrolled out of reach — and while a tap is a click this is
         // the only thing left that opens the keyboard. Outside the rows it cannot be scrolled
@@ -140,7 +150,9 @@ fun ExtraKeyBar(
         if (state.tapAsClick && state.mouseWanted && !editing) {
             IconKey(
                 Icons.Filled.Keyboard, stringResource(R.string.terminal_keyboard_cd),
-                Modifier.align(Alignment.CenterVertically).padding(start = 2.dp),
+                // Padded first and filled after, so the inset is outside the key and the key
+                // reaches exactly as far as the rows beside it do.
+                Modifier.padding(start = 2.dp, top = 2.dp, bottom = 2.dp).fillMaxHeight(),
                 active = state.keyboardVisible, onClick = state.onKeyboardToggle,
             )
         }
