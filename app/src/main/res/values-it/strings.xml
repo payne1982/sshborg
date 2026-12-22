@@ -557,8 +557,8 @@
     <string name="extra_key_action_keyboard">Tastiera</string>
     <string name="extra_key_action_tap_click">Tocco come click</string>
     <string name="extra_key_action_disconnect">Disconnetti</string>
-    <string name="settings_tap_click_title">Il tocco fa da click</string>
-    <string name="settings_tap_click_subtitle">Mentre un\'app chiede il mouse, il tocco le arriva come click invece di aprire la tastiera. Si accende per sessione dalla barra dei tasti.</string>
+    <string name="settings_tap_click_title">Abilita i click del mouse con il tocco</string>
+    <string name="settings_tap_click_subtitle">Un tocco singolo arriva all\'app come click del mouse, mentre chiede il supporto del mouse, invece di aprire la tastiera e la barra del titolo. Dalla barra dei tasti si accende per sessione.</string>
     <string name="settings_host_sort_title">Ordinamento host</string>
     <string name="settings_host_sort_subtitle">I gruppi restano alfabetici tranne nell\'ordine manuale</string>
     <string name="settings_host_sort_alpha">Alfabetico</string>

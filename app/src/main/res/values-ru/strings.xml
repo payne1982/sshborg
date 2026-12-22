@@ -582,8 +582,8 @@
     <string name="extra_key_action_keyboard">Клавиатура</string>
     <string name="extra_key_action_tap_click">Касание как щелчок</string>
     <string name="extra_key_action_disconnect">Отключиться</string>
-    <string name="settings_tap_click_title">Касание работает как щелчок</string>
-    <string name="settings_tap_click_subtitle">Пока программа запрашивает мышь, касание уходит ей как щелчок, а не открывает клавиатуру. Включается для сеанса с панели клавиш.</string>
+    <string name="settings_tap_click_title">Включить щелчки мыши касанием</string>
+    <string name="settings_tap_click_subtitle">Одиночное касание уходит в программу как щелчок мыши, пока она запрашивает мышь, вместо открытия клавиатуры и строки заголовка. Панель клавиш включает это для сеанса.</string>
     <string name="settings_host_sort_title">Порядок списка хостов</string>
     <string name="settings_host_sort_subtitle">Группы остаются по алфавиту, кроме ручного порядка</string>
     <string name="settings_host_sort_alpha">По алфавиту</string>

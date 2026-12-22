@@ -556,8 +556,8 @@
     <string name="extra_key_action_keyboard">Teclado</string>
     <string name="extra_key_action_tap_click">Toque como clique</string>
     <string name="extra_key_action_disconnect">Desligar</string>
-    <string name="settings_tap_click_title">O toque funciona como clique</string>
-    <string name="settings_tap_click_subtitle">Enquanto uma app pede o rato, o toque chega-lhe como clique em vez de abrir o teclado. Liga-se por sessão a partir da barra de teclas.</string>
+    <string name="settings_tap_click_title">Ativar cliques do rato com o toque</string>
+    <string name="settings_tap_click_subtitle">Um toque simples chega à app como clique do rato, enquanto esta pede suporte de rato, em vez de abrir o teclado e a barra de título. A barra de teclas liga-o por sessão.</string>
     <string name="settings_host_sort_title">Ordem da lista de hosts</string>
     <string name="settings_host_sort_subtitle">Os grupos ficam alfabéticos exceto na ordem manual</string>
     <string name="settings_host_sort_alpha">Alfabética</string>

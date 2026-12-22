@@ -555,8 +555,8 @@
     <string name="extra_key_action_keyboard">键盘</string>
     <string name="extra_key_action_tap_click">点按当作点击</string>
     <string name="extra_key_action_disconnect">断开连接</string>
-    <string name="settings_tap_click_title">点按作为鼠标点击</string>
-    <string name="settings_tap_click_subtitle">当程序请求鼠标时，点按会作为点击发送给它，而不是打开键盘。可在按键栏中按会话开启。</string>
+    <string name="settings_tap_click_title">用点按触发鼠标点击</string>
+    <string name="settings_tap_click_subtitle">当程序请求鼠标支持时，单次点按会作为鼠标点击发送给它，而不是打开键盘和标题栏。可在按键栏中按会话切换。</string>
     <string name="settings_host_sort_title">主机列表排序</string>
     <string name="settings_host_sort_subtitle">除手动排序外，分组始终按字母顺序</string>
     <string name="settings_host_sort_alpha">字母顺序</string>
