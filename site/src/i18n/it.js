@@ -317,7 +317,9 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
             <p><strong>La barra del titolo.</strong> Tre secondi dopo che la sessione è aperta la barra in alto si ritira e il testo prende tutta l'altezza dello schermo. Un tocco in qualsiasi punto la fa tornare per altri tre secondi, e non se ne va mentre ci tieni il dito sopra, così c'è tempo per arrivare ai suoi pulsanti. Se preferisci averla sempre davanti, disattiva <em>Barra del titolo a scomparsa</em> in <strong>Impostazioni &rarr; Terminale</strong>. Su un televisore la barra non si nasconde mai: non ci sarebbe niente da toccare per farla tornare.</p>
 
             <p><strong>App a tutto schermo.</strong> I programmi che occupano l'intero schermo — tmux, vim, nano, less — non hanno una cronologia propria, quindi mentre sono in esecuzione la vista resta sulla schermata attiva invece di scivolare nell'output della shell che sta sotto.</p>
-            <p>Per scorrere al loro interno deve essere l'applicazione a occuparsene. In tmux aggiungi <code>set -g mouse on</code> in <code>~/.tmux.conf</code>: lo swipe scorre allora la cronologia del pannello sotto al dito. Lo stesso vale per qualsiasi programma che accetti input dal mouse, come vim con <code>set mouse=a</code>. Con <code>screen</code>, verifica che in <code>~/.screenrc</code> ci sia <code>altscreen on</code> — su molti sistemi è disattivato di default, e screen disegna sopra alla normale cronologia.</p>`,
+            <p>Per scorrere al loro interno deve essere l'applicazione a occuparsene. In tmux aggiungi <code>set -g mouse on</code> in <code>~/.tmux.conf</code>: lo swipe scorre allora la cronologia del pannello sotto al dito. Lo stesso vale per qualsiasi programma che accetti input dal mouse, come vim con <code>set mouse=a</code>. Con <code>screen</code>, verifica che in <code>~/.screenrc</code> ci sia <code>altscreen on</code> — su molti sistemi è disattivato di default, e screen disegna sopra alla normale cronologia.</p>
+            <p><strong>Funziona anche il mouse.</strong> Un mouse collegato via USB o Bluetooth viene riportato al programma sul server — tasto sinistro, centrale e destro, trascinamento e rotella — ogni volta che quel programma lo chiede. Del tocco non cambia niente: un dito resta un dito.</p>
+            <p><strong>E il tocco può fare da click.</strong> Mentre un programma chiede il mouse, un tocco singolo può arrivargli come click invece di aprire la tastiera. È spento finché non lo chiedi tu: <strong>Impostazioni &rarr; Terminale &rarr; Click del mouse con il tocco</strong> decide con cosa parte una sessione, e un tasto sulla barra tasti extra lo accende e spegne per la sessione in corso. Mentre è acceso, a sinistra della barra compare un tasto tastiera: quello apre la tastiera e fa tornare anche la barra del titolo.</p>`,
 
   doc_terminal_settings: `
             <h2>// IMPOSTAZIONI DEL TERMINALE</h2>
@@ -330,7 +332,8 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Dimensione carattere predefinita</strong> — la dimensione del testo con cui partono le nuove sessioni; puoi comunque usare il pinch-zoom in ogni sessione.</li>
                 <li><strong>Scrollback</strong>, <strong>scorrimento invertito</strong> e <strong>suggerimenti dei comandi</strong> — controllano quanta cronologia di output viene conservata, la direzione dello scorrimento e la barra dei suggerimenti descritta sopra.</li>
                 <li><strong>Azione doppio tocco</strong> — se vuoi, un doppio tocco sul terminale invia <em>Tab</em> (autocompletamento) o due volte <em>Tab</em> (elenca tutti i candidati). Disattivato di default. Su iOS, finché è disattivata, un doppio tocco seleziona una parola.</li>
-            </ul>`,
+            </ul>
+            <p><strong>Può deciderli uno schema di colori sul server.</strong> <code>OSC 4</code>, <code>10</code> e <code>11</code> — la tavolozza e i due colori predefiniti — valgono finché dura la sessione, e un cambio di tema dell’app non li tocca. Su mosh non arrivano mai: mosh manda lo schermo, non i colori del terminale.</p>`,
 
   doc_extra_keys: `
             <h2>// BARRA DEI TASTI EXTRA</h2>

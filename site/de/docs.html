@@ -764,6 +764,8 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
 
             <p><strong>Vollbild-Anwendungen.</strong> Programme, die den ganzen Bildschirm übernehmen — tmux, vim, nano, less — haben keinen eigenen Verlauf, daher bleibt die Ansicht währenddessen auf dem laufenden Bildschirm und rutscht nicht in die darunterliegende Shell-Ausgabe.</p>
             <p>Das Scrollen darin muss die Anwendung selbst übernehmen. In tmux <code>set -g mouse on</code> in <code>~/.tmux.conf</code> eintragen: Eine Wischgeste scrollt dann den Verlauf des Bereichs unter dem Finger. Das gilt für jedes Programm, das Mauseingaben annimmt, etwa vim mit <code>set mouse=a</code>. Bei <code>screen</code> prüfen, ob in <code>~/.screenrc</code> <code>altscreen on</code> steht — auf vielen Systemen ist es standardmäßig aus, und screen zeichnet dann über den normalen Verlauf.</p>
+            <p><strong>Auch eine Maus funktioniert.</strong> Eine Maus an USB oder Bluetooth wird an das Programm auf dem Server gemeldet — linke, mittlere und rechte Taste, Ziehen und das Rad — sobald dieses Programm danach fragt. Am Tippen ändert sich nichts: ein Finger bleibt ein Finger.</p>
+            <p><strong>Und ein Tippen kann ein Klick sein.</strong> Solange ein Programm die Maus anfordert, kann ein einzelnes Tippen als Klick an es gehen, statt die Tastatur zu öffnen. Es ist aus, bis Sie es verlangen: <strong>Einstellungen &rarr; Terminal &rarr; Mausklicks per Tippen</strong> bestimmt, womit eine Sitzung startet, und eine Taste auf der Zusatztastenleiste schaltet es für die laufende Sitzung ein und aus. Währenddessen erscheint links auf der Leiste eine Tastatur-Taste: sie öffnet die Tastatur und holt die Titelleiste mit zurück.</p>
         </div>
 
         <div class="doc-section" id="terminal-settings">
@@ -779,6 +781,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Scrollback</strong>, <strong>umgekehrtes Scrollen</strong> und <strong>Befehlsvorschläge</strong> — steuern, wie viel Ausgabeverlauf behalten wird, die Scrollrichtung und die oben beschriebene Vorschlagsleiste.</li>
                 <li><strong>Doppeltipp-Aktion</strong> — optional sendet ein Doppeltippen im Terminal <em>Tab</em> (Autovervollständigung) oder zweimal <em>Tab</em> (listet alle Kandidaten auf). Standardmäßig aus. Unter iOS wählt ein Doppeltippen, solange die Option aus ist, ein Wort aus.</li>
             </ul>
+            <p><strong>Ein Farbschema auf dem Server kann sie stattdessen setzen.</strong> <code>OSC 4</code>, <code>10</code> und <code>11</code> — die Palette und die beiden Standardfarben — gelten, solange die Sitzung dauert, und ein Themenwechsel der App rührt sie nicht an. Über mosh kommen sie nie an: mosh schickt den Bildschirm, nicht die Farben des Terminals.</p>
         </div>
 
         <div class="doc-section" id="extra-keys">

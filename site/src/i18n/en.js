@@ -319,7 +319,9 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
             <p><strong>The title bar.</strong> Three seconds after the session comes up, the bar at the top slides away and the text takes the whole height of the screen. A tap anywhere brings it back for another three seconds, and it does not leave while a finger is resting on it, so there is time to reach its buttons. If you would rather keep it in sight, turn <em>Auto-hide the title bar</em> off in <strong>Settings &rarr; Terminal</strong>. On a television the bar never hides: there would be nothing to tap to bring it back.</p>
 
             <p><strong>Full-screen apps.</strong> Programs that take over the whole screen — tmux, vim, nano, less — have no scrollback of their own, so while one is running the view stays on the live screen instead of drifting into the shell output underneath it.</p>
-            <p>To scroll inside them, the application has to handle the scrolling itself. In tmux, add <code>set -g mouse on</code> to <code>~/.tmux.conf</code>: a swipe then scrolls the history of the pane under your finger. The same goes for any program that accepts mouse input, such as vim with <code>set mouse=a</code>. With <code>screen</code>, check that <code>altscreen on</code> is set in <code>~/.screenrc</code> — on many systems it is off by default, and screen then draws over the ordinary scrollback.</p>`,
+            <p>To scroll inside them, the application has to handle the scrolling itself. In tmux, add <code>set -g mouse on</code> to <code>~/.tmux.conf</code>: a swipe then scrolls the history of the pane under your finger. The same goes for any program that accepts mouse input, such as vim with <code>set mouse=a</code>. With <code>screen</code>, check that <code>altscreen on</code> is set in <code>~/.screenrc</code> — on many systems it is off by default, and screen then draws over the ordinary scrollback.</p>
+            <p><strong>A mouse works too.</strong> A mouse on USB or Bluetooth is reported to the program on the server — left, middle and right button, dragging and the wheel — whenever that program asks for one. Nothing about touch changes: a finger is still a finger.</p>
+            <p><strong>And a tap can be a click.</strong> While a program is asking for the mouse, a single tap can go to it as a click instead of opening the keyboard. It is off until you ask for it: <strong>Settings &rarr; Terminal &rarr; Mouse clicks with touch</strong> is what a session starts with, and a key on the extra key bar turns it on and off for the session you are in. While it is on, a keyboard key appears at the left of the bar — that one opens the keyboard, and brings the title bar back with it.</p>`,
 
   doc_terminal_settings: `
             <h2>// TERMINAL SETTINGS</h2>
@@ -332,7 +334,8 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Default font size</strong> — the text size new terminal sessions start with; you can still pinch-zoom each session individually.</li>
                 <li><strong>Scrollback</strong>, <strong>inverted scrolling</strong> and <strong>command suggestions</strong> — control how much output history is kept, the scroll direction, and the suggestion bar described above.</li>
                 <li><strong>Double-tap action</strong> — optionally make a double-tap on the terminal send <em>Tab</em> (auto-complete), or two Tabs (list all candidates). Off by default; on iOS, while it is off, a double-tap selects a word.</li>
-            </ul>`,
+            </ul>
+            <p><strong>A colour scheme on the server can set them instead.</strong> <code>OSC 4</code>, <code>10</code> and <code>11</code> — the palette and the two default colours — are honoured for as long as the session lasts, and a change of app theme does not disturb them. Over mosh they never arrive: mosh sends the screen, not the terminal’s own colours.</p>`,
 
   doc_extra_keys: `
             <h2>// EXTRA KEY BAR</h2>

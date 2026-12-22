@@ -316,7 +316,9 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
             <p><strong>A barra de título.</strong> Três segundos depois de a sessão ficar aberta, a barra do topo recolhe e o texto passa a ocupar toda a altura do ecrã. Um toque em qualquer ponto traz a barra de volta por outros três segundos, e ela não desaparece enquanto mantiver o dedo sobre ela, pelo que há tempo para chegar aos seus botões. Se preferir tê-la sempre à vista, desligue <em>Ocultar a barra de título automaticamente</em> em <strong>Definições &rarr; Terminal</strong>. Num televisor nunca se oculta: não haveria nada para tocar para a fazer voltar.</p>
 
             <p><strong>Aplicações de ecrã inteiro.</strong> Os programas que ocupam todo o ecrã — tmux, vim, nano, less — não têm histórico próprio, por isso enquanto estão em execução a vista permanece no ecrã ativo em vez de deslizar para a saída da shell que está por baixo.</p>
-            <p>Para rolar dentro deles, é a aplicação que tem de tratar disso. No tmux, adicione <code>set -g mouse on</code> ao <code>~/.tmux.conf</code>: deslizar percorre então o histórico do painel sob o seu dedo. O mesmo se aplica a qualquer programa que aceite entrada do rato, como o vim com <code>set mouse=a</code>. Com o <code>screen</code>, verifique se <code>altscreen on</code> está em <code>~/.screenrc</code> — em muitos sistemas está desativado por omissão, e o screen desenha por cima do histórico normal.</p>`,
+            <p>Para rolar dentro deles, é a aplicação que tem de tratar disso. No tmux, adicione <code>set -g mouse on</code> ao <code>~/.tmux.conf</code>: deslizar percorre então o histórico do painel sob o seu dedo. O mesmo se aplica a qualquer programa que aceite entrada do rato, como o vim com <code>set mouse=a</code>. Com o <code>screen</code>, verifique se <code>altscreen on</code> está em <code>~/.screenrc</code> — em muitos sistemas está desativado por omissão, e o screen desenha por cima do histórico normal.</p>
+            <p><strong>O rato também funciona.</strong> Um rato por USB ou Bluetooth é comunicado ao programa no servidor — botão esquerdo, central e direito, arrastar e a roda — sempre que esse programa o pedir. No toque não muda nada: um dedo continua a ser um dedo.</p>
+            <p><strong>E o toque pode clicar.</strong> Enquanto um programa pede o rato, um toque simples pode chegar-lhe como clique em vez de abrir o teclado. Está desligado até o pedir: <strong>Definições &rarr; Terminal &rarr; Cliques do rato com o toque</strong> decide como arranca uma sessão, e uma tecla da barra de teclas extra liga-o e desliga-o para a sessão atual. Enquanto está ligado, à esquerda da barra aparece uma tecla de teclado: essa abre o teclado e traz também a barra de título de volta.</p>`,
 
   doc_terminal_settings: `
             <h2>// DEFINIÇÕES DO TERMINAL</h2>
@@ -329,7 +331,8 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Tamanho de letra predefinido</strong> — o tamanho do texto com que as novas sessões começam; continua a poder fazer zoom com dois dedos em cada sessão.</li>
                 <li><strong>Scrollback</strong>, <strong>deslocamento invertido</strong> e <strong>sugestões de comandos</strong> — controlam quanto histórico de saída é mantido, a direção do deslocamento e a barra de sugestões descrita acima.</li>
                 <li><strong>Ação de toque duplo</strong> — se quiser, um toque duplo no terminal envia <em>Tab</em> (conclusão automática) ou <em>Tab</em> duas vezes (lista todos os candidatos). Desativado por predefinição. No iOS, enquanto está desativado, um toque duplo seleciona uma palavra.</li>
-            </ul>`,
+            </ul>
+            <p><strong>Um esquema de cores no servidor pode defini-las.</strong> <code>OSC 4</code>, <code>10</code> e <code>11</code> — a paleta e as duas cores predefinidas — valem enquanto durar a sessão, e uma mudança de tema da app não lhes toca. Por mosh nunca chegam: o mosh envia o ecrã, não as cores do terminal.</p>`,
 
   doc_extra_keys: `
             <h2>// BARRA DE TECLAS EXTRA</h2>

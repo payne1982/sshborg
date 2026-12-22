@@ -764,6 +764,8 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
 
             <p><strong>App a tutto schermo.</strong> I programmi che occupano l'intero schermo — tmux, vim, nano, less — non hanno una cronologia propria, quindi mentre sono in esecuzione la vista resta sulla schermata attiva invece di scivolare nell'output della shell che sta sotto.</p>
             <p>Per scorrere al loro interno deve essere l'applicazione a occuparsene. In tmux aggiungi <code>set -g mouse on</code> in <code>~/.tmux.conf</code>: lo swipe scorre allora la cronologia del pannello sotto al dito. Lo stesso vale per qualsiasi programma che accetti input dal mouse, come vim con <code>set mouse=a</code>. Con <code>screen</code>, verifica che in <code>~/.screenrc</code> ci sia <code>altscreen on</code> — su molti sistemi è disattivato di default, e screen disegna sopra alla normale cronologia.</p>
+            <p><strong>Funziona anche il mouse.</strong> Un mouse collegato via USB o Bluetooth viene riportato al programma sul server — tasto sinistro, centrale e destro, trascinamento e rotella — ogni volta che quel programma lo chiede. Del tocco non cambia niente: un dito resta un dito.</p>
+            <p><strong>E il tocco può fare da click.</strong> Mentre un programma chiede il mouse, un tocco singolo può arrivargli come click invece di aprire la tastiera. È spento finché non lo chiedi tu: <strong>Impostazioni &rarr; Terminale &rarr; Click del mouse con il tocco</strong> decide con cosa parte una sessione, e un tasto sulla barra tasti extra lo accende e spegne per la sessione in corso. Mentre è acceso, a sinistra della barra compare un tasto tastiera: quello apre la tastiera e fa tornare anche la barra del titolo.</p>
         </div>
 
         <div class="doc-section" id="terminal-settings">
@@ -779,6 +781,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Scrollback</strong>, <strong>scorrimento invertito</strong> e <strong>suggerimenti dei comandi</strong> — controllano quanta cronologia di output viene conservata, la direzione dello scorrimento e la barra dei suggerimenti descritta sopra.</li>
                 <li><strong>Azione doppio tocco</strong> — se vuoi, un doppio tocco sul terminale invia <em>Tab</em> (autocompletamento) o due volte <em>Tab</em> (elenca tutti i candidati). Disattivato di default. Su iOS, finché è disattivata, un doppio tocco seleziona una parola.</li>
             </ul>
+            <p><strong>Può deciderli uno schema di colori sul server.</strong> <code>OSC 4</code>, <code>10</code> e <code>11</code> — la tavolozza e i due colori predefiniti — valgono finché dura la sessione, e un cambio di tema dell’app non li tocca. Su mosh non arrivano mai: mosh manda lo schermo, non i colori del terminale.</p>
         </div>
 
         <div class="doc-section" id="extra-keys">

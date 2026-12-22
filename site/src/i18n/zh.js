@@ -318,7 +318,9 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
             <p><strong>标题栏。</strong>会话建立三秒后，顶部的标题栏会收起，文字占满整个屏幕高度。轻触任意位置可让它再出现三秒；手指按在标题栏上时它不会收起，因此有时间按到上面的按钮。如果希望它一直可见，请在<strong>设置 &rarr; 终端</strong>中关闭<em>自动隐藏标题栏</em>。在电视上标题栏从不隐藏：那里没有可以轻触的地方让它回来。</p>
 
             <p><strong>全屏程序。</strong> 占据整个屏幕的程序 — tmux、vim、nano、less — 没有自己的回滚缓冲区，因此在它们运行期间，视图会停留在当前画面，而不会滑入下面的 shell 输出。</p>
-            <p>要在其中滚动，需要由程序自己处理。在 tmux 中，将 <code>set -g mouse on</code> 加入 <code>~/.tmux.conf</code>：此后滑动即可翻阅手指所在窗格的历史。任何接受鼠标输入的程序同理，例如设置了 <code>set mouse=a</code> 的 vim。使用 <code>screen</code> 时，请检查 <code>~/.screenrc</code> 中是否有 <code>altscreen on</code> — 许多系统默认关闭它，此时 screen 会直接画在普通回滚缓冲区之上。</p>`,
+            <p>要在其中滚动，需要由程序自己处理。在 tmux 中，将 <code>set -g mouse on</code> 加入 <code>~/.tmux.conf</code>：此后滑动即可翻阅手指所在窗格的历史。任何接受鼠标输入的程序同理，例如设置了 <code>set mouse=a</code> 的 vim。使用 <code>screen</code> 时，请检查 <code>~/.screenrc</code> 中是否有 <code>altscreen on</code> — 许多系统默认关闭它，此时 screen 会直接画在普通回滚缓冲区之上。</p>
+            <p><strong>鼠标同样可用。</strong>通过 USB 或蓝牙连接的鼠标会报告给服务器上的程序——左键、中键、右键、拖动和滚轮——只要该程序请求鼠标。触摸的行为完全不变：手指还是手指。</p>
+            <p><strong>点按也能当作点击。</strong>当程序请求鼠标时，单次点按可以作为点击发送给它，而不是打开键盘。默认关闭，需要你自己开启：<strong>设置 &rarr; 终端 &rarr; 用点按进行鼠标点击</strong>决定新会话的初始状态，额外按键栏中的一个按键可为当前会话随时开关。开启期间，按键栏左侧会出现一个键盘按键：按它可以打开键盘，并同时让标题栏重新出现。</p>`,
 
   doc_terminal_settings: `
             <h2>// 终端设置</h2>
@@ -331,7 +333,8 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>默认字体大小</strong> — 新终端会话的初始文字大小；每个会话中仍可用双指缩放。</li>
                 <li><strong>回滚缓冲区</strong>、<strong>反向滚动</strong>和<strong>命令建议</strong> — 分别控制保留多少输出历史、滚动方向，以及上文介绍的建议栏。</li>
                 <li><strong>双击操作</strong> — 可选：在终端双击时发送 <em>Tab</em>（自动补全），或连按两次 <em>Tab</em>（列出所有候选项）。默认关闭。 在 iOS 上，此选项关闭时双击会选中一个单词。</li>
-            </ul>`,
+            </ul>
+            <p><strong>也可以由服务器上的配色方案来设定。</strong><code>OSC 4</code>、<code>10</code> 和 <code>11</code>——调色板和两个默认颜色——在整个会话期间有效，切换应用主题也不会影响它们。经 mosh 则收不到：mosh 传送的是屏幕，而不是终端自己的颜色。</p>`,
 
   doc_extra_keys: `
             <h2>// 额外按键栏</h2>
