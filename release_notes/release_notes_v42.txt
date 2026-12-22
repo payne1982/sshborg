@@ -2,7 +2,7 @@
 • Coloured programs look right: the background fills the screen, and the faint lines between rows are gone.
 • A full-screen program gives your screen back, even if the terminal resized while it was open.
 • A host can set the palette and the default colours (OSC 4, 10, 11). SSH only.
-• Physical mouse: left, middle and right button, and dragging.
+• Mouse: left, middle and right button, and dragging; a tap can click too, when an app asks for the mouse.
 • Mosh through a bastion: logging out of the far host closes the session, and a failed jump says why.
 </en-US>
 
@@ -10,7 +10,7 @@
 • I programmi colorati si vedono bene: lo sfondo riempie lo schermo e spariscono le righe sottili fra le righe.
 • Un programma a schermo intero ti ridà il tuo schermo, anche se il terminale ha cambiato dimensione.
 • Un host può impostare la tavolozza e i colori predefiniti (OSC 4, 10, 11). Solo SSH.
-• Mouse fisico: tasto sinistro, centrale e destro, e trascinamento.
+• Mouse: tasto sinistro, centrale e destro, trascinamento; e il tocco può fare da click.
 • Mosh via bastione: uscire dall'host finale chiude la sessione, e un salto fallito dice perché.
 </it-IT>
 
@@ -18,7 +18,7 @@
 • Farbige Programme sehen richtig aus: der Hintergrund füllt den Bildschirm, die feinen Linien zwischen den Zeilen sind weg.
 • Ein Vollbildprogramm gibt Ihren Bildschirm zurück, auch nach einer Größenänderung.
 • Ein Host kann Palette und Standardfarben setzen (OSC 4, 10, 11). Nur SSH.
-• Physische Maus: linke, mittlere und rechte Taste sowie Ziehen.
+• Maus: linke, mittlere und rechte Taste, Ziehen; auch ein Tippen kann klicken.
 • Mosh über Bastion: Abmelden vom Zielhost beendet die Sitzung; ein fehlgeschlagener Sprung nennt den Grund.
 </de-DE>
 
@@ -26,7 +26,7 @@
 • Los programas con color se ven bien: el fondo llena la pantalla y desaparecen las líneas finas entre filas.
 • Un programa a pantalla completa te devuelve tu pantalla, aunque el terminal haya cambiado de tamaño.
 • Un host puede fijar la paleta y los colores por defecto (OSC 4, 10, 11). Solo SSH.
-• Ratón físico: botón izquierdo, central y derecho, y arrastrar.
+• Ratón: botón izquierdo, central y derecho, arrastrar; y el toque puede hacer clic.
 • Mosh por bastión: salir del host final cierra la sesión, y un salto fallido dice por qué.
 </es-ES>
 
@@ -34,7 +34,7 @@
 • Les programmes colorés s'affichent bien : le fond remplit l'écran et les fines lignes entre les lignes ont disparu.
 • Un programme plein écran vous rend votre écran, même après un changement de taille.
 • Un hôte peut fixer la palette et les couleurs par défaut (OSC 4, 10, 11). SSH seulement.
-• Souris physique : boutons gauche, milieu et droit, et glisser.
+• Souris : boutons gauche, milieu et droit, glisser ; le toucher peut cliquer aussi.
 • Mosh via bastion : quitter l'hôte final ferme la session, et un saut échoué dit pourquoi.
 </fr-FR>
 
@@ -42,7 +42,7 @@
 • Os programas com cor veem-se bem: o fundo preenche o ecrã e desaparecem as linhas ténues entre linhas.
 • Um programa em ecrã inteiro devolve-lhe o seu ecrã, mesmo após mudar de tamanho.
 • Um host pode definir a paleta e as cores predefinidas (OSC 4, 10, 11). Só SSH.
-• Rato físico: botão esquerdo, central e direito, e arrastar.
+• Rato: botão esquerdo, central e direito, arrastar; e o toque também pode clicar.
 • Mosh via bastião: sair do host final fecha a sessão, e um salto falhado diz porquê.
 </pt-PT>
 
@@ -50,7 +50,7 @@
 • Кольорові програми виглядають як слід: тло заповнює екран, тонкі смужки між рядками зникли.
 • Повноекранна програма повертає ваш екран, навіть якщо розмір термінала змінився.
 • Хост може задавати палітру та типові кольори (OSC 4, 10, 11). Лише SSH.
-• Фізична миша: ліва, середня і права кнопки, а також перетягування.
+• Миша: ліва, середня і права кнопки, перетягування; і дотик теж може клікати.
 • Mosh через бастіон: вихід із кінцевого хоста закриває сеанс, невдалий перехід повідомляє причину.
 </uk>
 
@@ -58,7 +58,7 @@
 • Цветные программы выглядят правильно: фон заполняет экран, тонкие полосы между строками исчезли.
 • Полноэкранная программа возвращает ваш экран, даже если размер терминала изменился.
 • Хост может задавать палитру и цвета по умолчанию (OSC 4, 10, 11). Только SSH.
-• Физическая мышь: левая, средняя и правая кнопки, а также перетаскивание.
+• Мышь: левая, средняя и правая кнопки, перетаскивание; касание тоже может щёлкать.
 • Mosh через бастион: выход с конечного хоста закрывает сеанс, неудавшийся переход сообщает причину.
 </ru-RU>
 
@@ -66,7 +66,7 @@
 • 彩色程序显示正常：背景铺满屏幕，行间的细线也不见了。
 • 全屏程序退出后会还给你原来的屏幕，期间终端改过大小也一样。
 • 主机可以设定调色板和默认颜色（OSC 4、10、11）。仅限 SSH。
-• 实体鼠标：左键、中键、右键，以及拖动。
+• 鼠标：左键、中键、右键和拖动；程序请求鼠标时，点按也能点击。
 • 经跳板机的 mosh：从目标主机退出会结束会话，跳转失败会说明原因。
 </zh-CN>
 
@@ -74,6 +74,6 @@
 • 色を使うプログラムが正しく表示されます。背景が画面全体に行き渡り、行間の細い筋も消えました。
 • 全画面プログラムを終えると元の画面に戻ります。途中で端末の大きさが変わっても同じです。
 • ホストがパレットと既定色を指定できます（OSC 4, 10, 11）。SSH のみ。
-• 物理マウス: 左・中・右ボタンとドラッグ。
+• マウス: 左・中・右ボタンとドラッグ。タップでもクリックできます。
 • 踏み台経由の mosh: 最終ホストからログアウトするとセッションが閉じ、ジャンプ失敗時は理由も出ます。
 </ja-JP>
