@@ -653,6 +653,12 @@ class TerminalView @JvmOverloads constructor(
      * Reports [notches] wheel steps (positive = up/back) at the given pixel position.
      * Coordinates matter: they tell the app which pane the pointer — or the finger — is over.
      */
+    /**
+     * Whether a finger's tap is handed to the application as a click instead of asking for the
+     * keyboard. Set by the screen from the session's own switch; see [GestureListener.onSingleTapUp].
+     */
+    var tapAsClick: Boolean = false
+
     /** Which button went down, so that the one coming up can be named. -1 when none is. */
     private var mouseButtonHeld = -1
 
@@ -1118,6 +1124,17 @@ class TerminalView @JvmOverloads constructor(
                 exitSelectionMode()
                 return true
             }
+            // The tap handed over, when the session's switch is on and an application is actually
+            // asking for the mouse. Both halves matter: without the first nothing changes for
+            // anybody, and without the second there is nobody to hand it to, so the tap keeps the
+            // two jobs it has always had. A press and a release together, at the cell tapped.
+            emulator?.let { emu ->
+                if (tapAsClick && reportsMouse(emu)) {
+                    sendPointer(emu, TerminalEmulator.Pointer.Press, 0, e)
+                    sendPointer(emu, TerminalEmulator.Pointer.Release, 0, e)
+                    return true
+                }
+            }
             requestFocus()
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showSoftInput(this@TerminalView, 0)
@@ -1127,6 +1144,9 @@ class TerminalView @JvmOverloads constructor(
             // In selection mode the tap dismisses the selection (see onSingleTapUp) and the
             // selection bar is already at the top of the screen, where the title bar would land.
             if (inSelectionMode) return false
+            // A tap that went to the application is not also a request for the title bar; the
+            // keyboard key on the extra bar is what brings that back while this is on.
+            emulator?.let { if (tapAsClick && reportsMouse(it)) return true }
             onTapConfirmed?.invoke()
             return true
         }

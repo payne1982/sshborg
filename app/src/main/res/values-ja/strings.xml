@@ -553,6 +553,10 @@
     <string name="extra_key_action_word_mode">単語モード</string>
     <string name="extra_key_action_switch">バーを切り替え</string>
     <string name="extra_key_action_keyboard">キーボード</string>
+    <string name="extra_key_action_tap_click">タップをクリックに</string>
+    <string name="extra_key_action_disconnect">切断</string>
+    <string name="settings_tap_click_title">タップをクリックとして送る</string>
+    <string name="settings_tap_click_subtitle">アプリがマウスを要求している間、タップはキーボードを開かずにクリックとして送られます。セッションごとにキーバーから切り替えます。</string>
     <string name="settings_host_sort_title">ホスト一覧の並び順</string>
     <string name="settings_host_sort_subtitle">手動以外ではグループはアルファベット順のままです</string>
     <string name="settings_host_sort_alpha">アルファベット順</string>

@@ -112,6 +112,22 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * Whether an application is asking for the mouse, for the key bar to show or dim its switch.
+     *
+     * Kept as state rather than read from the emulator when needed: the emulator changes under
+     * the reading thread and tells nobody, while this is written exactly where host bytes are
+     * applied — the one place that knows a mode may just have changed.
+     */
+    private val _mouseWanted = MutableStateFlow(false)
+    val mouseWanted: StateFlow<Boolean> = _mouseWanted
+
+    /** Remembers for this session, the same way [setWordMode] does and for the same reason. */
+    fun setTapAsClick(on: Boolean) {
+        val id = sessionId ?: return
+        sessionManager.update(id) { it.copy(tapAsClick = on) }
+    }
+
+    /**
      * Where the terminal's bytes come from. Separate from [shellSession] on purpose: the SSH
      * session carries SFTP, port forwarding, the agent and the shell history, and it stays even
      * when the terminal itself is riding something else.
@@ -652,6 +668,8 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                     startReading(made)
                     hopCommand?.takeIf { via != null }?.let { armHopCommand(it) }
                     if (prefs.historySuggestions.first()) loadCommandHistory(session)
+                    // The global default, applied once: from here the key bar owns it.
+                    if (prefs.tapIsClick.first()) setTapAsClick(true)
                     return@launch
                 }
 
@@ -764,6 +782,8 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                 onNeedsRedraw?.invoke()
                 detectPromptIfNeeded()
                 scheduleUpdateSuggestions()
+                val wanted = synchronized(em) { em.mouseReporting }
+                if (_mouseWanted.value != wanted) _mouseWanted.value = wanted
                 noteHopOutput()
             }
 

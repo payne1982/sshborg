@@ -41,6 +41,7 @@ class AppPreferences(private val context: Context) {
         val DOUBLE_TAP_ACTION         = intPreferencesKey("double_tap_action")
         val SFTP_SORT_DIRS_FIRST      = booleanPreferencesKey("sftp_sort_dirs_first")
         val HISTORY_SUGGESTIONS          = booleanPreferencesKey("history_suggestions")
+        val TAP_IS_CLICK                 = booleanPreferencesKey("tap_is_click")
         val SUGGESTIONS_BAR_STICKY       = booleanPreferencesKey("suggestions_bar_sticky")
         val EXTRA_KEYS_BAR_PINNED        = booleanPreferencesKey("extra_keys_bar_pinned")
         val HOST_SORT_MODE               = intPreferencesKey("host_sort_mode")
@@ -237,6 +238,20 @@ class AppPreferences(private val context: Context) {
         const val LOCK_BIOMETRIC = 1  // biometric only, device credential only if no biometric enrolled
         const val LOCK_DEVICE = 2     // any device screen lock: biometric, PIN, pattern, or password
         const val LOCK_SECRET = 3     // in-app PIN or passphrase (works without device hardware; see AppLockManager)
+    }
+
+    /**
+     * Whether a session starts with the tap handed to an application as a click. Default **false**.
+     *
+     * Off on purpose for the version it arrives in: it changes what the commonest gesture on the
+     * screen does, so the people who want it should find it and turn it on before anybody else
+     * gets it by surprise. The default is worth revisiting once somebody has lived with it.
+     */
+    val tapIsClick: Flow<Boolean> =
+        context.dataStore.data.map { it[Keys.TAP_IS_CLICK] ?: false }
+
+    suspend fun setTapIsClick(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TAP_IS_CLICK] = enabled }
     }
 
     /** Whether to show shell history suggestions above the keyboard. Default true. */
@@ -458,6 +473,7 @@ class AppPreferences(private val context: Context) {
             put("sftp_sort_dirs_first",   p[Keys.SFTP_SORT_DIRS_FIRST] ?: true)
             put("terminal_color_scheme",  p[Keys.TERMINAL_COLOR_SCHEME] ?: TERMINAL_SCHEME_DARK)
             put("history_suggestions",    p[Keys.HISTORY_SUGGESTIONS] ?: true)
+            put("tap_is_click",           p[Keys.TAP_IS_CLICK] ?: false)
             put("suggestions_bar_sticky", p[Keys.SUGGESTIONS_BAR_STICKY] ?: false)
             put("extra_keys_bar_pinned",  p[Keys.EXTRA_KEYS_BAR_PINNED] ?: false)
             put("double_tap_action",      p[Keys.DOUBLE_TAP_ACTION] ?: DOUBLE_TAP_NONE)
@@ -486,6 +502,7 @@ class AppPreferences(private val context: Context) {
             if (obj.has("sftp_sort_dirs_first"))   p[Keys.SFTP_SORT_DIRS_FIRST] = obj.getBoolean("sftp_sort_dirs_first")
             if (obj.has("terminal_color_scheme"))  p[Keys.TERMINAL_COLOR_SCHEME] = obj.getInt("terminal_color_scheme").coerceIn(TERMINAL_SCHEME_DARK, TERMINAL_SCHEME_FOLLOW_APP)
             if (obj.has("history_suggestions"))    p[Keys.HISTORY_SUGGESTIONS] = obj.getBoolean("history_suggestions")
+            if (obj.has("tap_is_click"))           p[Keys.TAP_IS_CLICK] = obj.getBoolean("tap_is_click")
             if (obj.has("suggestions_bar_sticky")) p[Keys.SUGGESTIONS_BAR_STICKY] = obj.getBoolean("suggestions_bar_sticky")
             if (obj.has("extra_keys_bar_pinned"))  p[Keys.EXTRA_KEYS_BAR_PINNED] = obj.getBoolean("extra_keys_bar_pinned")
             if (obj.has("double_tap_action"))      p[Keys.DOUBLE_TAP_ACTION] = obj.getInt("double_tap_action").coerceIn(DOUBLE_TAP_NONE, DOUBLE_TAP_TAB_TWICE)

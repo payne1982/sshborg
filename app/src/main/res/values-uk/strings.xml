@@ -570,6 +570,10 @@
     <string name="extra_key_action_word_mode">Режим слів</string>
     <string name="extra_key_action_switch">Змінити панель</string>
     <string name="extra_key_action_keyboard">Клавіатура</string>
+    <string name="extra_key_action_tap_click">Дотик як клік</string>
+    <string name="extra_key_action_disconnect">Від’єднатися</string>
+    <string name="settings_tap_click_title">Дотик працює як клік</string>
+    <string name="settings_tap_click_subtitle">Доки програма запитує мишу, дотик надходить їй як клік, а не відкриває клавіатуру. Вмикається для сеансу з панелі клавіш.</string>
     <string name="settings_host_sort_title">Порядок списку хостів</string>
     <string name="settings_host_sort_subtitle">Групи лишаються за абеткою, крім ручного порядку</string>
     <string name="settings_host_sort_alpha">За абеткою</string>

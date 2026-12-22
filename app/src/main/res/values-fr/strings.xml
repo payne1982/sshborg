@@ -554,6 +554,10 @@
     <string name="extra_key_action_word_mode">Mode mot</string>
     <string name="extra_key_action_switch">Changer de barre</string>
     <string name="extra_key_action_keyboard">Clavier</string>
+    <string name="extra_key_action_tap_click">Toucher comme clic</string>
+    <string name="extra_key_action_disconnect">Déconnecter</string>
+    <string name="settings_tap_click_title">Le toucher fait un clic</string>
+    <string name="settings_tap_click_subtitle">Tant qu’une appli demande la souris, le toucher lui arrive comme un clic au lieu d’ouvrir le clavier. À activer par session depuis la barre de touches.</string>
     <string name="settings_host_sort_title">Ordre de la liste des hôtes</string>
     <string name="settings_host_sort_subtitle">Les groupes restent alphabétiques sauf en ordre manuel</string>
     <string name="settings_host_sort_alpha">Alphabétique</string>

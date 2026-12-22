@@ -206,6 +206,11 @@ fun TerminalScreen(
     // it is off again every time the terminal has been in the background. See
     // [SessionManager.ActiveSession.wordMode].
     val wordMode = currentSession?.wordMode == true
+    // Whether a tap goes to the application as a click, and whether there is an application
+    // asking for one: the switch belongs to the session, the asking belongs to the far end.
+    val tapAsClick = currentSession?.tapAsClick == true
+    val mouseWanted by vm.mouseWanted.collectAsState()
+    val divertingTap = tapAsClick && mouseWanted
 
     val sendInput: (ByteArray) -> Unit = { bytes ->
         val out = when {
@@ -457,6 +462,7 @@ fun TerminalScreen(
                             view.onSelectionModeChanged = { active -> inSelectionMode = active }
                             view.onSelectionBandChanged = { band -> selectionBand = band }
                             view.onTapConfirmed        = { barTick++; barShown = true }
+                            view.tapAsClick            = tapAsClick
                             vm.onNeedsRedraw           = { view.postInvalidate() }
                             terminalView               = view
                         }
@@ -473,6 +479,7 @@ fun TerminalScreen(
                         view.onSelectionModeChanged = { active -> inSelectionMode = active }
                         view.onSelectionBandChanged = { band -> selectionBand = band }
                         view.onTapConfirmed        = { barTick++; barShown = true }
+                        view.tapAsClick            = tapAsClick
                         vm.onNeedsRedraw           = { view.postInvalidate() }
                         terminalView               = view
                         // Without asking for the keyboard: this assignment is also how the
@@ -539,7 +546,9 @@ fun TerminalScreen(
 
                 // Extra key bar — when the soft keyboard is open, or pinned to stay put.
                 // On a TV, suppress it while the soft keyboard shows (it would just overlap).
-                if ((imeVisible || extraBarPinned) && !(isTv && imeVisible)) {
+                // Also while the tap is being diverted, keyboard or no keyboard: the way back
+                // lives on this bar, and a bar that goes away with the keyboard would take it.
+                if ((imeVisible || extraBarPinned || divertingTap) && !(isTv && imeVisible)) {
                     ExtraKeyBar(
                         bar   = extraBar,
                         bars  = allExtraBars,
@@ -549,6 +558,8 @@ fun TerminalScreen(
                             altActive        = altActive,
                             wordMode         = wordMode,
                             pinned           = extraBarPinned,
+                            tapAsClick       = tapAsClick,
+                            mouseWanted      = mouseWanted,
                             keyboardVisible  = imeVisible,
                             onCtrlToggle     = { ctrlActive = !ctrlActive },
                             onAltToggle      = { altActive  = !altActive  },
@@ -559,9 +570,16 @@ fun TerminalScreen(
                             },
                             onPinToggle      = { vm.toggleExtraBarPinned() },
                             onKeyboardToggle = {
+                                // The title bar comes back with it. While the tap is a click it
+                                // has no other way back, and the two are the same wish: give me
+                                // the furniture again for a moment.
+                                barTick++
+                                barShown = true
                                 if (imeVisible) hideKeyboard(rootView)
                                 else terminalView?.showKeyboard()
                             },
+                            onTapClickToggle = { vm.setTapAsClick(!tapAsClick) },
+                            onDisconnect     = { vm.disconnect(); leave() },
                             onKey            = { bytes -> sendInput(bytes) },
                             cursorKeys       = { vm.cursorKeyBytes(it) },
                         ),

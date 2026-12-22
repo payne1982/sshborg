@@ -567,6 +567,10 @@
     <string name="extra_key_action_word_mode">Word mode</string>
     <string name="extra_key_action_switch">Switch bar</string>
     <string name="extra_key_action_keyboard">Keyboard</string>
+    <string name="extra_key_action_tap_click">Tap as click</string>
+    <string name="extra_key_action_disconnect">Disconnect</string>
+    <string name="settings_tap_click_title">Tap acts as a click</string>
+    <string name="settings_tap_click_subtitle">While an app asks for the mouse, a tap is sent to it as a click instead of opening the keyboard. Turn it on per session from the key bar.</string>
     <string name="settings_host_sort_title">Host list order</string>
     <string name="settings_host_sort_subtitle">Groups stay alphabetical except in manual order</string>
     <string name="settings_host_sort_alpha">Alphabetical</string>

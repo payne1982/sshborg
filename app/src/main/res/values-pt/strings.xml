@@ -554,6 +554,10 @@
     <string name="extra_key_action_word_mode">Modo palavra</string>
     <string name="extra_key_action_switch">Mudar barra</string>
     <string name="extra_key_action_keyboard">Teclado</string>
+    <string name="extra_key_action_tap_click">Toque como clique</string>
+    <string name="extra_key_action_disconnect">Desligar</string>
+    <string name="settings_tap_click_title">O toque funciona como clique</string>
+    <string name="settings_tap_click_subtitle">Enquanto uma app pede o rato, o toque chega-lhe como clique em vez de abrir o teclado. Liga-se por sessão a partir da barra de teclas.</string>
     <string name="settings_host_sort_title">Ordem da lista de hosts</string>
     <string name="settings_host_sort_subtitle">Os grupos ficam alfabéticos exceto na ordem manual</string>
     <string name="settings_host_sort_alpha">Alfabética</string>
