@@ -556,8 +556,8 @@
     <string name="extra_key_action_keyboard">Tastatur</string>
     <string name="extra_key_action_tap_click">Tippen als Klick</string>
     <string name="extra_key_action_disconnect">Trennen</string>
-    <string name="settings_tap_click_title">Mausklicks per Tippen aktivieren</string>
-    <string name="settings_tap_click_subtitle">Ein einzelnes Tippen geht als Mausklick an die App, solange sie Mausunterstützung anfordert, statt Tastatur und Titelleiste zu öffnen. Pro Sitzung über die Tastenleiste schaltbar.</string>
+    <string name="settings_tap_click_title">Mausklicks per Tippen</string>
+    <string name="settings_tap_click_subtitle">Aktiviert Mausklicks mit einem einzelnen Tippen, wenn die App Mausunterstützung anfordert, statt Tastatur und Titelleiste zu öffnen. Die Zusatztastenleiste hat eine Taste, die das für die laufende Sitzung ein- und ausschaltet.</string>
     <string name="settings_host_sort_title">Reihenfolge der Hostliste</string>
     <string name="settings_host_sort_subtitle">Gruppen bleiben alphabetisch, außer bei manueller Reihenfolge</string>
     <string name="settings_host_sort_alpha">Alphabetisch</string>

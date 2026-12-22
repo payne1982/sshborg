@@ -572,8 +572,8 @@
     <string name="extra_key_action_keyboard">Клавіатура</string>
     <string name="extra_key_action_tap_click">Дотик як клік</string>
     <string name="extra_key_action_disconnect">Від’єднатися</string>
-    <string name="settings_tap_click_title">Увімкнути кліки миші дотиком</string>
-    <string name="settings_tap_click_subtitle">Одиночний дотик надходить у програму як клік миші, доки вона запитує мишу, замість відкриття клавіатури та смуги заголовка. Панель клавіш вмикає це для сеансу.</string>
+    <string name="settings_tap_click_title">Кліки миші дотиком</string>
+    <string name="settings_tap_click_subtitle">Вмикає кліки миші одиночним дотиком, коли програма запитує підтримку миші, замість відкриття клавіатури та смуги заголовка. На панелі додаткових клавіш є клавіша, що вмикає це для поточного сеансу.</string>
     <string name="settings_host_sort_title">Порядок списку хостів</string>
     <string name="settings_host_sort_subtitle">Групи лишаються за абеткою, крім ручного порядку</string>
     <string name="settings_host_sort_alpha">За абеткою</string>

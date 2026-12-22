@@ -569,8 +569,8 @@
     <string name="extra_key_action_keyboard">Keyboard</string>
     <string name="extra_key_action_tap_click">Tap as click</string>
     <string name="extra_key_action_disconnect">Disconnect</string>
-    <string name="settings_tap_click_title">Enable mouse clicks with touch</string>
-    <string name="settings_tap_click_subtitle">A single tap goes to the app as a mouse click, while it asks for mouse support, instead of opening the keyboard and the title bar. The key bar switches it per session.</string>
+    <string name="settings_tap_click_title">Mouse clicks with touch</string>
+    <string name="settings_tap_click_subtitle">Enables mouse clicks with a single tap, when the app asks for mouse support, instead of opening the keyboard and the title bar. The extra key bar has a key that turns it on and off for the current session.</string>
     <string name="settings_host_sort_title">Host list order</string>
     <string name="settings_host_sort_subtitle">Groups stay alphabetical except in manual order</string>
     <string name="settings_host_sort_alpha">Alphabetical</string>
