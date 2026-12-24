@@ -1,0 +1,5 @@
+• Los programas con color se ven bien: el fondo llena la pantalla y desaparecen las líneas finas entre filas.
+• Un programa a pantalla completa te devuelve tu pantalla, aunque el terminal haya cambiado de tamaño.
+• Un host puede fijar la paleta y los colores por defecto (OSC 4, 10, 11). Solo SSH.
+• Ratón: botón izquierdo, central y derecho, arrastrar; y el toque puede hacer clic.
+• Mosh por bastión: salir del host final cierra la sesión, y un salto fallido dice por qué.

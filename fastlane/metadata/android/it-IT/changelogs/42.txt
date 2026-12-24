@@ -1,0 +1,5 @@
+• I programmi colorati si vedono bene: lo sfondo riempie lo schermo e spariscono le righe sottili fra le righe.
+• Un programma a schermo intero ti ridà il tuo schermo, anche se il terminale ha cambiato dimensione.
+• Un host può impostare la tavolozza e i colori predefiniti (OSC 4, 10, 11). Solo SSH.
+• Mouse: tasto sinistro, centrale e destro, trascinamento; e il tocco può fare da click.
+• Mosh via bastione: uscire dall'host finale chiude la sessione, e un salto fallito dice perché.
