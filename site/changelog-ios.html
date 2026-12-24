@@ -566,6 +566,25 @@
     </div>
 
         <article class="release">
+            <h2>1.5.0<span class="release-date">2026-12-09</span></h2>
+            <ul>
+                <li>Added OSC 52 support: a host may write to the clipboard once you switch it on in that host's settings, and no server can read the clipboard.</li>
+                <li>Port forwarding now does -R as well, and a tunnel that cannot open no longer takes the connection with it.</li>
+                <li>In the SFTP browser, you can now write the path by hand, including ~ and ..</li>
+                <li>The host editor has a Terminal section, with mosh and the clipboard.</li>
+            </ul>
+        </article>
+        <article class="release">
+            <h2>1.4.0<span class="release-date">2026-11-29</span></h2>
+            <ul>
+                <li>The host list now shows when you last connected to each host.</li>
+                <li>A mosh session can outlive a lost network for as long as you choose, up to a day, and costs less battery while out of contact.</li>
+                <li>The backup now carries the terminal and file browser settings it had been missing.</li>
+                <li>The keyboard no longer stays up over the lock screen.</li>
+                <li>Unlocking with a PIN now has its own keypad, on iPhone and iPad alike, instead of the system keyboard.</li>
+            </ul>
+        </article>
+        <article class="release">
             <h2>1.3.1<span class="release-date">2026-11-08</span></h2>
             <ul>
                 <li>Mosh: fixes a fault that kept the processor busy for as long as a session was open, which could warm the device and drain the battery.</li>

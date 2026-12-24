@@ -42,6 +42,15 @@ class SessionManager {
          * and no longer, which is what was asked for.
          */
         val wordMode: Boolean = false,
+        /**
+         * Whether a tap is handed to the application as a click, for this session.
+         *
+         * Here for the same reason as [wordMode]: the screen's own state is dropped whenever the
+         * terminal leaves the composition, and a mode that switched itself off while you were
+         * reading a notification would be worse than not having it. Starts from the global
+         * preference and is switched from the key bar after that.
+         */
+        val tapAsClick: Boolean = false,
         // Terminal suggestion state — cached here so it survives the ViewModel
         // being recreated when switching between sibling tabs.
         val commandHistory: List<String> = emptyList(),

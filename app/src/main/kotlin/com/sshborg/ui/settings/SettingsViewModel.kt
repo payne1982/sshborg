@@ -90,6 +90,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     val historySuggestions: StateFlow<Boolean> =
         prefs.historySuggestions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
+    val tapIsClick: StateFlow<Boolean> =
+        prefs.tapIsClick.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun setTapIsClick(on: Boolean) = viewModelScope.launch { prefs.setTapIsClick(on) }
+
     val suggestionsBarSticky: StateFlow<Boolean> =
         prefs.suggestionsBarSticky.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 

@@ -1,0 +1,5 @@
+• Os programas com cor veem-se bem: o fundo preenche o ecrã e desaparecem as linhas ténues entre linhas.
+• Um programa em ecrã inteiro devolve-lhe o seu ecrã, mesmo após mudar de tamanho.
+• Um host pode definir a paleta e as cores predefinidas (OSC 4, 10, 11). Só SSH.
+• Rato: botão esquerdo, central e direito, arrastar; e o toque também pode clicar.
+• Mosh via bastião: sair do host final fecha a sessão, e um salto falhado diz porquê.

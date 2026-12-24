@@ -82,6 +82,7 @@ fun SettingsScreen(
     val terminalColorScheme   by vm.terminalColorScheme.collectAsState()
     val doubleTapAction       by vm.doubleTapAction.collectAsState()
     val historySuggestions    by vm.historySuggestions.collectAsState()
+    val tapIsClick            by vm.tapIsClick.collectAsState()
     val suggestionsBarSticky  by vm.suggestionsBarSticky.collectAsState()
     val extraKeysBarPinned    by vm.extraKeysBarPinned.collectAsState()
     val extraBar              by vm.extraBar.collectAsState()
@@ -447,6 +448,17 @@ fun SettingsScreen(
                         options = moshPatienceOptions,
                         onSelect = { vm.setMoshSessionMinutes(it) },
                         touchless = touchless,
+                    )
+                },
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_tap_click_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_tap_click_subtitle)) },
+                trailingContent = {
+                    Switch(
+                        checked = tapIsClick,
+                        onCheckedChange = { vm.setTapIsClick(it) },
                     )
                 },
             )

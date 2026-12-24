@@ -1,0 +1,5 @@
+• Coloured programs look right: the background fills the screen, and the faint lines between rows are gone.
+• A full-screen program gives your screen back, even if the terminal resized while it was open.
+• A host can set the palette and the default colours (OSC 4, 10, 11). SSH only.
+• Mouse: left, middle and right button, and dragging; a tap can click too, when an app asks for the mouse.
+• Mosh through a bastion: logging out of the far host closes the session, and a failed jump says why.

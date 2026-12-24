@@ -290,6 +290,7 @@
     <string name="terminal_connection_failed">Connexion échouée</string>
     <string name="terminal_connection_lost">Connexion perdue</string>
     <string name="terminal_disconnected">Déconnecté</string>
+    <string name="terminal_jump_ended_at_once">Le ssh depuis le bastion s’est terminé aussitôt</string>
     <string name="terminal_error_details">Détails</string>
     <string name="terminal_copy_error">Copier l\'erreur</string>
 
@@ -553,6 +554,10 @@
     <string name="extra_key_action_word_mode">Mode mot</string>
     <string name="extra_key_action_switch">Changer de barre</string>
     <string name="extra_key_action_keyboard">Clavier</string>
+    <string name="extra_key_action_tap_click">Toucher comme clic</string>
+    <string name="extra_key_action_disconnect">Déconnecter</string>
+    <string name="settings_tap_click_title">Clics de souris au toucher</string>
+    <string name="settings_tap_click_subtitle">Active les clics de souris avec un toucher simple, quand l’appli demande la souris, au lieu d’ouvrir le clavier et la barre de titre. La barre de touches a une touche qui l’active et le désactive pour la session en cours.</string>
     <string name="settings_host_sort_title">Ordre de la liste des hôtes</string>
     <string name="settings_host_sort_subtitle">Les groupes restent alphabétiques sauf en ordre manuel</string>
     <string name="settings_host_sort_alpha">Alphabétique</string>

@@ -300,6 +300,7 @@
     <string name="terminal_connection_failed">Не вдалося підключитися</string>
     <string name="terminal_connection_lost">З\'єднання втрачено</string>
     <string name="terminal_disconnected">Відключено</string>
+    <string name="terminal_jump_ended_at_once">ssh з бастіона завершився одразу</string>
     <string name="terminal_error_details">Подробиці</string>
     <string name="terminal_copy_error">Копіювати помилку</string>
 
@@ -569,6 +570,10 @@
     <string name="extra_key_action_word_mode">Режим слів</string>
     <string name="extra_key_action_switch">Змінити панель</string>
     <string name="extra_key_action_keyboard">Клавіатура</string>
+    <string name="extra_key_action_tap_click">Дотик як клік</string>
+    <string name="extra_key_action_disconnect">Від’єднатися</string>
+    <string name="settings_tap_click_title">Кліки миші дотиком</string>
+    <string name="settings_tap_click_subtitle">Вмикає кліки миші одиночним дотиком, коли програма запитує підтримку миші, замість відкриття клавіатури та смуги заголовка. На панелі додаткових клавіш є клавіша, що вмикає це для поточного сеансу.</string>
     <string name="settings_host_sort_title">Порядок списку хостів</string>
     <string name="settings_host_sort_subtitle">Групи лишаються за абеткою, крім ручного порядку</string>
     <string name="settings_host_sort_alpha">За абеткою</string>

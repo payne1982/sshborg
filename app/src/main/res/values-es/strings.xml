@@ -290,6 +290,7 @@
     <string name="terminal_connection_failed">Conexión fallida</string>
     <string name="terminal_connection_lost">Conexión perdida</string>
     <string name="terminal_disconnected">Desconectado</string>
+    <string name="terminal_jump_ended_at_once">El ssh desde el bastión terminó de inmediato</string>
     <string name="terminal_error_details">Detalles</string>
     <string name="terminal_copy_error">Copiar error</string>
 
@@ -553,6 +554,10 @@
     <string name="extra_key_action_word_mode">Modo palabra</string>
     <string name="extra_key_action_switch">Cambiar barra</string>
     <string name="extra_key_action_keyboard">Teclado</string>
+    <string name="extra_key_action_tap_click">Toque como clic</string>
+    <string name="extra_key_action_disconnect">Desconectar</string>
+    <string name="settings_tap_click_title">Clics de ratón con el toque</string>
+    <string name="settings_tap_click_subtitle">Activa los clics de ratón con un toque simple, cuando la app pide soporte de ratón, en vez de abrir el teclado y la barra de título. La barra de teclas extra tiene una tecla que lo activa y desactiva para la sesión actual.</string>
     <string name="settings_host_sort_title">Orden de la lista de hosts</string>
     <string name="settings_host_sort_subtitle">Los grupos siguen en orden alfabético salvo en el orden manual</string>
     <string name="settings_host_sort_alpha">Alfabético</string>

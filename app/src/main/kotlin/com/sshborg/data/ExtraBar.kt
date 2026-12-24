@@ -80,7 +80,15 @@ enum class SpecialKey(val label: String, val repeat: Boolean = false) {
 enum class ModKey(val label: String) { CTRL("Ctrl"), ALT("Alt") }
 
 /** Bar/app actions rendered as icon keys. */
-enum class BarAction { PASTE, PIN, WORD_MODE, SWITCH_BAR, KEYBOARD }
+/**
+ * A key that does something to the terminal rather than sending bytes to it.
+ *
+ * [TAP_CLICK] and [DISCONNECT] arrived with the mouse. The first hands a finger's tap to the
+ * application as a click, for as long as the application is asking for the mouse; the second is
+ * the title bar's own close, offered here for a bar somebody builds themselves and placed on no
+ * preset, because it ends the session without asking.
+ */
+enum class BarAction { PASTE, PIN, WORD_MODE, SWITCH_BAR, KEYBOARD, TAP_CLICK, DISCONNECT }
 
 sealed class ExtraKeyDef {
     data class Special(val key: SpecialKey, val label: String? = null) : ExtraKeyDef()
@@ -149,6 +157,10 @@ object ExtraBarPresets {
                 sp(SpecialKey.UP), sp(SpecialKey.DOWN), sp(SpecialKey.LEFT), sp(SpecialKey.RIGHT),
                 sp(SpecialKey.HOME), sp(SpecialKey.END), sp(SpecialKey.PGUP), sp(SpecialKey.PGDN),
                 sp(SpecialKey.DEL), act(BarAction.PASTE), act(BarAction.PIN),
+                // Before the function keys: where the row's own controls end and the keys
+                // somebody reaches for in a hurry begin. Only on this bar — the natural ones
+                // and the minimal one are what somebody chose them for.
+                act(BarAction.TAP_CLICK),
             ) + fKeys + act(BarAction.SWITCH_BAR),
         )),
     )

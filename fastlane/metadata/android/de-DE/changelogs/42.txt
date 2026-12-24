@@ -1,0 +1,5 @@
+• Farbige Programme sehen richtig aus: der Hintergrund füllt den Bildschirm, die feinen Linien zwischen den Zeilen sind weg.
+• Ein Vollbildprogramm gibt Ihren Bildschirm zurück, auch nach einer Größenänderung.
+• Ein Host kann Palette und Standardfarben setzen (OSC 4, 10, 11). Nur SSH.
+• Maus: linke, mittlere und rechte Taste, Ziehen; auch ein Tippen kann klicken.
+• Mosh über Bastion: Abmelden vom Zielhost beendet die Sitzung; ein fehlgeschlagener Sprung nennt den Grund.

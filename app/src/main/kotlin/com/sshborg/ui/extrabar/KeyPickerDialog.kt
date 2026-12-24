@@ -48,6 +48,8 @@ fun barActionName(action: BarAction): String = stringResource(
         BarAction.WORD_MODE  -> R.string.extra_key_action_word_mode
         BarAction.SWITCH_BAR -> R.string.extra_key_action_switch
         BarAction.KEYBOARD   -> R.string.extra_key_action_keyboard
+        BarAction.TAP_CLICK  -> R.string.extra_key_action_tap_click
+        BarAction.DISCONNECT -> R.string.extra_key_action_disconnect
     }
 )
 

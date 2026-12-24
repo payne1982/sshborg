@@ -24,6 +24,12 @@ command -v mosh-server >/dev/null 2>&1 || {
     exit 1
 }
 
+# Compiled BEFORE the server is started, and that is not tidiness: mosh-server gives up if no
+# client has arrived within about a minute, and a cold build of the test sources takes longer than
+# that. The failure it produces is "the shell never answered", which looks like a protocol fault
+# and is nothing of the kind.
+./gradlew :app:compileDebugUnitTestKotlin -q || exit 1
+
 # The network timeout is also the safety net: if this script is killed before its trap runs, the
 # server gives up by itself instead of sitting on the port for ever.
 MOSH_SERVER_NETWORK_TMOUT="$TIMEOUT" mosh-server new -v -c 256 -p "$PORT" >"$LOG" 2>&1
@@ -33,7 +39,12 @@ KEY="$(sed -n 's/^MOSH CONNECT [0-9]* //p' "$LOG" | head -1)"
 [ -n "$KEY" ] || { echo "mosh-server did not print a key:" >&2; grep -v '^MOSH CONNECT' "$LOG" >&2; exit 1; }
 echo "mosh-server on port $PORT, pid ${PID:-unknown}"
 
-./gradlew :app:testDebugUnitTest --tests 'com.sshborg.mosh.MoshSessionIntegrationTest' \
+# One class per server, because the protocol gate ends with the closing handshake and that makes
+# mosh-server exit: a second class in the same run would find nothing listening. MOSH_LAB_CLASS
+# picks another one — MoshAltScreenLabTest, say, which asks what the far end does with colour.
+CLASS="${MOSH_LAB_CLASS:-com.sshborg.mosh.MoshSessionIntegrationTest}"
+
+./gradlew :app:testDebugUnitTest --tests "$CLASS" \
     -PmoshPort="$PORT" -PmoshKey="$KEY" "$@"
 STATUS=$?
 

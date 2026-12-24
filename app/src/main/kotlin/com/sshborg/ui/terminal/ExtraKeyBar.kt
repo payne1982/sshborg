@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -81,11 +85,17 @@ class ExtraBarState(
     val wordMode: Boolean,
     val pinned: Boolean,
     val keyboardVisible: Boolean,
+    /** Whether a tap is being handed to the application as a click, for this session. */
+    val tapAsClick: Boolean,
+    /** Whether an application is asking for the mouse at all: without one there is nothing to hand. */
+    val mouseWanted: Boolean,
     val onCtrlToggle: () -> Unit,
     val onAltToggle: () -> Unit,
     val onWordModeToggle: () -> Unit,
     val onPinToggle: () -> Unit,
     val onKeyboardToggle: () -> Unit,
+    val onTapClickToggle: () -> Unit,
+    val onDisconnect: () -> Unit,
     /** Raw bytes to the session; the screen applies the sticky Ctrl/Alt to single bytes. */
     val onKey: (ByteArray) -> Unit,
     val cursorKeys: (Char) -> ByteArray,
@@ -124,9 +134,31 @@ fun ExtraKeyBar(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
+      // IntrinsicSize.Min is what lets the key beside the rows be exactly as tall as they are:
+      // the row takes the height its own content asks for, and a child filling that height gets
+      // the same number. Without it the key is its own small self and sits centred against two
+      // or three rows of keys, which is where this started.
+      Row(
+          Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+          horizontalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        // The way back, and it may not be a key among the keys: the rows scroll sideways, so
+        // anything inside one can be scrolled out of reach — and while a tap is a click this is
+        // the only thing left that opens the keyboard. Outside the rows it cannot be scrolled
+        // away. It is here only while the tap is actually being diverted; the rest of the time
+        // the bar looks exactly as it always did.
+        if (state.tapAsClick && state.mouseWanted && !editing) {
+            IconKey(
+                Icons.Filled.Keyboard, stringResource(R.string.terminal_keyboard_cd),
+                // Padded first and filled after, so the inset is outside the key and the key
+                // reaches exactly as far as the rows beside it do.
+                Modifier.padding(start = 2.dp, top = 2.dp, bottom = 2.dp).fillMaxHeight(),
+                active = state.keyboardVisible, onClick = state.onKeyboardToggle,
+            )
+        }
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .then(if (choosing) Modifier.alpha(0f).focusProperties { canFocus = false } else Modifier)
                 .padding(horizontal = 2.dp, vertical = 2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -149,6 +181,7 @@ fun ExtraKeyBar(
                 }
             }
         }
+      }
         if (choosing) {
             Row(
                 modifier = Modifier
@@ -236,6 +269,18 @@ private fun RowScope.ExtraKeyItem(
                 Icons.Filled.Keyboard, stringResource(R.string.terminal_keyboard_cd), modifier, hPad = hPad,
                 active = highlighted || state.keyboardVisible, onClick = click(state.onKeyboardToggle),
             )
+            BarAction.TAP_CLICK -> IconKey(
+                Icons.Filled.TouchApp, stringResource(R.string.extra_key_action_tap_click),
+                // Dim while no application is asking for the mouse: there the switch is on but
+                // changes nothing, and a key that looks ready when it is idle tells a lie.
+                modifier.alpha(if (state.mouseWanted || editing) 1f else 0.4f),
+                active = highlighted || state.tapAsClick, hPad = hPad,
+                onClick = click(state.onTapClickToggle),
+            )
+            BarAction.DISCONNECT -> IconKey(
+                Icons.Filled.Close, stringResource(R.string.extra_key_action_disconnect), modifier,
+                active = highlighted, hPad = hPad, onClick = click(state.onDisconnect),
+            )
             BarAction.SWITCH_BAR -> IconKey(
                 Icons.Filled.SwapHoriz, stringResource(R.string.terminal_switch_bar_cd), modifier, hPad = hPad,
                 active = highlighted, onClick = click(onSwitch),
@@ -246,8 +291,8 @@ private fun RowScope.ExtraKeyItem(
 
 /** A no-op state for previews (editor): nothing toggles, nothing is sent. */
 fun previewExtraBarState() = ExtraBarState(
-    ctrlActive = false, altActive = false, wordMode = false, pinned = false, keyboardVisible = false,
-    onCtrlToggle = {}, onAltToggle = {}, onWordModeToggle = {}, onPinToggle = {}, onKeyboardToggle = {},
+    ctrlActive = false, altActive = false, wordMode = false, pinned = false, keyboardVisible = false, tapAsClick = false, mouseWanted = false,
+    onCtrlToggle = {}, onAltToggle = {}, onWordModeToggle = {}, onPinToggle = {}, onKeyboardToggle = {}, onTapClickToggle = {}, onDisconnect = {},
     onKey = {}, cursorKeys = { byteArrayOf() },
 )
 

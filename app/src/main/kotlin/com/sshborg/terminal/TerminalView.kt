@@ -19,6 +19,12 @@ class TerminalView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     var emulator: TerminalEmulator? = null
+        set(value) {
+            field = value
+            // The terminal owns its palette once a host has chosen one; which colours it starts
+            // from is the theme's business, and this is where the two are introduced.
+            value?.useThemeColours(colorPalette, defaultFg, defaultBg)
+        }
     var onInput: ((ByteArray) -> Unit)? = null
     var onResize: ((cols: Int, rows: Int) -> Unit)? = null
 
@@ -195,8 +201,18 @@ class TerminalView @JvmOverloads constructor(
             colorPalette = if (value) lightPalette else darkPalette
             defaultFg = if (value) LIGHT_FG else DARK_FG
             defaultBg = if (value) LIGHT_BG else DARK_BG
+            // The theme moved; what a host chose with OSC 4/10/11 does not, and a phone that
+            // turns dark at sunset must not throw a session's colours away because of a clock.
+            emulator?.useThemeColours(colorPalette, defaultFg, defaultBg)
             invalidate()
         }
+
+    /**
+     * The default colours as the screen actually uses them: the host's choice where it made one
+     * (`OSC 10` and `OSC 11`), the theme's otherwise. See [TerminalEmulator.chosenBackground].
+     */
+    private val screenFg: Int get() = emulator?.chosenForeground ?: defaultFg
+    private val screenBg: Int get() = emulator?.chosenBackground ?: defaultBg
 
     /**
      * True where there is no touchscreen and the remote's OK key has to stand in for the tap.
@@ -301,7 +317,7 @@ class TerminalView @JvmOverloads constructor(
         super.onDraw(canvas)
         val emu = emulator ?: return
 
-        canvas.drawColor(defaultBg)
+        canvas.drawColor(screenBg)
 
         val visibleRows = termRows
         val visibleCols = termColumns
@@ -331,6 +347,11 @@ class TerminalView @JvmOverloads constructor(
 
                 val top = r * cellH
                 val bottom = top + cellH
+                // Where the *painted* row begins and ends. Separate from [top]/[bottom], which
+                // stay fractional because the glyphs sit on them: see [CellGrid] for why a filled
+                // rectangle may not end where a letter does.
+                val fillTop = CellGrid.edge(r, cellH)
+                val fillBottom = CellGrid.edge(r + 1, cellH)
 
                 for (c in 0 until visibleCols.coerceAtMost(cells.size)) {
                     val cell = cells[c]
@@ -343,14 +364,18 @@ class TerminalView @JvmOverloads constructor(
 
                     val (fg, bg) = resolveColors(style)
 
-                    if (bg != defaultBg) {
+                    if (bg != screenBg) {
                         textPaint.color = bg
-                        canvas.drawRect(left, top, left + span, bottom, textPaint)
+                        canvas.drawRect(
+                            CellGrid.edge(c, cellW), fillTop,
+                            CellGrid.edge(c + if (cell.wide) 2 else 1, cellW), fillBottom,
+                            textPaint,
+                        )
                     }
 
                     if (cell.code != ' '.code && !style.invisible) {
                         val paint = if (style.bold) boldPaint else textPaint
-                        paint.color = if (style.bold && style.fg in 0..7) colorPalette[style.fg + 8] else fg
+                        paint.color = if (style.bold && style.fg in 0..7) resolveSingleColor(style.fg + 8, fg) else fg
                         val n = Character.toChars(cell.code, charBuf, 0)
                         canvas.drawText(charBuf, 0, n, left, top + cellBaseline, paint)
 
@@ -368,11 +393,12 @@ class TerminalView @JvmOverloads constructor(
 
                 // Cursor (only on screen portion, not scrollback)
                 if (scrollbackOffset == 0 && absLine == totalScrollback + buf.cursorRow && buf.cursorVisible) {
-                    val cursorLeft = buf.cursorCol * cellW
-                    val cursorSpan = if (buf.getCell(buf.cursorRow, buf.cursorCol).wide) cellW * 2 else cellW
-                    textPaint.color = defaultFg
+                    val cursorWide = buf.getCell(buf.cursorRow, buf.cursorCol).wide
+                    val cursorLeft = CellGrid.edge(buf.cursorCol, cellW)
+                    val cursorRight = CellGrid.edge(buf.cursorCol + if (cursorWide) 2 else 1, cellW)
+                    textPaint.color = screenFg
                     textPaint.alpha = 180
-                    canvas.drawRect(cursorLeft, top, cursorLeft + cursorSpan, bottom, textPaint)
+                    canvas.drawRect(cursorLeft, fillTop, cursorRight, fillBottom, textPaint)
                     textPaint.alpha = 255
                 }
             }
@@ -419,10 +445,13 @@ class TerminalView @JvmOverloads constructor(
         for (r in 0 until termRows) {
             val absLine = vStart + r
             if (absLine < s.first || absLine > e.first) continue
-            val top    = r * cellH
-            val bottom = top + cellH
-            val left   = if (absLine == s.first) s.second * cellW else 0f
-            val right  = if (absLine == e.first) (e.second + 1) * cellW else width.toFloat()
+            // Snapped like every other fill, and here it shows twice over: the overlay is
+            // semi-transparent, so a partially covered boundary pixel takes a share from the row
+            // above *and* the row below and comes out darker than either. See [CellGrid].
+            val top    = CellGrid.edge(r, cellH)
+            val bottom = CellGrid.edge(r + 1, cellH)
+            val left   = if (absLine == s.first) CellGrid.edge(s.second, cellW) else 0f
+            val right  = if (absLine == e.first) CellGrid.edge(e.second + 1, cellW) else width.toFloat()
             canvas.drawRect(left, top, right, bottom, selectionPaint)
         }
 
@@ -447,15 +476,15 @@ class TerminalView @JvmOverloads constructor(
     }
 
     private fun resolveColors(style: TextStyle): Pair<Int, Int> {
-        var fg = resolveSingleColor(style.fg, defaultFg)
-        var bg = resolveSingleColor(style.bg, defaultBg)
+        var fg = resolveSingleColor(style.fg, screenFg)
+        var bg = resolveSingleColor(style.bg, screenBg)
         if (style.inverse) { val t = fg; fg = bg; bg = t }
         return fg to bg
     }
 
     private fun resolveSingleColor(color: Int, default: Int): Int = when {
         color == TextStyle.COLOR_DEFAULT -> default
-        color in 0..255 -> colorPalette[color]
+        color in 0..255 -> emulator?.chosenPaletteColour(color) ?: colorPalette[color]
         color and 0xFF000000.toInt() != 0 -> color or 0xFF000000.toInt() // 24-bit
         color >= 0x1000000 -> { // encoded 24-bit RGB
             val r = (color shr 16) and 0xFF
@@ -469,6 +498,12 @@ class TerminalView @JvmOverloads constructor(
     // --- Touch and selection interaction ---
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // A real mouse, and only a real mouse, before anything else looks at the event. A finger
+        // never reaches this branch, so nothing a finger does on this screen changes: the tap is
+        // still what asks for the keyboard and what brings the title bar back, and giving that
+        // away to an application is a decision nobody has taken yet.
+        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE && sendMouseTouch(event)) return true
+
         if (inSelectionMode) {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -618,6 +653,100 @@ class TerminalView @JvmOverloads constructor(
      * Reports [notches] wheel steps (positive = up/back) at the given pixel position.
      * Coordinates matter: they tell the app which pane the pointer — or the finger — is over.
      */
+    /**
+     * Whether a finger's tap is handed to the application as a click instead of asking for the
+     * keyboard. Set by the screen from the session's own switch; see [GestureListener.onSingleTapUp].
+     */
+    var tapAsClick: Boolean = false
+
+    /** Which button went down, so that the one coming up can be named. -1 when none is. */
+    private var mouseButtonHeld = -1
+
+    /** The cell the last report named, so that moving inside one cell says nothing. */
+    private var lastPointerCell = -1 to -1
+
+    /**
+     * A mouse event on its way to the application, or false to let the ordinary handling have it.
+     *
+     * False is the important half. It is what happens when no application has asked for the
+     * mouse, when a selection is in progress, and when the view is **scrolled back into the
+     * history** — there the cell under the pointer is not the cell the far end believes is there,
+     * and a click that names the wrong one is worse than a click that never arrives.
+     */
+    private fun sendMouseTouch(event: MotionEvent): Boolean {
+        val emu = emulator ?: return false
+        if (!reportsMouse(emu)) return false
+        return when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                mouseButtonHeld = buttonOf(event.buttonState)
+                if (mouseButtonHeld < 0) false
+                else sendPointer(emu, TerminalEmulator.Pointer.Press, mouseButtonHeld, event)
+            }
+            MotionEvent.ACTION_MOVE ->
+                mouseButtonHeld >= 0 &&
+                    sendPointer(emu, TerminalEmulator.Pointer.Drag, mouseButtonHeld, event)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val button = mouseButtonHeld
+                mouseButtonHeld = -1
+                // The button state is already empty by the time it comes up, which is why the
+                // one that went down had to be remembered.
+                button >= 0 && sendPointer(emu, TerminalEmulator.Pointer.Release, button, event)
+            }
+            else -> false
+        }
+    }
+
+    /** 0 left, 1 middle, 2 right, or -1 for a state naming none of them. */
+    private fun buttonOf(state: Int): Int = when {
+        state and MotionEvent.BUTTON_PRIMARY != 0 -> 0
+        state and MotionEvent.BUTTON_TERTIARY != 0 -> 1
+        state and MotionEvent.BUTTON_SECONDARY != 0 -> 2
+        else -> -1
+    }
+
+    /** shift 4, alt 8, ctrl 16, the way the wire wants them. */
+    private fun modifiersOf(event: MotionEvent): Int {
+        var m = 0
+        if (event.metaState and KeyEvent.META_SHIFT_ON != 0) m += 4
+        if (event.metaState and KeyEvent.META_ALT_ON != 0) m += 8
+        if (event.metaState and KeyEvent.META_CTRL_ON != 0) m += 16
+        return m
+    }
+
+    private fun reportsMouse(emu: TerminalEmulator): Boolean {
+        if (inSelectionMode) return false
+        // Scrolled up into the history, the rows on screen are not the rows the far end has.
+        if (scrollbackOffset != 0) return false
+        return synchronized(emu) { emu.mouseReporting }
+    }
+
+    /**
+     * Turns a pointer into a report and sends it, if the mode wants that kind and it has anything
+     * new to say.
+     *
+     * Movement is reported per **cell**, not per pixel: a mouse crossing a terminal sends tens of
+     * events a cell, and a far end does not need to hear about any of them twice. A press or a
+     * release is always sent, cell or no cell — those are the events an application counts.
+     */
+    private fun sendPointer(
+        emu: TerminalEmulator,
+        what: TerminalEmulator.Pointer,
+        button: Int,
+        event: MotionEvent,
+    ): Boolean {
+        if (cellW <= 0f || cellH <= 0f) return false
+        val col = (event.x / cellW).toInt().coerceIn(0, (termColumns - 1).coerceAtLeast(0))
+        val row = (event.y / cellH).toInt().coerceIn(0, (termRows - 1).coerceAtLeast(0))
+        val moving = what == TerminalEmulator.Pointer.Drag || what == TerminalEmulator.Pointer.Hover
+        if (moving && lastPointerCell == col to row) return true
+        val report = synchronized(emu) {
+            emu.mousePointerReport(what, button, col, row, modifiersOf(event))
+        } ?: return false
+        lastPointerCell = col to row
+        onInput?.invoke(report)
+        return true
+    }
+
     private fun sendWheel(emu: TerminalEmulator, notches: Int, x: Float, y: Float) {
         if (notches == 0 || cellW <= 0f || cellH <= 0f) return
         val col = (x / cellW).toInt().coerceIn(0, (termColumns - 1).coerceAtLeast(0))
@@ -852,6 +981,13 @@ class TerminalView @JvmOverloads constructor(
      * convention, so [invertScroll], which is about which way a finger drags, doesn't apply.
      */
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        // Hovering: a pointer moving with no button down, which exists only for a real mouse.
+        // `?1003` is the mode that asks for it, and it is how a menu lights up under the pointer.
+        if (event.actionMasked == MotionEvent.ACTION_HOVER_MOVE) {
+            val emu = emulator ?: return super.onGenericMotionEvent(event)
+            return sendPointer(emu, TerminalEmulator.Pointer.Hover, 0, event) ||
+                super.onGenericMotionEvent(event)
+        }
         if (event.action != MotionEvent.ACTION_SCROLL) return super.onGenericMotionEvent(event)
         val emu = emulator ?: return false
         val v = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
@@ -988,6 +1124,17 @@ class TerminalView @JvmOverloads constructor(
                 exitSelectionMode()
                 return true
             }
+            // The tap handed over, when the session's switch is on and an application is actually
+            // asking for the mouse. Both halves matter: without the first nothing changes for
+            // anybody, and without the second there is nobody to hand it to, so the tap keeps the
+            // two jobs it has always had. A press and a release together, at the cell tapped.
+            emulator?.let { emu ->
+                if (tapAsClick && reportsMouse(emu)) {
+                    sendPointer(emu, TerminalEmulator.Pointer.Press, 0, e)
+                    sendPointer(emu, TerminalEmulator.Pointer.Release, 0, e)
+                    return true
+                }
+            }
             requestFocus()
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showSoftInput(this@TerminalView, 0)
@@ -997,6 +1144,9 @@ class TerminalView @JvmOverloads constructor(
             // In selection mode the tap dismisses the selection (see onSingleTapUp) and the
             // selection bar is already at the top of the screen, where the title bar would land.
             if (inSelectionMode) return false
+            // A tap that went to the application is not also a request for the title bar; the
+            // keyboard key on the extra bar is what brings that back while this is on.
+            emulator?.let { if (tapAsClick && reportsMouse(it)) return true }
             onTapConfirmed?.invoke()
             return true
         }

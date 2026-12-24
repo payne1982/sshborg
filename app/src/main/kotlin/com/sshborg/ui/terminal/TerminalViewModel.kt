@@ -112,6 +112,22 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * Whether an application is asking for the mouse, for the key bar to show or dim its switch.
+     *
+     * Kept as state rather than read from the emulator when needed: the emulator changes under
+     * the reading thread and tells nobody, while this is written exactly where host bytes are
+     * applied — the one place that knows a mode may just have changed.
+     */
+    private val _mouseWanted = MutableStateFlow(false)
+    val mouseWanted: StateFlow<Boolean> = _mouseWanted
+
+    /** Remembers for this session, the same way [setWordMode] does and for the same reason. */
+    fun setTapAsClick(on: Boolean) {
+        val id = sessionId ?: return
+        sessionManager.update(id) { it.copy(tapAsClick = on) }
+    }
+
+    /**
      * Where the terminal's bytes come from. Separate from [shellSession] on purpose: the SSH
      * session carries SFTP, port forwarding, the agent and the shell history, and it stays even
      * when the terminal itself is riding something else.
@@ -177,6 +193,15 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     private var hopQuietJob: Job? = null
     /** Armed once, and the reason a login that never stops talking is still typed into. */
     private var hopDeadlineJob: Job? = null
+
+    /**
+     * When the ssh line went out to the bastion, on the monotonic clock, or 0 when none ever did.
+     *
+     * Elapsed real time and not the wall clock: this is only ever read as an interval, and a wall
+     * clock that an NTP sync moves while somebody is logging in would make that interval anything
+     * at all. Read by [finishSession] on the reader's thread, written on another, hence volatile.
+     */
+    @Volatile private var hopTypedAt = 0L
     private var suggestionsUpdateJob: Job? = null
 
     /** Emitted when the remote shell exits cleanly — screen should navigate back automatically. */
@@ -643,6 +668,8 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                     startReading(made)
                     hopCommand?.takeIf { via != null }?.let { armHopCommand(it) }
                     if (prefs.historySuggestions.first()) loadCommandHistory(session)
+                    // The global default, applied once: from here the key bar owns it.
+                    if (prefs.tapIsClick.first()) setTapAsClick(true)
                     return@launch
                 }
 
@@ -755,6 +782,8 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                 onNeedsRedraw?.invoke()
                 detectPromptIfNeeded()
                 scheduleUpdateSuggestions()
+                val wanted = synchronized(em) { em.mouseReporting }
+                if (_mouseWanted.value != wanted) _mouseWanted.value = wanted
                 noteHopOutput()
             }
 
@@ -884,13 +913,50 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
             SshForegroundService.stop(getApplication())
         }
         when (end) {
-            is TerminalTransport.End.CleanExit -> _navBack.tryEmit(Unit)
+            // A jump that ended before anybody could have logged out did not end, it failed. The
+            // `; exit` on the typed line closes the bastion's shell behind ssh, so what ssh had to
+            // say would otherwise leave with the screen and the person would be back at the host
+            // list with no reason given. Only a session that typed such a line can answer true
+            // here, so nothing else is affected: see [BastionHop.failedRatherThanLoggedOut].
+            is TerminalTransport.End.CleanExit -> if (
+                BastionHop.failedRatherThanLoggedOut(hopTypedAt, android.os.SystemClock.elapsedRealtime())
+            ) {
+                _state.value = ConnectionState.Disconnected(
+                    summary = getApplication<Application>().getString(R.string.terminal_jump_ended_at_once),
+                    detail  = screenTail(),
+                )
+            } else {
+                _navBack.tryEmit(Unit)
+            }
             is TerminalTransport.End.Lost -> _state.value = ConnectionState.Disconnected(
                 summary = end.summary
                     ?: getApplication<Application>().getString(R.string.terminal_connection_lost),
                 detail = end.detail,
             )
         }
+    }
+
+    /**
+     * The last thing the screen had to say, for the copyable half of a disconnection report.
+     *
+     * The visible rows and not the scrollback. What ssh printed is the final line or two of them,
+     * and above the screen there may be nothing to find at all: over mosh a line reaches the
+     * history only when the far end expresses the change as scrolling, which a failure that prints
+     * two lines and exits never gets the chance to do.
+     *
+     * Blank rows at the bottom go — the far end paints a whole screen whether or not it has
+     * anything to put in it — and what is left is capped, because this is something somebody
+     * pastes into an issue rather than the screen it was read off. Null when there is nothing,
+     * which is the overlay showing no details at all instead of an empty block.
+     */
+    private fun screenTail(lines: Int = TAIL_LINES): String? {
+        val em = _emulator.value
+        val rows = synchronized(em) { (0 until em.buffer.rows).map { em.buffer.getRowText(it) } }
+        return rows.dropLastWhile { it.isBlank() }
+            .takeLast(lines)
+            .joinToString("\n")
+            .trim()
+            .takeIf { it.isNotEmpty() }
     }
 
     /**
@@ -1144,6 +1210,9 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
         hopQuietJob?.cancel()
         hopDeadlineJob?.cancel()
         viewModelScope.launch(Dispatchers.IO) {
+            // Before the write and not after it: what is being timed is how long the far end took
+            // to come back, and a write that blocks is part of that and not of the timing.
+            hopTypedAt = android.os.SystemClock.elapsedRealtime()
             runCatching { transport?.write((command + "\n").toByteArray()) }
         }
     }
@@ -1215,6 +1284,12 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
          * of never typing it is a session sitting on the wrong machine.
          */
         const val HOP_COMMAND_GRACE_MS = 5_000L
+
+        /**
+         * How many of the screen's last lines go into a disconnection report. Enough for what ssh
+         * prints when it gives up, which is one line and sometimes a second saying where to look.
+         */
+        const val TAIL_LINES = 12
 
         /** How often a debug build says in the log how the mosh session is going. */
         const val DIAGNOSTIC_INTERVAL_MS = 2_000L
