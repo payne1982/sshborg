@@ -305,8 +305,25 @@ class MoshTransport(
         processAcknowledgement(instruction.ackNumber, now)
 
         if (instruction.newNumber == SHUTDOWN_NUMBER) {
-            // The far end is going away. Acknowledge it so it can stop retrying, and stop
-            // pretending we hold its states.
+            // The far end is going away — **and this same instruction carries the last thing it
+            // painted**. Returning here without applying it is how the final screen was lost: the
+            // line that was typed, and whatever the shell said about it, never arrived. The
+            // session then ended showing the prompt as it had been before, which read as the
+            // output having vanished. It is the reason the details of a failed jump came back
+            // empty, and it was never only about jumps: any mosh session could lose what was
+            // printed last before an exit.
+            //
+            // Applied **once**: the server retransmits this instruction until it is acknowledged,
+            // and each retransmission arrives as a fresh packet with its own sequence number, so
+            // the replay filter above lets every one of them through. Only the first may paint.
+            //
+            // And under the same rule as any other frame: a diff computed against a state this
+            // screen is not at cannot be applied to it. The screen is asked whether it can go
+            // back to that state, exactly as below; if it cannot, the frame is dropped rather
+            // than drawn on something it was not computed against. There is no point acknowledging
+            // our way out of it here — the far end has stopped listening for anything but the
+            // shutdown.
+            if (!counterpartyShutdown) applyFinalDiff(instruction)
             counterpartyShutdown = true
             ackNumber = SHUTDOWN_NUMBER
             pendingDataAck = true
@@ -372,6 +389,31 @@ class MoshTransport(
         // slow to say where we are is the one thing we cannot afford.
         pendingDataAck = true
         return arrival(fresh)
+    }
+
+    /**
+     * The last frame of a session, carried by the instruction that says the far end is leaving.
+     *
+     * Everything the ordinary path does about *which* state a diff belongs to, and nothing it does
+     * about bookkeeping: there is no next frame for the numbers to matter to. [heldState] moves
+     * only so that a stray late frame cannot be applied on top of a screen that has already shown
+     * its last word.
+     */
+    private fun applyFinalDiff(instruction: MoshInstruction) {
+        if (instruction.oldNumber != heldState && !listener.onReturnToState(instruction.oldNumber)) {
+            staleFrames++
+            lastStaleFrame = "final old=${instruction.oldNumber} held=$heldState"
+            return
+        }
+        for (action in MoshDiffs.decodeHostDiff(instruction.diff)) {
+            when (action) {
+                is MoshDiffs.HostAction.HostBytes -> listener.onHostBytes(action.bytes)
+                is MoshDiffs.HostAction.Resize -> listener.onHostResize(action.width, action.height)
+                is MoshDiffs.HostAction.EchoAck -> listener.onEchoAck(action.number)
+            }
+        }
+        heldState = instruction.newNumber
+        highestState = instruction.newNumber
     }
 
     private fun arrival(fresh: Boolean) = if (fresh) Arrival.Fresh else Arrival.Duplicate

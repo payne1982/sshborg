@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -173,6 +174,13 @@ class MoshTerminalTransport(
 
     /** What is held for the screen: see [TerminalBacklog] for why going over ends the session. */
     private val screenBudget = TerminalBacklog()
+
+    /**
+     * The coroutine that applies what is queued for the screen, so the session can wait for it.
+     *
+     * A session is over when the screen has been told everything, not when the socket is shut.
+     */
+    private var screenJob: Job? = null
 
     private fun ToScreen.byteCount(): Int = if (this is ToScreen.Bytes) bytes.size else 0
 
@@ -381,7 +389,7 @@ class MoshTerminalTransport(
             kept.addLast(0)
         }
         openSocket()
-        scope.launch {
+        screenJob = scope.launch {
             // Drains to the end: a channel that is closed hands out what is already in it first,
             // so the last frames of a session still reach the screen.
             for (message in toScreen) {
@@ -413,8 +421,16 @@ class MoshTerminalTransport(
                 TerminalTransport.End.Lost(null, "mosh: the session loop stopped\n" + e.stackTraceToString())
             }
             tearDown()
-            // After the sockets are gone, and in this order: a reader waiting on [ended] wakes up
-            // to a transport that has already finished letting go of everything it held.
+            // And then wait for the screen to have caught up. [tearDown] closes the queue, which
+            // lets the consumer hand out what is already in it and stop — but *lets* is not
+            // *has*, and the last frame of a session is the one most likely to still be in there:
+            // it arrives with the far end's goodbye. A reader that woke up before it was applied
+            // read the screen one frame short, which is how the details of a failed jump came
+            // back empty even once the frame was no longer being thrown away.
+            screenJob?.join()
+            // After the sockets are gone and the screen has everything, in this order: a reader
+            // waiting on [ended] wakes up to a transport that has finished letting go of
+            // everything it held, and to a screen that has nothing left to show.
             firstContact.complete(false)
             ended.complete(end)
         }

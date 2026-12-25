@@ -510,6 +510,68 @@ class MoshTransportTest {
         assertEquals(MoshTransport.SHUTDOWN_NUMBER, ours(transport.tick(1_200).single()).ackNumber)
     }
 
+    /**
+     * The last frame of a session rides on the goodbye, and used to be thrown away.
+     *
+     * `mosh-server` puts the final screen update in the very instruction that announces it is
+     * leaving. Noticing the shutdown and returning lost whatever was printed last: the session
+     * ended showing the prompt as it had been *before* the command, so the line typed and whatever
+     * the shell answered never appeared. It is why the details of a failed jump came back empty,
+     * and it was never only about jumps — any session could lose its last output before an exit.
+     *
+     * Found on the iOS client and reported as being here too, which it was.
+     */
+    @Test fun `the screen update carried by the goodbye is applied`() {
+        handshake()
+        transport.onDatagram(fromServer(now = 1_100, oldNumber = 1, newNumber = 2, diff = hostBytes("before")), 1_100)
+        transport.onDatagram(
+            fromServer(now = 1_150, oldNumber = 2, newNumber = MoshTransport.SHUTDOWN_NUMBER, diff = hostBytes("\r\nlast word")),
+            1_150,
+        )
+        assertEquals("before\r\nlast word", hostOutput.toString())
+        assertTrue("the shutdown is still noticed", transport.counterpartyShutdown)
+    }
+
+    @Test fun `and painted once, however often the goodbye is repeated`() {
+        // The server repeats it until it is acknowledged, and every repeat is a fresh packet with
+        // its own sequence number — the replay filter lets all of them through, so the guard
+        // against painting twice has to be where the shutdown is handled.
+        handshake()
+        transport.onDatagram(fromServer(now = 1_100, oldNumber = 1, newNumber = 2, diff = hostBytes("before")), 1_100)
+        for (now in longArrayOf(1_150, 1_200, 1_250, 1_300)) {
+            transport.onDatagram(
+                fromServer(now = now, oldNumber = 2, newNumber = MoshTransport.SHUTDOWN_NUMBER, diff = hostBytes("\r\nlast word")),
+                now,
+            )
+        }
+        assertEquals("before\r\nlast word", hostOutput.toString())
+    }
+
+    @Test fun `a goodbye computed against a screen we are not at is still refused`() {
+        // Being the last frame does not make it safe to draw on a screen it was not computed
+        // against: the rule the ordinary frames follow holds here too.
+        handshake()
+        transport.onDatagram(fromServer(now = 1_100, oldNumber = 1, newNumber = 2, diff = hostBytes("before")), 1_100)
+        transport.onDatagram(
+            fromServer(now = 1_150, oldNumber = 7, newNumber = MoshTransport.SHUTDOWN_NUMBER, diff = hostBytes("not ours")),
+            1_150,
+        )
+        assertEquals("before", hostOutput.toString())
+        assertTrue(transport.counterpartyShutdown)
+    }
+
+    @Test fun `and is applied when the screen can be put back to it`() {
+        handshake()
+        transport.onDatagram(fromServer(now = 1_100, oldNumber = 1, newNumber = 2, diff = hostBytes("before")), 1_100)
+        canReturnTo.add(7)
+        transport.onDatagram(
+            fromServer(now = 1_150, oldNumber = 7, newNumber = MoshTransport.SHUTDOWN_NUMBER, diff = hostBytes("\r\nlast word")),
+            1_150,
+        )
+        assertEquals("before\r\nlast word", hostOutput.toString())
+        assertEquals(listOf(7L), returned)
+    }
+
     // ───────────────────────────── chaff ─────────────────────────────
 
     @Test fun `two identical packets do not look identical on the wire`() {
