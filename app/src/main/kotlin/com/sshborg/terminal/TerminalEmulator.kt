@@ -499,6 +499,7 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
     private val paletteOverride = HashMap<Int, Int>()
     @Volatile private var foregroundOverride: Int? = null
     @Volatile private var backgroundOverride: Int? = null
+    @Volatile private var cursorOverride: Int? = null
 
     /** Told by the view, whenever it knows or its theme changes. */
     fun useThemeColours(palette: IntArray, foreground: Int, background: Int) {
@@ -515,6 +516,15 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
 
     /** The default background the far end chose, or null. */
     val chosenBackground: Int? get() = backgroundOverride
+
+    /**
+     * The cursor colour the far end chose, or null for the one the screen would use anyway.
+     *
+     * Its own colour rather than a share of the foreground's, because that is what `OSC 12` is
+     * for: a scheme that wants the cursor to stand out against text it has just recoloured has no
+     * other way to say so.
+     */
+    val chosenCursor: Int? get() = cursorOverride
 
     /**
      * `OSC 4 ; index ; colour` — one palette entry, or several in a row, or a question.
@@ -543,9 +553,9 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
     /**
      * `OSC 10` and `OSC 11` — the default text colour and the default background.
      *
-     * A chain is allowed and is how xterm reads it: `OSC 10 ; fg ; bg` sets both, each argument
-     * belonging to the next command number along. Twelve is the cursor's colour, which this
-     * terminal does not have, so it is walked past rather than misapplied.
+     * A chain is allowed and is how xterm reads it: `OSC 10 ; fg ; bg ; cursor` sets all three,
+     * each argument belonging to the next command number along — which is why one loop serves the
+     * three of them and why the number is counted up rather than passed in again.
      */
     private fun defaultColoursOsc(first: Int, arg: String) {
         var which = first
@@ -555,6 +565,8 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
                       else parseColourSpec(part)?.let { foregroundOverride = it }
                 11 -> if (part.trim() == "?") answerColour(11, null, backgroundOverride ?: themeBackground ?: BLACK)
                       else parseColourSpec(part)?.let { backgroundOverride = it }
+                12 -> if (part.trim() == "?") answerColour(12, null, cursorOverride ?: foregroundOverride ?: themeForeground ?: WHITE)
+                      else parseColourSpec(part)?.let { cursorOverride = it }
                 else -> {}
             }
             which++
@@ -638,6 +650,7 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
                 104 -> paletteOverride.clear()
                 110 -> foregroundOverride = null
                 111 -> backgroundOverride = null
+                112 -> cursorOverride = null
             }
             return
         }
@@ -646,11 +659,12 @@ class TerminalEmulator(columns: Int, rows: Int, maxScrollback: Int = TerminalBuf
         when (cmd) {
             0, 2 -> onTitleChanged?.invoke(arg) // set window title
             4 -> paletteOsc(arg)
-            10, 11 -> defaultColoursOsc(cmd, arg)
+            10, 11, 12 -> defaultColoursOsc(cmd, arg)
             52 -> handleClipboard(arg)
             104 -> arg.split(';').mapNotNull { it.trim().toIntOrNull() }.forEach { paletteOverride.remove(it) }
             110 -> foregroundOverride = null
             111 -> backgroundOverride = null
+            112 -> cursorOverride = null
             else -> {}
         }
     }
