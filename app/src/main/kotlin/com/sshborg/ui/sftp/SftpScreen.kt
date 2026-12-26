@@ -106,6 +106,14 @@ fun SftpScreen(
         }
     }
 
+    // The session closed under the browser: "Disconnect all" in the notification. Nothing failed
+    // and there is nothing left to show, so the screen leaves — the same way out as the toolbar's
+    // own disconnect, and without calling it: the session is already gone. See
+    // [SessionManager.closedFromOutside].
+    LaunchedEffect(Unit) {
+        vm.navBack.collect { onBack() }
+    }
+
     // Short notices shown as a snackbar without leaving the listing. Errors don't come this way:
     // they go to the report dialog below, which stays until closed and can be copied.
     val unknownError = stringResource(R.string.error_unknown)

@@ -85,6 +85,20 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
     private val _opError = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val opError: SharedFlow<String> = _opError
 
+    /**
+     * Emitted when this browser's session was closed from outside it, which means **Disconnect
+     * all** in the notification: the screen then leaves, because what it is showing is a listing
+     * of a server nothing is connected to any more.
+     *
+     * The browser cannot notice this by itself. It holds a directory it has already fetched and
+     * asks nothing until the person touches something, so without this the files stayed on the
+     * screen and the first tap answered with an error about a closed stream.
+     */
+    private val _navBack = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val navBack: SharedFlow<Unit> = _navBack
+
+    private var externalCloseJob: Job? = null
+
     /** The failure report on screen, if any; it stays until [dismissReport]. */
     private val _report = MutableStateFlow<ErrorReport?>(null)
     val report: StateFlow<ErrorReport?> = _report
@@ -495,6 +509,10 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun attach(id: String) {
         sessionId = id
+        externalCloseJob?.cancel()
+        externalCloseJob = viewModelScope.launch {
+            sessionManager.closedFromOutside.collect { closed -> if (closed == id) _navBack.tryEmit(Unit) }
+        }
         _cut.value = sessionManager.get(id)?.sftpCut
         seedShowHidden()
         val session = sessionManager.get(id) ?: run {

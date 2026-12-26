@@ -5,8 +5,11 @@ import com.sshborg.data.ssh.ShellSession
 import com.sshborg.data.terminal.TerminalTransport
 import com.sshborg.data.ssh.SftpSession
 import com.sshborg.terminal.TerminalEmulator
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.UUID
@@ -168,7 +171,24 @@ class SessionManager {
         if (_sessions.value.isEmpty()) _extraBarPinned.value = null
     }
 
+    /**
+     * Sessions closed by something other than the screen they belong to, by id.
+     *
+     * There is one such thing in the app: **Disconnect all** in the notification, which closes
+     * every session at once and leaves whatever screen is up showing a session that no longer
+     * exists. A screen that reads from its session finds that out by itself — the terminal's read
+     * loop reaches the end of its transport and [com.sshborg.ui.terminal.ReaderEnding] tells it
+     * what the end meant. The SFTP browser has no loop to reach the end of: it sits on a listing
+     * it already fetched, so being told is the only way it can know.
+     *
+     * Not replayed and not buffered beyond the moment: a screen that was not there has nothing to
+     * leave, and a session closed while nobody was watching is simply closed.
+     */
+    private val _closedFromOutside = MutableSharedFlow<String>(extraBufferCapacity = EXTERNAL_CLOSE_BUFFER)
+    val closedFromOutside: SharedFlow<String> = _closedFromOutside.asSharedFlow()
+
     fun removeAll() {
+        val closed = _sessions.value.map { it.id }
         _sessions.update { list ->
             list.forEach {
                 runCatching { it.transport?.close() }
@@ -178,10 +198,16 @@ class SessionManager {
             emptyList()
         }
         _extraBarPinned.value = null
+        closed.forEach { _closedFromOutside.tryEmit(it) }
     }
 
     fun get(id: String): ActiveSession? = _sessions.value.find { it.id == id }
 
     fun forHost(hostId: Long, type: SessionType): List<ActiveSession> =
         _sessions.value.filter { it.hostId == hostId && it.type == type }
+
+    private companion object {
+        /** Enough for every session the notification can close at once, and then some. */
+        const val EXTERNAL_CLOSE_BUFFER = 32
+    }
 }
