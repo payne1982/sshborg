@@ -18,7 +18,7 @@ class MoshOscPassthroughLabTest {
 
     private val configured = TestConfig.moshServer()
 
-    @Test fun `what reaches us of OSC 4, 10, 11 and 52`() {
+    @Test fun `what reaches us of OSC 4, 10, 11, 12 and 52`() {
         assumeTrue(TestConfig.NO_MOSH_SERVER, configured != null)
         val session = MoshLabSession(configured!!)
         try {
@@ -33,6 +33,8 @@ class MoshOscPassthroughLabTest {
                 "OSC10" to "\\033]10;#00ff00\\007",       // set default foreground
                 "OSC11" to "\\033]11;#0000ff\\007",       // set default background
                 "OSC11Q" to "\\033]11;?\\007",            // ask what the background is
+                "OSC12" to "\\033]12;#ff00ff\\007",      // set the cursor's colour
+                "OSC12Q" to "\\033]12;?\\007",            // ask what the cursor's colour is
                 "OSC2" to "\\033]2;a-title\\007",         // set the window title, for contrast
                 "OSC52" to "\\033]52;c;aGVsbG8=\\007",    // the clipboard, which we know arrives
             )
