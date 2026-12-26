@@ -1,0 +1,39 @@
+<en-US>
+• “Disconnect all” in the notification now closes the screen it was showing, instead of leaving it there.
+</en-US>
+
+<it-IT>
+• “Disconnetti tutto” nella notifica ora chiude anche lo schermo che stavi guardando, invece di lasciarlo lì.
+</it-IT>
+
+<de-DE>
+• „Alle trennen“ in der Benachrichtigung schließt jetzt auch den angezeigten Bildschirm, statt ihn stehen zu lassen.
+</de-DE>
+
+<es-ES>
+• «Desconectar todo» en la notificación ahora cierra también la pantalla que estabas viendo, en vez de dejarla ahí.
+</es-ES>
+
+<fr-FR>
+• « Tout déconnecter » dans la notification ferme désormais aussi l'écran affiché, au lieu de le laisser en place.
+</fr-FR>
+
+<pt-PT>
+• “Desligar tudo” na notificação fecha agora também o ecrã que estava a ver, em vez de o deixar ali.
+</pt-PT>
+
+<uk>
+• «Від’єднати все» у сповіщенні тепер також закриває показаний екран, а не залишає його.
+</uk>
+
+<ru-RU>
+• «Отключить все» в уведомлении теперь закрывает и показанный экран, а не оставляет его.
+</ru-RU>
+
+<zh-CN>
+• 通知中的“断开所有连接”现在也会关闭当前显示的界面，不再把它留在屏幕上。
+</zh-CN>
+
+<ja-JP>
+• 通知の「すべて切断」で、表示中の画面も閉じるようになりました。これまでは残ったままでした。
+</ja-JP>
