@@ -907,7 +907,18 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
     /** Takes the session out of [SessionManager] and tells the screen why it ended. */
     private fun finishSession(transport: TerminalTransport, end: TerminalTransport.End) {
         val id = sessionId ?: return
-        if (sessionManager.get(id)?.transport !== transport) return
+        when (ReaderEnding.of(sessionManager.get(id), transport)) {
+            ReaderEnding.NotOurs -> return
+            // Closed from outside: the notification's "Disconnect all" is the one thing that does
+            // it while a reader is still on the session. It is already out of the SessionManager,
+            // so there is nothing to remove and nothing went wrong — the screen just has to stop
+            // showing a terminal that no longer exists. See [ReaderEnding].
+            ReaderEnding.ClosedFromOutside -> {
+                _navBack.tryEmit(Unit)
+                return
+            }
+            ReaderEnding.Ours -> Unit
+        }
         sessionManager.remove(id)
         if (sessionManager.sessions.value.isEmpty()) {
             SshForegroundService.stop(getApplication())

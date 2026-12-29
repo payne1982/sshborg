@@ -215,6 +215,13 @@ class TerminalView @JvmOverloads constructor(
     private val screenBg: Int get() = emulator?.chosenBackground ?: defaultBg
 
     /**
+     * The cursor's colour: the far end's choice (`OSC 12`), else the text colour it has always
+     * borrowed. Falling back to [screenFg] rather than the theme's own is deliberate — a scheme
+     * that recoloured the text and said nothing about the cursor meant the cursor to follow it.
+     */
+    private val screenCursor: Int get() = emulator?.chosenCursor ?: screenFg
+
+    /**
      * True where there is no touchscreen and the remote's OK key has to stand in for the tap.
      * Read once: a device does not grow a touchscreen while the view is alive.
      */
@@ -396,7 +403,7 @@ class TerminalView @JvmOverloads constructor(
                     val cursorWide = buf.getCell(buf.cursorRow, buf.cursorCol).wide
                     val cursorLeft = CellGrid.edge(buf.cursorCol, cellW)
                     val cursorRight = CellGrid.edge(buf.cursorCol + if (cursorWide) 2 else 1, cellW)
-                    textPaint.color = screenFg
+                    textPaint.color = screenCursor
                     textPaint.alpha = 180
                     canvas.drawRect(cursorLeft, fillTop, cursorRight, fillBottom, textPaint)
                     textPaint.alpha = 255

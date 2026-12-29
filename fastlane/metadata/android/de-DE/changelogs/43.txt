@@ -1,0 +1,3 @@
+• Auch der Cursor kann seine Farbe vom Host bekommen (OSC 12). Nur SSH.
+• Mosh: Was der Bildschirm zuletzt zeigte, geht beim Schließen der Sitzung nicht mehr verloren.
+• „Alle trennen“ in der Benachrichtigung schließt jetzt auch den angezeigten Bildschirm, statt ihn stehen zu lassen.

@@ -1,0 +1,59 @@
+<en-US>
+• The cursor can take its colour from the host too (OSC 12). SSH only.
+• Mosh: what the screen showed last is no longer lost when the session closes.
+• “Disconnect all” in the notification now closes the screen it was showing, instead of leaving it there.
+</en-US>
+
+<it-IT>
+• Anche il cursore può prendere il colore dall'host (OSC 12). Solo SSH.
+• Mosh: l'ultima cosa che lo schermo mostrava non va più persa alla chiusura della sessione.
+• “Disconnetti tutto” nella notifica ora chiude anche lo schermo che stavi guardando, invece di lasciarlo lì.
+</it-IT>
+
+<de-DE>
+• Auch der Cursor kann seine Farbe vom Host bekommen (OSC 12). Nur SSH.
+• Mosh: Was der Bildschirm zuletzt zeigte, geht beim Schließen der Sitzung nicht mehr verloren.
+• „Alle trennen“ in der Benachrichtigung schließt jetzt auch den angezeigten Bildschirm, statt ihn stehen zu lassen.
+</de-DE>
+
+<es-ES>
+• El cursor también puede tomar su color del host (OSC 12). Solo SSH.
+• Mosh: lo último que mostraba la pantalla ya no se pierde al cerrarse la sesión.
+• «Desconectar todo» en la notificación ahora cierra también la pantalla que estabas viendo, en vez de dejarla ahí.
+</es-ES>
+
+<fr-FR>
+• Le curseur peut lui aussi prendre sa couleur de l'hôte (OSC 12). SSH seulement.
+• Mosh : ce que l'écran montrait en dernier n'est plus perdu à la fermeture de la session.
+• « Tout déconnecter » dans la notification ferme désormais aussi l'écran affiché, au lieu de le laisser en place.
+</fr-FR>
+
+<pt-PT>
+• O cursor também pode receber a cor do host (OSC 12). Só SSH.
+• Mosh: o que o ecrã mostrava por último já não se perde quando a sessão fecha.
+• “Desligar tudo” na notificação fecha agora também o ecrã que estava a ver, em vez de o deixar ali.
+</pt-PT>
+
+<uk>
+• Курсор теж може брати колір від хоста (OSC 12). Лише SSH.
+• Mosh: те, що екран показав останнім, більше не втрачається під час закриття сеансу.
+• «Від’єднати все» у сповіщенні тепер також закриває показаний екран, а не залишає його.
+</uk>
+
+<ru-RU>
+• Курсор тоже может брать цвет от хоста (OSC 12). Только SSH.
+• Mosh: то, что экран показал последним, больше не теряется при закрытии сеанса.
+• «Отключить все» в уведомлении теперь закрывает и показанный экран, а не оставляет его.
+</ru-RU>
+
+<zh-CN>
+• 光标也可以由主机指定颜色（OSC 12）。仅限 SSH。
+• Mosh：会话结束时，屏幕最后显示的内容不会再丢失。
+• 通知中的“断开所有连接”现在也会关闭当前显示的界面，不再把它留在屏幕上。
+</zh-CN>
+
+<ja-JP>
+• カーソルの色もホストが指定できます（OSC 12）。SSH のみ。
+• mosh: セッションが閉じるとき、画面が最後に映していたものが失われなくなりました。
+• 通知の「すべて切断」で、表示中の画面も閉じるようになりました。これまでは残ったままでした。
+</ja-JP>

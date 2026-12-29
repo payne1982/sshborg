@@ -130,6 +130,36 @@ class TerminalColourOscTest {
         assertEquals(emptyList<String>(), replies)
     }
 
+    @Test fun `the cursor has a colour of its own`() {
+        val (em, _) = emulator()
+        em.process("\u001b]12;#ff00ff\u0007")
+        assertEquals(argb(255, 0, 255), em.chosenCursor)
+    }
+
+    @Test fun `and a chain reaches it, third after the two defaults`() {
+        val (em, _) = emulator()
+        em.process("\u001b]10;#111111;#222222;#333333\u0007")
+        assertEquals(argb(0x11, 0x11, 0x11), em.chosenForeground)
+        assertEquals(argb(0x22, 0x22, 0x22), em.chosenBackground)
+        assertEquals(argb(0x33, 0x33, 0x33), em.chosenCursor)
+    }
+
+    @Test fun `asked about before anything was set, it answers with the text colour`() {
+        // Which is what it has always borrowed, and what a scheme that said nothing about the
+        // cursor meant it to be.
+        val (em, replies) = emulator()
+        em.process("\u001b]10;#abcdef\u0007")
+        em.process("\u001b]12;?\u0007")
+        assertEquals(listOf("\u001b]12;rgb:abab/cdcd/efef\u0007"), replies)
+    }
+
+    @Test fun `112 puts the cursor back`() {
+        val (em, _) = emulator()
+        em.process("\u001b]12;#ff00ff\u0007")
+        em.process("\u001b]112\u0007")
+        assertNull(em.chosenCursor)
+    }
+
     // --- Taking it back ---
 
     @Test fun `110 and 111 put the default colours back`() {
