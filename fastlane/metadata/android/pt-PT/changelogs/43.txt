@@ -1,0 +1,3 @@
+• O cursor também pode receber a cor do host (OSC 12). Só SSH.
+• Mosh: o que o ecrã mostrava por último já não se perde quando a sessão fecha.
+• “Desligar tudo” na notificação fecha agora também o ecrã que estava a ver, em vez de o deixar ali.

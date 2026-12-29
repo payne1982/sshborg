@@ -1,0 +1,3 @@
+• Le curseur peut lui aussi prendre sa couleur de l'hôte (OSC 12). SSH seulement.
+• Mosh : ce que l'écran montrait en dernier n'est plus perdu à la fermeture de la session.
+• « Tout déconnecter » dans la notification ferme désormais aussi l'écran affiché, au lieu de le laisser en place.

@@ -1,0 +1,3 @@
+• The cursor can take its colour from the host too (OSC 12). SSH only.
+• Mosh: what the screen showed last is no longer lost when the session closes.
+• “Disconnect all” in the notification now closes the screen it was showing, instead of leaving it there.

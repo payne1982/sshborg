@@ -1,0 +1,3 @@
+• Anche il cursore può prendere il colore dall'host (OSC 12). Solo SSH.
+• Mosh: l'ultima cosa che lo schermo mostrava non va più persa alla chiusura della sessione.
+• “Disconnetti tutto” nella notifica ora chiude anche lo schermo che stavi guardando, invece di lasciarlo lì.
