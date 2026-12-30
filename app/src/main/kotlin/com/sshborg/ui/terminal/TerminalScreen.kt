@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -194,6 +195,11 @@ fun TerminalScreen(
         onBack()
     }
 
+    // The title bar's overflow, and the panel it opens. Both are state of this screen and of
+    // nothing else: what they show is read from the session at the moment they are opened.
+    var menuOpen by remember { mutableStateOf(false) }
+    var connectionPanelUp by remember { mutableStateOf(false) }
+
     // Tab bar data. All open Shell sessions, grouped by host (order preserved).
     // One host  -> per-session tabs (#1 #2 …); many hosts -> one tab per host.
     val currentSession = sessions.find { it.id == sessionId }
@@ -358,6 +364,21 @@ fun TerminalScreen(
                 // Disconnect button
                 IconButton(onClick = { vm.disconnect(); leave() }) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.terminal_disconnect_cd))
+                }
+                // The overflow goes last, where Android puts it, and holds what is worth knowing
+                // rather than what is worth doing — one entry for now. Its contents are composed
+                // when it opens, so what they read from the session is read then.
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.terminal_more_cd))
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.connection_title)) },
+                        // Nothing to show until the handshake is over, and a panel of question
+                        // marks would be worse than an entry that is plainly not ready yet.
+                        enabled = vm.negotiated() != null,
+                        onClick = { menuOpen = false; connectionPanelUp = true },
+                    )
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -761,6 +782,16 @@ fun TerminalScreen(
                 is ConnectionState.Connected       -> { /* normal */ }
             }
         }
+    }
+
+    if (connectionPanelUp) {
+        val settled = vm.negotiated()
+        if (settled == null) connectionPanelUp = false
+        else ConnectionPanel(
+            negotiated = settled,
+            overMosh   = vm.moshInUse,
+            onDismiss  = { connectionPanelUp = false },
+        )
     }
 
     // Attach on first composition. The connection itself is started by the first

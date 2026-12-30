@@ -904,9 +904,31 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * What this connection settled on — the key exchange, the host key's algorithm, the ciphers.
+     *
+     * Read from the session on demand rather than mirrored into a flow: it is decided once, during
+     * the handshake, and cannot change while the session lives. Taken from the [SessionManager]
+     * and not from this ViewModel's own field so that it is still there after a tab switch, which
+     * builds a new ViewModel over the same session.
+     */
+    fun negotiated(): Negotiated? = sessionId?.let { sessionManager.get(it)?.shellSession?.negotiated }
+
+    /**
+     * Whether this terminal is being driven over mosh rather than straight over the SSH channel.
+     *
+     * The fact it reads is [TerminalTransport.screenIsSynchronised] — the screen arriving from the
+     * far end rather than being streamed to us — which only the mosh transport does. Here for the
+     * connection panel, which says whose handshake the mosh key travelled through.
+     */
+    val moshInUse: Boolean get() = transport?.screenIsSynchronised == true
+
     /** Takes the session out of [SessionManager] and tells the screen why it ended. */
     private fun finishSession(transport: TerminalTransport, end: TerminalTransport.End) {
         val id = sessionId ?: return
+        // Read before the session is taken out of the manager below, not after: the Lost branch
+        // wants it and by then there would be nothing left to ask.
+        val negotiated = negotiated()
         when (ReaderEnding.of(sessionManager.get(id), transport)) {
             ReaderEnding.NotOurs -> return
             // Closed from outside: the notification's "Disconnect all" is the one thing that does
@@ -939,10 +961,14 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
             } else {
                 _navBack.tryEmit(Unit)
             }
+            // The detail is what gets pasted into an issue, so the handshake goes in it: twice now
+            // a report has turned on which key exchange or cipher was in use, and by then the
+            // session it describes is gone and nobody can ask it any more.
             is TerminalTransport.End.Lost -> _state.value = ConnectionState.Disconnected(
                 summary = end.summary
                     ?: getApplication<Application>().getString(R.string.terminal_connection_lost),
-                detail = end.detail,
+                detail = listOfNotNull(end.detail, negotiated?.oneLine()).joinToString("\n\n")
+                    .takeIf { it.isNotBlank() },
             )
         }
     }

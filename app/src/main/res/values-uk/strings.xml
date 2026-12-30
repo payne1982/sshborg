@@ -605,4 +605,17 @@
     <string name="editor_charset_discard">Читання файлу в іншому кодуванні замінить текст на екрані. Незбережені зміни буде втрачено.</string>
     <string name="editor_cannot_encode">У тексті є символи, які %1$s не може записати. Виберіть інше кодування, щоб зберегти його.</string>
     <string name="editor_save_failed">Не збережено</string>
+    <string name="terminal_more_cd">Більше</string>
+    <string name="connection_title">З\'єднання</string>
+    <string name="connection_key_exchange">Обмін ключами</string>
+    <string name="connection_host_key">Ключ хоста</string>
+    <string name="connection_encryption">Шифрування</string>
+    <string name="connection_integrity">Цілісність</string>
+    <string name="connection_integrity_aead">вбудована в шифр (AEAD)</string>
+    <string name="connection_post_quantum">постквантовий</string>
+    <string name="connection_classical">класичний</string>
+    <string name="connection_strict_kex">Strict KEX</string>
+    <string name="connection_yes">так</string>
+    <string name="connection_no">ні</string>
+    <string name="connection_mosh_note">Ключ сеансу mosh узгоджено саме цим обміном.</string>
 </resources>

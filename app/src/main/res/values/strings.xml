@@ -602,4 +602,17 @@
     <string name="editor_charset_discard">Reading the file another way replaces the text on screen. The changes you have not saved will be lost.</string>
     <string name="editor_cannot_encode">The text now holds characters that %1$s cannot write. Pick another encoding to save it.</string>
     <string name="editor_save_failed">Not saved</string>
+    <string name="terminal_more_cd">More</string>
+    <string name="connection_title">Connection</string>
+    <string name="connection_key_exchange">Key exchange</string>
+    <string name="connection_host_key">Host key</string>
+    <string name="connection_encryption">Encryption</string>
+    <string name="connection_integrity">Integrity</string>
+    <string name="connection_integrity_aead">included in the cipher (AEAD)</string>
+    <string name="connection_post_quantum">post-quantum</string>
+    <string name="connection_classical">classical</string>
+    <string name="connection_strict_kex">Strict KEX</string>
+    <string name="connection_yes">yes</string>
+    <string name="connection_no">no</string>
+    <string name="connection_mosh_note">The mosh session\'s key was agreed through this exchange.</string>
 </resources>

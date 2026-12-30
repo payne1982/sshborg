@@ -588,4 +588,17 @@
     <string name="editor_charset_discard">別の文字コードで読み直すと、画面のテキストが置き換わります。保存していない変更は失われます。</string>
     <string name="editor_cannot_encode">テキストに %1$s では書き出せない文字が含まれています。保存するには別の文字コードを選んでください。</string>
     <string name="editor_save_failed">保存できません</string>
+    <string name="terminal_more_cd">その他</string>
+    <string name="connection_title">接続</string>
+    <string name="connection_key_exchange">鍵交換</string>
+    <string name="connection_host_key">ホスト鍵</string>
+    <string name="connection_encryption">暗号化</string>
+    <string name="connection_integrity">完全性</string>
+    <string name="connection_integrity_aead">暗号に含まれます（AEAD）</string>
+    <string name="connection_post_quantum">耐量子</string>
+    <string name="connection_classical">従来方式</string>
+    <string name="connection_strict_kex">Strict KEX</string>
+    <string name="connection_yes">はい</string>
+    <string name="connection_no">いいえ</string>
+    <string name="connection_mosh_note">mosh セッションの鍵は、この交換で合意されたものです。</string>
 </resources>

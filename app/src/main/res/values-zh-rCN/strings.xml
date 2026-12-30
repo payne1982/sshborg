@@ -588,4 +588,17 @@
     <string name="editor_charset_discard">以另一种编码重新读取文件会替换屏幕上的文本，未保存的更改将丢失。</string>
     <string name="editor_cannot_encode">文本中包含 %1$s 无法写出的字符。请选择其他编码后保存。</string>
     <string name="editor_save_failed">未保存</string>
+    <string name="terminal_more_cd">更多</string>
+    <string name="connection_title">连接</string>
+    <string name="connection_key_exchange">密钥交换</string>
+    <string name="connection_host_key">主机密钥</string>
+    <string name="connection_encryption">加密</string>
+    <string name="connection_integrity">完整性</string>
+    <string name="connection_integrity_aead">已包含在加密算法中（AEAD）</string>
+    <string name="connection_post_quantum">后量子</string>
+    <string name="connection_classical">传统</string>
+    <string name="connection_strict_kex">Strict KEX</string>
+    <string name="connection_yes">是</string>
+    <string name="connection_no">否</string>
+    <string name="connection_mosh_note">mosh 会话的密钥正是通过这次交换协商的。</string>
 </resources>

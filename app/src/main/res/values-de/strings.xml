@@ -589,4 +589,17 @@
     <string name="editor_charset_discard">Die Datei anders zu lesen ersetzt den Text auf dem Bildschirm. Nicht gespeicherte Änderungen gehen verloren.</string>
     <string name="editor_cannot_encode">Der Text enthält Zeichen, die %1$s nicht schreiben kann. Wähle zum Speichern eine andere Kodierung.</string>
     <string name="editor_save_failed">Nicht gespeichert</string>
+    <string name="terminal_more_cd">Mehr</string>
+    <string name="connection_title">Verbindung</string>
+    <string name="connection_key_exchange">Schlüsselaustausch</string>
+    <string name="connection_host_key">Host-Schlüssel</string>
+    <string name="connection_encryption">Verschlüsselung</string>
+    <string name="connection_integrity">Integrität</string>
+    <string name="connection_integrity_aead">im Cipher enthalten (AEAD)</string>
+    <string name="connection_post_quantum">post-quantensicher</string>
+    <string name="connection_classical">klassisch</string>
+    <string name="connection_strict_kex">Strict KEX</string>
+    <string name="connection_yes">ja</string>
+    <string name="connection_no">nein</string>
+    <string name="connection_mosh_note">Der Schlüssel der mosh-Sitzung wurde über diesen Austausch vereinbart.</string>
 </resources>

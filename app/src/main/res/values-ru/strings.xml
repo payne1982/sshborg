@@ -615,4 +615,17 @@
     <string name="editor_charset_discard">Чтение файла в другой кодировке заменит текст на экране. Несохранённые изменения будут потеряны.</string>
     <string name="editor_cannot_encode">В тексте есть символы, которые %1$s не может записать. Выберите другую кодировку, чтобы сохранить его.</string>
     <string name="editor_save_failed">Не сохранено</string>
+    <string name="terminal_more_cd">Ещё</string>
+    <string name="connection_title">Соединение</string>
+    <string name="connection_key_exchange">Обмен ключами</string>
+    <string name="connection_host_key">Ключ хоста</string>
+    <string name="connection_encryption">Шифрование</string>
+    <string name="connection_integrity">Целостность</string>
+    <string name="connection_integrity_aead">встроена в шифр (AEAD)</string>
+    <string name="connection_post_quantum">постквантовый</string>
+    <string name="connection_classical">классический</string>
+    <string name="connection_strict_kex">Strict KEX</string>
+    <string name="connection_yes">да</string>
+    <string name="connection_no">нет</string>
+    <string name="connection_mosh_note">Ключ сеанса mosh согласован именно этим обменом.</string>
 </resources>
