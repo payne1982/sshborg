@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "com.sshborg"
+    // Compose 1.13 refuses to be compiled against anything older than 37.1; targetSdk stays at 36,
+    // so what the app opts in to at runtime has not moved.
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.sshborg"
