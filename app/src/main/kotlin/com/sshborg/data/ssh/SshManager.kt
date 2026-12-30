@@ -324,7 +324,7 @@ object SshManager {
         channel.connect(10_000)
 
         val hostKeyLine = buildKnownHostsLine(session.hostKey)
-        ShellSession(session, channel, channelInput, channelOutput, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, dialled, forwards)
+        ShellSession(session, channel, channelInput, channelOutput, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, dialled, forwards, Negotiated.of(session))
     } }
 
     /**
@@ -473,6 +473,7 @@ object SshManager {
                 })
                 setProperty("HashKnownHosts", "no")
                 setProperty("TCPKeepAlive", "yes")
+                applyOurPreferences(this)
                 if (params.allowLegacyCiphers) applyLegacyCiphers(this)
             }
             jumpSession.setConfig(jumpConfig)
@@ -602,6 +603,7 @@ object SshManager {
             })
             setProperty("HashKnownHosts", "no")
             setProperty("TCPKeepAlive", "yes")
+            applyOurPreferences(this)
             if (params.allowLegacyCiphers) applyLegacyCiphers(this)
         }
         session.setConfig(config)
@@ -948,14 +950,32 @@ object SshManager {
     fun buildKnownHostsLine(hostKey: HostKey): String =
         "${hostKey.host} ${hostKey.type} ${hostKey.getKey()}"
 
+    /**
+     * What this app proposes over and above JSch's own defaults: the post-quantum key exchange
+     * JSch implements but does not offer, and the 256-bit cipher it offers second. See
+     * [kexProposal] and [cipherProposal] for why each one is where it is.
+     *
+     * Applied to every session, hops included — a chain is only as quantum-safe as the weakest
+     * handshake in it, and the hop is the one that carries the rest.
+     */
+    private fun applyOurPreferences(config: Properties) {
+        config.setProperty("kex", kexProposal())
+        config.setProperty("cipher.c2s", cipherProposal(JSch.getConfig("cipher.c2s").orEmpty()))
+        config.setProperty("cipher.s2c", cipherProposal(JSch.getConfig("cipher.s2c").orEmpty()))
+    }
+
     private fun applyLegacyCiphers(config: Properties) {
         val legacyCiphers = "aes128-cbc,aes192-cbc,aes256-cbc,3des-cbc"
         val legacyKex     = "diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1,diffie-hellman-group1-sha1"
         val legacyHostKey = "ssh-dss"
-        config.setProperty("cipher.s2c", "${JSch.getConfig("cipher.s2c")},$legacyCiphers")
-        config.setProperty("cipher.c2s", "${JSch.getConfig("cipher.c2s")},$legacyCiphers")
-        config.setProperty("kex",              "${JSch.getConfig("kex")},$legacyKex")
-        config.setProperty("server_host_key",  "${JSch.getConfig("server_host_key")},$legacyHostKey")
+        // Appended to what this session already proposes — which is no longer JSch's global list,
+        // since applyOurPreferences has been here first. Reading the global one back would throw
+        // our own order away, and the legacy path would be the only one without it.
+        fun base(key: String): String = config.getProperty(key) ?: JSch.getConfig(key).orEmpty()
+        config.setProperty("cipher.s2c", "${base("cipher.s2c")},$legacyCiphers")
+        config.setProperty("cipher.c2s", "${base("cipher.c2s")},$legacyCiphers")
+        config.setProperty("kex",              "${base("kex")},$legacyKex")
+        config.setProperty("server_host_key",  "${base("server_host_key")},$legacyHostKey")
     }
 }
 
@@ -1002,6 +1022,11 @@ class ShellSession(
     val dialledAddress: String = hostname,
     /** What became of each of the host's forwarding rules. See [ForwardOutcome]. */
     val forwards: List<ForwardOutcome> = emptyList(),
+    /**
+     * What this connection settled on, read while it was being made. Null only for a session
+     * built by a test, which has no JSch session to ask.
+     */
+    val negotiated: Negotiated? = null,
 ) : com.sshborg.data.terminal.ShellChannel {
     override val inputStream: java.io.InputStream get() = channelInput
     override val isConnected get() = channel.isConnected && session.isConnected
