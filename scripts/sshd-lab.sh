@@ -12,6 +12,7 @@
 #     scripts/sshd-lab.sh                                   # the default, sntrup761x25519
 #     scripts/sshd-lab.sh mlkem768x25519-sha256             # or any other single algorithm
 #     SSHD_LAB_CLASS=com.sshborg.data.ssh.SshIntegrationTest scripts/sshd-lab.sh
+#     SSHD_LAB_CIPHERS=aes128-gcm@openssh.com scripts/sshd-lab.sh   # pin the cipher as well
 #
 # The server authenticates the user running this script, with `i_plain` from the key directory
 # test.properties already names, and listens on 127.0.0.1 only. Nothing it creates is kept.
@@ -22,6 +23,10 @@ KEX="${1:-sntrup761x25519-sha512@openssh.com}"
 PORT="${SSHD_LAB_PORT:-2223}"
 CLASS="${SSHD_LAB_CLASS:-com.sshborg.data.ssh.KeyExchangeTest}"
 SSHD="${SSHD_LAB_BINARY:-/usr/sbin/sshd}"
+# Optional, for the cost measurement: pin the cipher too, so the comparison is between two
+# ciphers and not between whatever each run happened to negotiate.
+CIPHER_LINE=""
+[ -n "${SSHD_LAB_CIPHERS:-}" ] && CIPHER_LINE="Ciphers $SSHD_LAB_CIPHERS"
 
 [ -x "$SSHD" ] || { echo "no sshd at $SSHD (set SSHD_LAB_BINARY)" >&2; exit 1; }
 KEYDIR=$(sed -n 's/^sshKeyDir=//p' test.properties 2>/dev/null | tail -1)
@@ -47,6 +52,7 @@ ListenAddress 127.0.0.1
 HostKey $LAB/hostkey
 AuthorizedKeysFile $LAB/authorized_keys
 KexAlgorithms $KEX
+${CIPHER_LINE}
 PubkeyAuthentication yes
 PasswordAuthentication no
 KbdInteractiveAuthentication no

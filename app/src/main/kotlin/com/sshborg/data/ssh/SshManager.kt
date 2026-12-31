@@ -355,7 +355,7 @@ object SshManager {
             throw guard.timeoutError
         }
         val hostKeyLine = buildKnownHostsLine(session.hostKey)
-        SftpSession(session, channel, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, homePath, forwards)
+        SftpSession(session, channel, params.hostname, hostKeyLine, jumpSessions, newJumpKeyLines, newJumpHostKeyUpdates, homePath, forwards, Negotiated.of(session))
     }
 
     private data class SessionResult(
@@ -1198,6 +1198,9 @@ class SftpSession(
     val homePath: String = "/",
     /** What became of each of the host's forwarding rules. See [ForwardOutcome]. */
     val forwards: List<ForwardOutcome> = emptyList(),
+    /** See [ShellSession.negotiated]. The file browser has no panel for it yet; the facts are
+     *  the same facts, and a transfer is where a cipher is actually paid for. */
+    val negotiated: Negotiated? = null,
 ) {
     /**
      * The foreground channel. Replaced by [recycle] when it can no longer be trusted — see there.
