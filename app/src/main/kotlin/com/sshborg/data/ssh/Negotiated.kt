@@ -61,24 +61,33 @@ data class Negotiated(
  * The key exchanges we offer, in the order we offer them.
  *
  * JSch's own list already begins with `mlkem768x25519-sha256`, which is OpenSSH 10's default and
- * covers every server from 9.9 on. `sntrup761x25519-sha512@openssh.com` it implements — through
- * BouncyCastle — but does not offer, and that is the whole installed base of **OpenSSH 9.0 to
- * 9.8**: Debian 12 is 9.2, Ubuntu 24.04 is 9.6. Against those we fall back to plain curve25519
- * today, although both ends can do better.
+ * covers every server from 9.9 on. The two **sntrup761x25519** names it implements — through
+ * BouncyCastle — but does not offer, and those are the whole installed base of **OpenSSH 9.0 to
+ * 9.8**: Debian 12 is 9.2, Ubuntu 24.04 is 9.6. Against those we fell back to plain curve25519,
+ * although both ends could do better.
  *
- * It goes **second, not last**. The client's order is what decides, so behind `curve25519-sha256`
- * it would never be reached by the only servers that need it — the append that looks harmless is
- * the one that changes nothing.
+ * They go **second and third, not last**. The client's order is what decides, so behind
+ * `curve25519-sha256` they would never be reached by the only servers that need them — the append
+ * that looks harmless is the one that changes nothing.
+ *
+ * With both names added this list is **OpenSSH 10's own**, name for name and in order
+ * (`ssh -F /dev/null -G` prints it): JSch's default turned out to be exactly that list with these
+ * two entries missing and nothing else changed. `sntrup761x25519-sha512` is the RFC 9941 name and
+ * `…@openssh.com` the one OpenSSH 9.x actually announces; they are the same exchange, and the
+ * plain name is here for an implementation that follows the RFC rather than OpenSSH.
  *
  * @param offered JSch's own list, which is read from its global config and may itself have been
  *   trimmed by the probe JSch runs over its algorithms at startup.
  */
 fun kexProposal(offered: String = JSch.getConfig("kex").orEmpty()): String {
-    val sntrup = "sntrup761x25519-sha512@openssh.com"
-    if (offered.isBlank()) return sntrup
-    if (offered.split(',').any { it.trim() == sntrup }) return offered
+    val ours = listOf("sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com")
     val names = offered.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
-    names.add(if (names.isEmpty()) 0 else 1, sntrup)
+    var at = if (names.isEmpty()) 0 else 1
+    for (name in ours) {
+        if (names.contains(name)) continue
+        names.add(at.coerceAtMost(names.size), name)
+        at++
+    }
     return names.joinToString(",")
 }
 

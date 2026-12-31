@@ -20,11 +20,27 @@ class NegotiatedTest {
             "ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256," +
             "diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256"
 
+    /** What `ssh -F /dev/null -G` prints on OpenSSH 10.0, which is what we mean to match. */
+    private val opensshDefault =
+        "mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com," +
+            "curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256," +
+            "ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256," +
+            "diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256"
+
     @Test
-    fun `sntrup goes behind ML-KEM and in front of everything classical`() {
+    fun `what we offer is OpenSSH's own list, name for name and in order`() {
+        // JSch's default turned out to be exactly this list with the two sntrup names missing, so
+        // putting them back where OpenSSH has them makes the two identical. If JSch ever adds or
+        // moves something this fails, and that is worth being told about rather than inheriting.
+        assertEquals(opensshDefault, kexProposal(jschDefault))
+    }
+
+    @Test
+    fun `both sntrup names go behind ML-KEM and in front of everything classical`() {
         val names = kexProposal(jschDefault).split(',')
         assertEquals("mlkem768x25519-sha256", names[0])
-        assertEquals("sntrup761x25519-sha512@openssh.com", names[1])
+        assertEquals("sntrup761x25519-sha512", names[1])
+        assertEquals("sntrup761x25519-sha512@openssh.com", names[2])
         // The case this is really about: OpenSSH 9.0–9.8 has no ML-KEM, and if sntrup sat behind
         // curve25519 those servers would pick curve25519 — the whole point lost to an append.
         assertTrue(
@@ -37,19 +53,21 @@ class NegotiatedTest {
     fun `nothing else is dropped or reordered`() {
         val before = jschDefault.split(',')
         val after = kexProposal(jschDefault).split(',')
-        assertEquals(before.size + 1, after.size)
-        assertEquals(before, after.filterNot { it == "sntrup761x25519-sha512@openssh.com" })
+        assertEquals(before.size + 2, after.size)
+        assertEquals(before, after.filterNot { it.startsWith("sntrup761x25519-sha512") })
     }
 
     @Test
-    fun `a list that already offers sntrup is left exactly as it is`() {
+    fun `a name already offered is not offered twice`() {
         val already = "mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256"
-        assertEquals(already, kexProposal(already))
+        val names = kexProposal(already).split(',')
+        assertEquals(1, names.count { it == "sntrup761x25519-sha512@openssh.com" })
+        assertEquals("sntrup761x25519-sha512", names[1])
     }
 
     @Test
-    fun `an empty list still gets the one algorithm we add`() {
-        assertEquals("sntrup761x25519-sha512@openssh.com", kexProposal(""))
+    fun `an empty list still gets what we add`() {
+        assertEquals("sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com", kexProposal(""))
     }
 
     @Test
