@@ -1,0 +1,39 @@
+<en-US>
+• Post-quantum key exchange with more servers, 256-bit encryption preferred, and the terminal menu shows what was agreed.
+</en-US>
+
+<it-IT>
+• Scambio di chiavi post-quantistico con più server, cifratura a 256 bit preferita, e il menu del terminale mostra cosa è stato concordato.
+</it-IT>
+
+<de-DE>
+• Post-quantensicherer Schlüsselaustausch mit mehr Servern, 256-Bit-Verschlüsselung bevorzugt, und das Terminal-Menü zeigt das Vereinbarte.
+</de-DE>
+
+<es-ES>
+• Intercambio de claves poscuántico con más servidores, cifrado de 256 bits preferido, y el menú del terminal muestra lo acordado.
+</es-ES>
+
+<fr-FR>
+• Échange de clés post-quantique avec plus de serveurs, chiffrement 256 bits préféré, et le menu du terminal affiche ce qui a été convenu.
+</fr-FR>
+
+<pt-PT>
+• Troca de chaves pós-quântica com mais servidores, cifragem de 256 bits preferida, e o menu do terminal mostra o que foi acordado.
+</pt-PT>
+
+<uk>
+• Постквантовий обмін ключами з більшою кількістю серверів, перевага 256-бітному шифруванню, а меню термінала показує узгоджене.
+</uk>
+
+<ru-RU>
+• Постквантовый обмен ключами с большим числом серверов, предпочтение 256-битному шифрованию, а меню терминала показывает согласованное.
+</ru-RU>
+
+<zh-CN>
+• 与更多服务器进行后量子密钥交换，优先使用 256 位加密，终端菜单可查看协商结果。
+</zh-CN>
+
+<ja-JP>
+• より多くのサーバーで耐量子鍵交換、256 ビット暗号を優先。端末のメニューで合意内容を確認できます。
+</ja-JP>
