@@ -70,7 +70,8 @@ echo "== sshd on 127.0.0.1:$PORT, offering $KEX and nothing else"
 # -P wins over test.properties (see app/build.gradle.kts), so the same tests run against the lab
 # without the file being touched.
 JAVA_HOME=${JAVA_HOME:-/home/payne/jdk21} ./gradlew testDebugUnitTest --tests "$CLASS" --rerun \
-    -PsshHost=127.0.0.1 -PsshPort="$PORT" -PsshUser="$(id -un)"
+    -PsshHost=127.0.0.1 -PsshPort="$PORT" -PsshUser="$(id -un)" \
+    -PsshLabKex="$KEX" -PsshLabCipher="${SSHD_LAB_CIPHERS:-}"
 STATUS=$?
 
 echo "== what the server made of it ---"

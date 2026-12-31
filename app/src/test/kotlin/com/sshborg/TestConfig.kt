@@ -40,6 +40,20 @@ internal object TestConfig {
     }
 
     /**
+     * The one key exchange the server was told to accept, when the server is the throwaway one
+     * `scripts/sshd-lab.sh` stands up — null everywhere else, which is how a test that only means
+     * something against a forced algorithm knows to skip itself. The ordinary machines here all
+     * run OpenSSH 10.x, where ML-KEM wins every negotiation, so such a test pointed at them would
+     * check nothing and fail for the right reason, which is the worst kind of red.
+     */
+    fun labKex(): String? = value("SSH_LAB_KEX")
+
+    /** The cipher the lab was told to accept, if it was told. See [labKex]. */
+    fun labCipher(): String? = value("SSH_LAB_CIPHER")
+
+    const val NO_LAB = "not the sshd lab: run it through scripts/sshd-lab.sh"
+
+    /**
      * A `mosh-server` the transport tests may hold a session with. Its key is minted per session
      * and lives only as long as the server does, so it arrives from `scripts/mosh-lab.sh` rather
      * than from `test.properties`: there is nothing stable to put in a file.

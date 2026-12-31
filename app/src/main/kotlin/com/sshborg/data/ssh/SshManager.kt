@@ -957,14 +957,18 @@ object SshManager {
      *
      * Applied to every session, hops included — a chain is only as quantum-safe as the weakest
      * handshake in it, and the hop is the one that carries the rest.
+     *
+     * Internal rather than private so that what it and [applyLegacyCiphers] compose **together**
+     * can be checked without a server: the regression those two can produce is silent — a legacy
+     * host connecting perfectly well on JSch's defaults, with our own preferences dropped.
      */
-    private fun applyOurPreferences(config: Properties) {
+    internal fun applyOurPreferences(config: Properties) {
         config.setProperty("kex", kexProposal())
         config.setProperty("cipher.c2s", cipherProposal(JSch.getConfig("cipher.c2s").orEmpty()))
         config.setProperty("cipher.s2c", cipherProposal(JSch.getConfig("cipher.s2c").orEmpty()))
     }
 
-    private fun applyLegacyCiphers(config: Properties) {
+    internal fun applyLegacyCiphers(config: Properties) {
         val legacyCiphers = "aes128-cbc,aes192-cbc,aes256-cbc,3des-cbc"
         val legacyKex     = "diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1,diffie-hellman-group1-sha1"
         val legacyHostKey = "ssh-dss"

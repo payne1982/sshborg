@@ -181,7 +181,7 @@ tasks.withType<Test>().configureEach {
         (project.findProperty(name) as String?)?.let { settings[name] = it }
     }
     listOf("keyCorpus", "keyCorpusPassphrase", "keyCorpusUtf8Passphrase", "editorCorpus",
-           "sshHost", "sshPort", "sshUser", "sshKeyDir", "sshKeyPassphrase",
+           "sshHost", "sshPort", "sshUser", "sshKeyDir", "sshKeyPassphrase", "sshLabKex", "sshLabCipher",
            "moshHost", "moshPort", "moshKey", "moshGateOut").forEach { name ->
         if (name !in settings) (project.findProperty(name) as String?)?.let { settings[name] = it }
     }
