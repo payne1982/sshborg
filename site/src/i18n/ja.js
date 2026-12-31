@@ -7,9 +7,9 @@ module.exports = {
   nav_features:  '機能',
   nav_security:  'セキュリティ',
   nav_guide:     'ユーザーガイド',
-  nav_support:   'サポート',
+  nav_support:   '問題報告',
   nav_privacy:   'プライバシーポリシー',
-  nav_tip:       '支援する',
+  nav_tip:       'プロジェクトを支援',
   nav_contact:   'お問い合わせ',
 
   hero_sub: 'Android・iOS向け強力なSSH &amp; SFTPクライアント。<br>スマートフォンから直接、安全にサーバーを管理。',
@@ -60,11 +60,11 @@ module.exports = {
 
   security_pp_link: '完全なプライバシーポリシーを読む &rarr;',
 
-  tip_title:  '// 支援する',
+  tip_title:  '// プロジェクトを支援',
   tip_desc:   'SSHBorgは広告もトラッキングもない無料アプリです。時間の節約に役立てば、少しのご支援で開発を続けられます。',
-  kofi_cta:        'Ko-fiでサポートする',
-  kofi_hero_cta:   '支援する',
-  support_title: '// サポート',
+  kofi_cta:        'Ko-fi でプロジェクトを支援',
+  kofi_hero_cta:   'プロジェクトを支援',
+  support_title: '// 問題報告',
   support_desc: 'バグを見つけた、またはアイデアがありますか？ お使いのアプリのリポジトリで issue を作成してください。メールでも構いません。',
   support_issues_android: 'Android の issue',
   support_issues_ios: 'iOS の issue',

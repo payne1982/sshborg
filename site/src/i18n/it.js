@@ -6,9 +6,9 @@ module.exports = {
   nav_features:  'Funzionalità',
   nav_security:  'Sicurezza',
   nav_guide:     'Guida utente',
-  nav_support:   'Supporto',
+  nav_support:   'Segnalazioni',
   nav_privacy:   'Privacy Policy',
-  nav_tip:       'Lascia una mancia',
+  nav_tip:       'Sostieni il progetto',
   nav_contact:   'Contatto',
 
   hero_sub: 'Un potente client SSH &amp; SFTP per Android e iOS.<br>Gestisci i tuoi server in sicurezza, direttamente dal telefono.',
@@ -59,11 +59,11 @@ module.exports = {
 
   security_pp_link: 'Leggi la Privacy Policy completa &rarr;',
 
-  tip_title:  '// LASCIA UNA MANCIA',
-  tip_desc:   'SSHBorg è gratuito, senza pubblicità e senza tracciamento. Se ti fa risparmiare tempo, una piccola mancia aiuta a mantenerlo.',
-  kofi_cta:        'Supportami su Ko-fi',
-  kofi_hero_cta:   'Lasciami una mancia',
-  support_title: '// SUPPORTO',
+  tip_title:  '// SOSTIENI IL PROGETTO',
+  tip_desc:   'SSHBorg è gratuito, senza pubblicità e senza tracciamento. Se ti fa risparmiare tempo, un piccolo contributo aiuta a tenerlo in vita.',
+  kofi_cta:        'Sostieni il progetto su Ko-fi',
+  kofi_hero_cta:   'Sostieni il progetto',
+  support_title: '// SEGNALAZIONI',
   support_desc: 'Hai trovato un bug o hai un\'idea? Apri una segnalazione nel repository dell\'app che usi — oppure scrivimi.',
   support_issues_android: 'Segnalazioni Android',
   support_issues_ios: 'Segnalazioni iOS',

@@ -7,9 +7,9 @@ module.exports = {
   nav_features:  '功能',
   nav_security:  '安全',
   nav_guide:     '用户指南',
-  nav_support:   '支持',
+  nav_support:   '问题反馈',
   nav_privacy:   '隐私政策',
-  nav_tip:       '打赏',
+  nav_tip:       '支持这个项目',
   nav_contact:   '联系我们',
 
   hero_sub: '功能强大的 Android 与 iOS SSH &amp; SFTP 客户端。<br>直接从手机安全管理您的服务器。',
@@ -60,11 +60,11 @@ module.exports = {
 
   security_pp_link: '阅读完整隐私政策 &rarr;',
 
-  tip_title:  '// 打赏',
-  tip_desc:   'SSHBorg 免费提供，无广告，无跟踪。如果它为您节省了时间，一点打赏可以让它持续下去。',
-  kofi_cta:        '在 Ko-fi 上支持我',
-  kofi_hero_cta:   '打赏我',
-  support_title: '// 支持',
+  tip_title:  '// 支持这个项目',
+  tip_desc:   'SSHBorg 免费提供，无广告，无跟踪。如果它为您节省了时间，一点捐助可以让它持续下去。',
+  kofi_cta:        '在 Ko-fi 上支持这个项目',
+  kofi_hero_cta:   '支持这个项目',
+  support_title: '// 问题反馈',
   support_desc: '发现了 bug 或有好点子？请在您所用应用的代码仓库中提交 issue——也可以直接给我写信。',
   support_issues_android: 'Android 问题反馈',
   support_issues_ios: 'iOS 问题反馈',
