@@ -37,7 +37,11 @@ object SshDiagnostics : Logger {
 
     override fun log(level: Int, message: String) {
         when {
-            message.startsWith(CONNECT_PREFIX) -> { lastReason = null; lastDetail = null; onConnect() }
+            message.startsWith(CONNECT_PREFIX) -> {
+                lastReason = null; lastDetail = null
+                synchronized(handshake) { handshake.clear() }
+                onConnect()
+            }
             message.startsWith(REASON_PREFIX) -> {
                 // JSch's default 3-arg logger appends the exception's stack trace to this message,
                 // so `body` is the reason on the first line followed (when present) by the stack.
@@ -46,6 +50,7 @@ object SshDiagnostics : Logger {
                 lastDetail = body.trim().takeIf { it.isNotEmpty() }
             }
         }
+        captureHandshake(message)
         if (BuildConfig.DEBUG) {
             when (level) {
                 Logger.DEBUG -> Log.d(TAG, message)
@@ -71,6 +76,60 @@ object SshDiagnostics : Logger {
      * noise. Suitable for the expandable, copyable detail section.
      */
     fun lastDisconnectDetail(): String? = lastDetail
+
+    // ── Handshake trace (every build type) ───────────────────────────────────
+    // A connection that fails before it opens has no negotiated algorithms to show: the session
+    // never got that far, so its copyable detail would be an exception and nothing else, while a
+    // session that opened and later dropped shows what it had agreed on. These are the lines JSch
+    // writes while the two sides are still choosing, and they are at INFO — so release builds keep
+    // them too, unlike the DEBUG chatter this logger deliberately drops.
+    //
+    // Kept by prefix, and the list is short on purpose: a trace that ends up pasted into a public
+    // issue should carry what was negotiated and nothing about who with. "Connecting to <host>" is
+    // not in it for that reason, and neither is anything from the authentication that follows.
+
+    private const val MAX_HANDSHAKE = 16
+    private const val MAX_HANDSHAKE_LINE = 500
+    private val handshake = ArrayDeque<String>()
+
+    private val HANDSHAKE_PREFIXES = listOf(
+        "Remote version string: ",
+        "server proposal: KEX algorithms: ",
+        "client proposal: KEX algorithms: ",
+        "server proposal: ciphers c2s: ",
+        "client proposal: ciphers c2s: ",
+        "kex: algorithm: ",
+        "kex: host key algorithm: ",
+        "kex: server->client cipher: ",
+        "kex: client->server cipher: ",
+        "Doing strict KEX",
+    )
+
+    /**
+     * True for the handshake lines worth keeping. Also true for JSch's own report that an algorithm
+     * it meant to offer could not be built — "mlkem768x25519-sha256 is not available." — which is
+     * the only visible trace of a silent downgrade, and the first thing to look for when a device
+     * negotiates something weaker than it should.
+     */
+    internal fun isHandshakeLine(message: String): Boolean =
+        message.endsWith(" is not available.") || HANDSHAKE_PREFIXES.any { message.startsWith(it) }
+
+    private fun captureHandshake(message: String) {
+        if (!isHandshakeLine(message)) return
+        synchronized(handshake) {
+            handshake.addLast(message.take(MAX_HANDSHAKE_LINE))
+            while (handshake.size > MAX_HANDSHAKE) handshake.removeFirst()
+        }
+    }
+
+    /**
+     * What the two sides said while choosing, for the current or last attempt; null when there was
+     * nothing (a connection that never reached a server). Cleared when the next attempt starts, so
+     * it can never show another connection's negotiation.
+     */
+    fun handshakeTrace(): String? = synchronized(handshake) {
+        if (handshake.isEmpty()) null else handshake.joinToString("\n", prefix = "──── handshake ────\n")
+    }
 
     // ── Debug-only breadcrumb log ────────────────────────────────────────────
     // A small timestamped ring buffer of session events (network changes, writes that failed,

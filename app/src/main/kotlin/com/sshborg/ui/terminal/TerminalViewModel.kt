@@ -692,7 +692,12 @@ class TerminalViewModel(app: Application) : AndroidViewModel(app) {
                 } else {
                     val summary = err?.message?.takeIf { it.isNotBlank() }
                         ?: getApplication<Application>().getString(R.string.error_connection_failed)
-                    _state.value = ConnectionState.Error(summary, err?.stackTraceToString())
+                    // The handshake trace goes with it: a connection that never opened has no
+                    // negotiated algorithms to report, so without it the detail is a stack trace
+                    // and nothing about what the two sides were trying to agree on.
+                    val detail = listOfNotNull(err?.stackTraceToString(), SshDiagnostics.handshakeTrace())
+                        .joinToString("\n\n").takeIf { it.isNotBlank() }
+                    _state.value = ConnectionState.Error(summary, detail)
                     sessionManager.remove(id)
                     if (sessionManager.sessions.value.isEmpty()) SshForegroundService.stop(getApplication())
                     return@launch

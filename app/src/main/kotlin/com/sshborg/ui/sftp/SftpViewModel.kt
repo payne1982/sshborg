@@ -711,7 +711,10 @@ class SftpViewModel(app: Application) : AndroidViewModel(app) {
                 } else {
                     _state.value = State.Error(
                         err?.message ?: getApplication<Application>().getString(R.string.error_connection_failed),
-                        err?.stackTraceToString(),
+                        // Same as the terminal: an attempt that never opened has nothing negotiated
+                        // to show, so the handshake trace is what there is to go on.
+                        listOfNotNull(err?.stackTraceToString(), SshDiagnostics.handshakeTrace())
+                            .joinToString("\n\n").takeIf { it.isNotBlank() },
                     )
                     sessionManager.update(id) { it.copy(status = SessionManager.Status.Error) }
                     return@launch
