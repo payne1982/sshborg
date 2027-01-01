@@ -1,0 +1,4 @@
+• Intercambio de claves poscuántico con más servidores, y cifrado de 256 bits preferido.
+• Un nuevo botón en la barra de título muestra los algoritmos en uso y si la sesión es poscuántica.
+• Cuando una conexión no logra abrirse, el error muestra ahora sobre qué intentaban ponerse de acuerdo las dos partes.
+• Todas las bibliotecas actualizadas a su última versión estable.

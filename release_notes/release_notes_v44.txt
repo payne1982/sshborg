@@ -1,39 +1,69 @@
 <en-US>
-• Post-quantum key exchange with more servers, 256-bit encryption preferred, and the terminal menu shows what was agreed.
+• Post-quantum key exchange with more servers, and 256-bit encryption preferred.
+• A new button in the title bar shows the algorithms in use and whether the session is post-quantum.
+• When a connection cannot be established, the error now shows what the two ends were trying to agree on.
+• All libraries updated to their latest stable versions.
 </en-US>
 
 <it-IT>
-• Scambio di chiavi post-quantistico con più server, cifratura a 256 bit preferita, e il menu del terminale mostra cosa è stato concordato.
+• Scambio di chiavi post-quantistico con più server, e cifratura a 256 bit preferita.
+• Un nuovo pulsante nella barra del titolo mostra gli algoritmi in uso e se la sessione è post-quantistica.
+• Quando una connessione non riesce ad aprirsi, l'errore mostra adesso su cosa stavano cercando di accordarsi le due parti.
+• Tutte le librerie aggiornate all'ultima versione stabile.
 </it-IT>
 
 <de-DE>
-• Post-quantensicherer Schlüsselaustausch mit mehr Servern, 256-Bit-Verschlüsselung bevorzugt, und das Terminal-Menü zeigt das Vereinbarte.
+• Post-quantensicherer Schlüsselaustausch mit mehr Servern, und 256-Bit-Verschlüsselung bevorzugt.
+• Eine neue Schaltfläche in der Titelleiste zeigt die verwendeten Algorithmen und ob die Sitzung post-quantensicher ist.
+• Kommt eine Verbindung nicht zustande, zeigt der Fehler jetzt, worauf sich die beiden Seiten zu einigen versuchten.
+• Alle Bibliotheken auf die neueste stabile Version aktualisiert.
 </de-DE>
 
 <es-ES>
-• Intercambio de claves poscuántico con más servidores, cifrado de 256 bits preferido, y el menú del terminal muestra lo acordado.
+• Intercambio de claves poscuántico con más servidores, y cifrado de 256 bits preferido.
+• Un nuevo botón en la barra de título muestra los algoritmos en uso y si la sesión es poscuántica.
+• Cuando una conexión no logra abrirse, el error muestra ahora sobre qué intentaban ponerse de acuerdo las dos partes.
+• Todas las bibliotecas actualizadas a su última versión estable.
 </es-ES>
 
 <fr-FR>
-• Échange de clés post-quantique avec plus de serveurs, chiffrement 256 bits préféré, et le menu du terminal affiche ce qui a été convenu.
+• Échange de clés post-quantique avec plus de serveurs, et chiffrement 256 bits préféré.
+• Un nouveau bouton dans la barre de titre affiche les algorithmes utilisés et si la session est post-quantique.
+• Lorsqu'une connexion ne peut pas s'ouvrir, l'erreur indique désormais ce sur quoi les deux parties essayaient de s'accorder.
+• Toutes les bibliothèques mises à jour vers leur dernière version stable.
 </fr-FR>
 
 <pt-PT>
-• Troca de chaves pós-quântica com mais servidores, cifragem de 256 bits preferida, e o menu do terminal mostra o que foi acordado.
+• Troca de chaves pós-quântica com mais servidores, e cifragem de 256 bits preferida.
+• Um novo botão na barra de título mostra os algoritmos em uso e se a sessão é pós-quântica.
+• Quando uma ligação não consegue abrir, o erro mostra agora sobre o que as duas partes tentavam acordar.
+• Todas as bibliotecas atualizadas para a versão estável mais recente.
 </pt-PT>
 
 <uk>
-• Постквантовий обмін ключами з більшою кількістю серверів, перевага 256-бітному шифруванню, а меню термінала показує узгоджене.
+• Постквантовий обмін ключами з більшою кількістю серверів і перевага 256-бітному шифруванню.
+• Нова кнопка в рядку заголовка показує використані алгоритми та чи є сесія постквантовою.
+• Коли з'єднання не вдається відкрити, помилка тепер показує, про що намагалися домовитися обидві сторони.
+• Усі бібліотеки оновлено до найновіших стабільних версій.
 </uk>
 
 <ru-RU>
-• Постквантовый обмен ключами с большим числом серверов, предпочтение 256-битному шифрованию, а меню терминала показывает согласованное.
+• Постквантовый обмен ключами с большим числом серверов и предпочтение 256-битному шифрованию.
+• Новая кнопка в строке заголовка показывает используемые алгоритмы и является ли сессия постквантовой.
+• Если соединение не удаётся открыть, ошибка теперь показывает, о чём пытались договориться обе стороны.
+• Все библиотеки обновлены до последних стабильных версий.
 </ru-RU>
 
 <zh-CN>
-• 与更多服务器进行后量子密钥交换，优先使用 256 位加密，终端菜单可查看协商结果。
+• 与更多服务器进行后量子密钥交换，并优先使用 256 位加密。
+• 标题栏新增按钮，显示当前使用的算法以及本次会话是否为后量子。
+• 连接无法建立时，错误信息现在会显示双方当时试图协商的内容。
+• 所有依赖库已更新至最新稳定版本。
 </zh-CN>
 
 <ja-JP>
-• より多くのサーバーで耐量子鍵交換、256 ビット暗号を優先。端末のメニューで合意内容を確認できます。
+• より多くのサーバーで耐量子鍵交換、256 ビット暗号を優先。
+• タイトルバーに新しいボタン。使用中のアルゴリズムと、セッションが耐量子かどうかを表示します。
+• 接続を開けなかったとき、エラーに双方が何を取り決めようとしていたかが表示されるようになりました。
+• すべてのライブラリを最新の安定版に更新。
 </ja-JP>

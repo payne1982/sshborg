@@ -1,0 +1,4 @@
+• Scambio di chiavi post-quantistico con più server, e cifratura a 256 bit preferita.
+• Un nuovo pulsante nella barra del titolo mostra gli algoritmi in uso e se la sessione è post-quantistica.
+• Quando una connessione non riesce ad aprirsi, l'errore mostra adesso su cosa stavano cercando di accordarsi le due parti.
+• Tutte le librerie aggiornate all'ultima versione stabile.

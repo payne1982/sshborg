@@ -1,0 +1,4 @@
+• Post-quantum key exchange with more servers, and 256-bit encryption preferred.
+• A new button in the title bar shows the algorithms in use and whether the session is post-quantum.
+• When a connection cannot be established, the error now shows what the two ends were trying to agree on.
+• All libraries updated to their latest stable versions.

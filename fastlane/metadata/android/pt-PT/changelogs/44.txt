@@ -1,0 +1,4 @@
+• Troca de chaves pós-quântica com mais servidores, e cifragem de 256 bits preferida.
+• Um novo botão na barra de título mostra os algoritmos em uso e se a sessão é pós-quântica.
+• Quando uma ligação não consegue abrir, o erro mostra agora sobre o que as duas partes tentavam acordar.
+• Todas as bibliotecas atualizadas para a versão estável mais recente.

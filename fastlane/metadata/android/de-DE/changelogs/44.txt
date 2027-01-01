@@ -1,0 +1,4 @@
+• Post-quantensicherer Schlüsselaustausch mit mehr Servern, und 256-Bit-Verschlüsselung bevorzugt.
+• Eine neue Schaltfläche in der Titelleiste zeigt die verwendeten Algorithmen und ob die Sitzung post-quantensicher ist.
+• Kommt eine Verbindung nicht zustande, zeigt der Fehler jetzt, worauf sich die beiden Seiten zu einigen versuchten.
+• Alle Bibliotheken auf die neueste stabile Version aktualisiert.

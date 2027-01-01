@@ -1,0 +1,4 @@
+• Échange de clés post-quantique avec plus de serveurs, et chiffrement 256 bits préféré.
+• Un nouveau bouton dans la barre de titre affiche les algorithmes utilisés et si la session est post-quantique.
+• Lorsqu'une connexion ne peut pas s'ouvrir, l'erreur indique désormais ce sur quoi les deux parties essayaient de s'accorder.
+• Toutes les bibliothèques mises à jour vers leur dernière version stable.
