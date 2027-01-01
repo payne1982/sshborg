@@ -540,6 +540,9 @@
             <li><a href="#terminal-settings">Terminal-Einstellungen</a></li>
             <li><a href="#extra-keys">Extra-Tastenleiste</a></li>
             <li><a href="#agent-forwarding">Agent-Forwarding</a></li>
+            <li><a href="#encryption">Verbindungsverschlüsselung</a></li>
+            <li class="sub"><a href="#encryption">Post-quantensicherer Schlüsselaustausch</a></li>
+            <li class="sub"><a href="#encryption">Welche Server es können</a></li>
             <li><a href="#legacy-ciphers">Legacy-Verschlüsselung</a></li>
             <li><a href="#connection-drops">Verbindungsabbrüche</a></li>
             <li class="sub"><a href="#connection-drops">tmux / screen</a></li>
@@ -848,6 +851,36 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
             </div>
         </div>
 
+        <div class="doc-section" id="encryption">
+
+            <h2>// VERBINDUNGSVERSCHLÜSSELUNG</h2>
+            <p>Hier ist nichts einzurichten: Jede Verbindung ist verschlüsselt, und die beiden Enden einigen sich in dem Moment, in dem sie sich treffen, darauf, wie. Dieser Abschnitt ist für den Fall, dass du wissen willst, worauf sie sich geeinigt haben — und warum die Reihenfolge, in der gefragt wird, das entscheidet.</p>
+            <p>Jede Seite schickt die Algorithmen, die sie akzeptiert, in der Reihenfolge ihrer Vorliebe, und der Server nimmt den ersten Namen aus der Liste des Clients, den er auch kennt. Die Reihenfolge des Clients ist also die, die du bekommst: SSHBorg fragt den stärksten zuerst, und etwas Älteres kommt nur dann zum Zug, wenn ein Server nichts Besseres anzubieten hat.</p>
+            <h3>Was SSHBorg anfragt</h3>
+            <ul>
+                <li><strong>Schlüsselaustausch</strong>, aus dem die Schlüssel für alles Weitere abgeleitet werden: zuerst <code>mlkem768x25519-sha256</code>, dann <code>sntrup761x25519-sha512</code> (auch unter seinem älteren Namen <code>@openssh.com</code>), dann <code>curve25519-sha256</code> für einen Server, der keines von beiden hat.</li>
+                <li><strong>Host-Schlüssel</strong>, mit dem der Server nachweist, dass er er selbst ist: zuerst Ed25519, dann ECDSA, dann RSA mit SHA-2 signiert. RSA mit SHA-1 signiert (<code>ssh-rsa</code>) wird nie angeboten.</li>
+                <li><strong>Verschlüsselung</strong> des eigentlichen Verkehrs: zuerst <code>aes256-gcm@openssh.com</code>, dann <code>aes128-gcm@openssh.com</code>, dann die AES-CTR-Verfahren.</li>
+                <li><strong>Integrität</strong>: GCM authentifiziert, was es verschlüsselt, also gibt es mit einem der beiden GCM-Verfahren keinen getrennten MAC auszuhandeln. Mit AES-CTR ist es HMAC-SHA2, angewandt auf das bereits verschlüsselte Paket.</li>
+            </ul>
+            <p>Diese Namen stammen aus der SSH-Bibliothek, auf der die App aufbaut, ein Update daran kann sie also verschieben. Worauf eine bestimmte Verbindung hinauslief, ist nie zu erraten:</p>
+            <div class="callout callout-info">
+                <div class="callout-label">// WO ES STEHT</div>
+                Im Terminal öffnet die Schaltfläche <strong>&#8942;</strong> in der Titelleiste <strong>Verbindung</strong>: Schlüsselaustausch, Host-Schlüssel, Verschlüsselung und Integrität dieser Sitzung, jeweils mit dem Namen, der tatsächlich über die Leitung ging. Die Zeile zum Schlüsselaustausch sagt auch, ob er <em>post-quantensicher</em> oder <em>klassisch</em> war, und <strong>Kopieren</strong> legt alles in die Zwischenablage — der schnellste Weg, in einem Fehlerbericht die Frage "was wurde ausgehandelt?" zu beantworten.
+            </div>
+            <h3>Post-quantensicherer Schlüsselaustausch</h3>
+            <p>Die ersten beiden Namen oben sind Hybride: ein klassischer X25519-Austausch und ein post-quantensicherer — ML-KEM-768 oder Streamlined NTRU Prime — nebeneinander ausgeführt, und die Sitzungsschlüssel werden aus beiden abgeleitet. Wer diese Schlüssel will, muss beide brechen, der Hybrid ist also nie schwächer als der klassische Austausch, für den er einsteht.</p>
+            <p>Der Grund, ihn jetzt zu wollen und nicht erst, wenn es Quantencomputer gibt: Verkehr lässt sich heute aufzeichnen und später entschlüsseln. Eine heute Morgen mitgeschnittene und auf einer Platte aufbewahrte Sitzung gibt alles preis, was in ihr steckt, an dem Tag, an dem X25519 fällt. Der Host-Schlüssel ist ein anderer Fall: Eine Signatur muss nur halten, solange der Handschlag läuft, und keine künftige Maschine kann rückwirkend der Server gewesen sein, mit dem du dich letztes Jahr verbunden hast. Diese Asymmetrie ist der Grund, warum der Schlüsselaustausch hybrid und der Host-Schlüssel noch klassisch ist — eine Entscheidung, kein Versäumnis.</p>
+            <h3>Welche Server es können</h3>
+            <p>OpenSSH <strong>9.0</strong> und neuer bieten <code>sntrup761x25519-sha512</code> an, und zwar seit dieser Version standardmäßig. OpenSSH <strong>9.9</strong> und neuer fügen <code>mlkem768x25519-sha256</code> hinzu, das in <strong>10.0</strong> zu OpenSSHs eigener erster Wahl wurde. Einzuschalten ist nichts: Ein Server, der eines davon hat, benutzt es.</p>
+            <p>Und an einem Server, der keines von beiden hat, ist ebenfalls nichts zu tun. Er einigt sich auf <code>curve25519-sha256</code>, denselben Austausch, den er ohnehin schon verwendet hat — diese Verbindung ist nicht schwächer als gestern, sie ist nur nicht gegen eine Maschine abgesichert, die es noch nicht gibt.</p>
+            <p>Um zu sehen, was ein Server wirklich anbietet, führe darauf als root <code>sshd -T | grep -i kexalgorithms</code> aus. <code>ssh -Q kex</code> listet etwas anderes: alles, was dieser OpenSSH-Build kann, angeboten oder nicht.</p>
+            <div class="callout callout-warn">
+                <div class="callout-label">// SSHD_CONFIG</div>
+                Ist <code>KexAlgorithms</code> in <code>sshd_config</code> ausdrücklich gesetzt — durch einen Härtungsleitfaden, eine Compliance-Vorlage oder ein Konfigurationswerkzeug —, bietet der Server genau diese Liste an und sonst nichts. Eine Liste, die geschrieben wurde, bevor es diese Algorithmen gab, schaltet sie auf einem Server ab, der neu genug wäre, sie zu haben, und die Versionsnummer zeigt das nicht.
+            </div>
+        </div>
+
         <div class="doc-section" id="legacy-ciphers">
 
             <h2>// LEGACY-VERSCHLÜSSELUNG</h2>
@@ -859,7 +892,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Schlüsselaustausch:</strong> <code>diffie-hellman-group14-sha1</code>, <code>diffie-hellman-group-exchange-sha1</code>, <code>diffie-hellman-group1-sha1</code></li>
                 <li><strong>Host-Schlüsseltyp:</strong> <code>ssh-dss</code> (DSA 1024-bit)</li>
             </ul>
-            <p>Der Server handelt immer den stärksten von beiden Seiten unterstützten Algorithmus aus. Die Legacy-Algorithmen werden nur verwendet, wenn der Server nichts Besseres anbieten kann.</p>
+            <p>Die hinzugefügten Algorithmen kommen ans Ende der Liste, und der Server nimmt den ersten Namen aus SSHBorgs Liste, den er auch unterstützt (siehe <a href="#encryption">Verbindungsverschlüsselung</a>). Das Einschalten dieser Option schwächt Verbindungen zu modernen Servern also nicht: Die Legacy-Algorithmen kommen nur dann zum Zug, wenn der Server nichts Besseres anbieten kann.</p>
             <div class="callout callout-ios">
                 <div class="callout-label">// iOS</div>
                 Unter iOS sind <code>ssh-dss</code>-Host-Schlüssel nicht verfügbar: Die SSH-Bibliothek, mit der die App gebaut ist, enthält kein DSA mehr. Ein Server, dessen einziger Host-Schlüssel DSA ist, ist daher vom iPhone oder iPad aus nicht erreichbar, auch nicht mit dieser Option.

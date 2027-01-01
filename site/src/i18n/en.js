@@ -112,6 +112,9 @@ module.exports = {
             <li><a href="#terminal-settings">Terminal Settings</a></li>
             <li><a href="#extra-keys">Extra Key Bar</a></li>
             <li><a href="#agent-forwarding">Agent Forwarding</a></li>
+            <li><a href="#encryption">Connection Encryption</a></li>
+            <li class="sub"><a href="#encryption">Post-quantum key exchange</a></li>
+            <li class="sub"><a href="#encryption">Which servers do it</a></li>
             <li><a href="#legacy-ciphers">Legacy Ciphers</a></li>
             <li><a href="#connection-drops">Connection Drops</a></li>
             <li class="sub"><a href="#connection-drops">tmux / screen</a></li>
@@ -397,6 +400,34 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 Agent forwarding gives the remote server temporary access to your SSH agent socket. A root user (or a compromised process) on that server could use your keys to connect elsewhere while your session is active. Only enable forwarding on servers you trust.
             </div>`,
 
+  doc_encryption: `
+            <h2>// CONNECTION ENCRYPTION</h2>
+            <p>There is nothing to set up here: every connection is encrypted, and the two ends agree on how the moment they meet. This section is for when you want to know what they agreed on — and why the order they ask in is the part that decides it.</p>
+            <p>Each side sends the algorithms it accepts, in the order it prefers them, and the server takes the first name on the client's list that it also knows. The client's order is therefore the order you get: SSHBorg asks for the strongest first, and anything older is reached only when a server has nothing better to offer.</p>
+            <h3>What SSHBorg asks for</h3>
+            <ul>
+                <li><strong>Key exchange</strong>, which derives the keys everything else is encrypted with: <code>mlkem768x25519-sha256</code> first, then <code>sntrup761x25519-sha512</code> (also under its older <code>@openssh.com</code> name), then <code>curve25519-sha256</code> for a server that has neither.</li>
+                <li><strong>Host key</strong>, how the server proves it is itself: Ed25519 first, then ECDSA, then RSA signed with SHA-2. RSA signed with SHA-1 (<code>ssh-rsa</code>) is never offered.</li>
+                <li><strong>Encryption</strong> of the traffic itself: <code>aes256-gcm@openssh.com</code> first, then <code>aes128-gcm@openssh.com</code>, then the AES-CTR ciphers.</li>
+                <li><strong>Integrity</strong>: GCM authenticates what it encrypts, so with either GCM cipher there is no separate MAC to agree on. With AES-CTR it is HMAC-SHA2, applied to the encrypted packet.</li>
+            </ul>
+            <p>These names come from the SSH library the app is built on, so an update to it can move them. What a particular connection settled on is never a guess:</p>
+            <div class="callout callout-info">
+                <div class="callout-label">// WHERE TO LOOK</div>
+                In the terminal, the <strong>&#8942;</strong> button in the title bar opens <strong>Connection</strong>: the key exchange, the host key, the cipher and the integrity of this session, each with the name that went over the wire. The key exchange line also says whether it was <em>post-quantum</em> or <em>classical</em>, and <strong>Copy</strong> puts the lot on the clipboard — the quickest way to answer "what did it negotiate?" in a bug report.
+            </div>
+            <h3>Post-quantum key exchange</h3>
+            <p>The first two names above are hybrids: a classical X25519 exchange and a post-quantum one — ML-KEM-768, or Streamlined NTRU Prime — carried out side by side, with the session keys derived from both. Whoever wants those keys has to break both, so the hybrid is never weaker than the classical exchange it stands in for.</p>
+            <p>The reason to want it now, rather than when quantum computers exist, is that traffic can be recorded now and decrypted later. A session captured this morning and kept on a disk gives up everything in it the day X25519 falls. The host key is a different case: a signature only has to hold while the handshake is happening, and no future machine can retroactively have been the server you connected to last year. That asymmetry is why the key exchange is hybrid while the host key is still classical — a choice, not an omission.</p>
+            <h3>Which servers do it</h3>
+            <p>OpenSSH <strong>9.0</strong> and newer offer <code>sntrup761x25519-sha512</code>, and have done by default since that release. OpenSSH <strong>9.9</strong> and newer add <code>mlkem768x25519-sha256</code>, which became OpenSSH's own first choice in <strong>10.0</strong>. Neither has to be switched on: a server that has one will use it.</p>
+            <p>A server that has neither needs nothing done to it either. It agrees on <code>curve25519-sha256</code>, the same exchange it was already using — that connection is no weaker than it was yesterday, it simply is not hedged against a machine that does not exist yet.</p>
+            <p>To see what a server really offers, run <code>sshd -T | grep -i kexalgorithms</code> on it as root. <code>ssh -Q kex</code> lists something else: everything that build of OpenSSH knows how to do, offered or not.</p>
+            <div class="callout callout-warn">
+                <div class="callout-label">// SSHD_CONFIG</div>
+                If <code>KexAlgorithms</code> is set explicitly in <code>sshd_config</code> — by a hardening guide, a compliance template or a configuration management tool — the server offers that list and nothing else. A list written before these algorithms existed switches them off on a server new enough to have them, and the version number will not show it.
+            </div>`,
+
   doc_legacy_ciphers: `
             <h2>// LEGACY CIPHER SUPPORT</h2>
             <p>Some older servers — network appliances, embedded devices, or systems running outdated OpenSSH versions — only support cipher algorithms that modern SSH clients no longer advertise by default.</p>
@@ -407,7 +438,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Key exchange:</strong> <code>diffie-hellman-group14-sha1</code>, <code>diffie-hellman-group-exchange-sha1</code>, <code>diffie-hellman-group1-sha1</code></li>
                 <li><strong>Host key type:</strong> <code>ssh-dss</code> (DSA 1024-bit)</li>
             </ul>
-            <p>The server always negotiates the strongest algorithm both sides support, so enabling this option does not weaken connections to modern servers — the legacy algorithms are only used when the server cannot offer anything better.</p>
+            <p>The added algorithms go to the back of the list, and the server takes the first name on SSHBorg's list that it also supports (see <a href="#encryption">Connection encryption</a>), so enabling this option does not weaken connections to modern servers — the legacy algorithms are reached only when a server can offer nothing better.</p>
             <div class="callout callout-ios">
                 <div class="callout-label">// iOS</div>
                 On iOS <code>ssh-dss</code> host keys are not available: the SSH library the app is built with no longer includes DSA, so a server whose only host key is DSA cannot be reached from an iPhone or iPad, even with this option on.

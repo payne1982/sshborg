@@ -111,6 +111,9 @@ module.exports = {
             <li><a href="#terminal-settings">ターミナル設定</a></li>
             <li><a href="#extra-keys">追加キーバー</a></li>
             <li><a href="#agent-forwarding">エージェント転送</a></li>
+            <li><a href="#encryption">接続の暗号化</a></li>
+            <li class="sub"><a href="#encryption">耐量子鍵交換</a></li>
+            <li class="sub"><a href="#encryption">どのサーバーが対応しているか</a></li>
             <li><a href="#legacy-ciphers">レガシー暗号</a></li>
             <li><a href="#connection-drops">接続が切れる場合</a></li>
             <li class="sub"><a href="#connection-drops">tmux / screen</a></li>
@@ -396,6 +399,34 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 エージェント転送はリモートサーバーにSSHエージェントソケットへの一時的なアクセスを与えます。セッションがアクティブな間、そのサーバーのrootユーザー（または侵害されたプロセス）があなたの鍵を使って他の場所に接続できる可能性があります。信頼できるサーバーでのみ転送を有効にしてください。
             </div>`,
 
+  doc_encryption: `
+            <h2>// 接続の暗号化</h2>
+            <p>ここに設定することはありません。すべての接続は暗号化され、その方法は両端が出会った瞬間に合意します。このセクションは、何が合意されたのかを知りたいとき、そしてそれを決めているのが「尋ねる順序」だという理由のためにあります。</p>
+            <p>それぞれの側が、受け入れるアルゴリズムを自分の好む順に送り、サーバーはクライアントのリストのうち自分も知っている最初の名前を取ります。つまり、得られるのはクライアントの順序です。SSHBorg は最も強いものを先に求め、より古いものに下りるのは、サーバーにそれ以上良いものがないときだけです。</p>
+            <h3>SSHBorg が要求するもの</h3>
+            <ul>
+                <li><strong>鍵交換</strong> — 以降すべてを暗号化する鍵の元になります。まず <code>mlkem768x25519-sha256</code>、次に <code>sntrup761x25519-sha512</code>（古い <code>@openssh.com</code> 名でも）、どちらも持たないサーバーには <code>curve25519-sha256</code>。</li>
+                <li><strong>ホスト鍵</strong> — サーバーが自分自身であることを示すもの。まず Ed25519、次に ECDSA、次に SHA-2 で署名された RSA。SHA-1 で署名された RSA（<code>ssh-rsa</code>）は決して提示しません。</li>
+                <li><strong>暗号化</strong> — 通信そのもの。まず <code>aes256-gcm@openssh.com</code>、次に <code>aes128-gcm@openssh.com</code>、次に AES-CTR 系。</li>
+                <li><strong>完全性</strong> — GCM は暗号化したものを認証するため、どちらの GCM でも別個の MAC を取り決める必要はありません。AES-CTR では、暗号化済みパケットに適用する HMAC-SHA2 になります。</li>
+            </ul>
+            <p>これらの名前はアプリが土台とする SSH ライブラリ由来なので、その更新で順序が動くことがあります。個々の接続が何に落ち着いたかは、推測する必要がありません。</p>
+            <div class="callout callout-info">
+                <div class="callout-label">// 確認する場所</div>
+                ターミナルのタイトルバーにある <strong>&#8942;</strong> ボタンが <strong>接続</strong> を開きます。このセッションの鍵交換・ホスト鍵・暗号化・完全性が、実際にやり取りされた名前のまま並びます。鍵交換の行には <em>耐量子</em> か <em>従来方式</em> かも示され、<strong>コピー</strong> で全体がクリップボードに入ります。不具合報告で「何がネゴシエートされたのか」に答えるには、これが一番早い方法です。
+            </div>
+            <h3>耐量子鍵交換</h3>
+            <p>上の最初の2つはハイブリッドです。従来の X25519 交換と、耐量子の交換（ML-KEM-768、または Streamlined NTRU Prime）を並べて実行し、セッション鍵を両方から導きます。その鍵を欲しい者は両方を破らねばならないので、ハイブリッドは、それが代わりに立つ従来の交換より弱くなることはありません。</p>
+            <p>量子コンピューターができてからではなく今それを欲しい理由は、通信は今日記録して後で復号できるからです。今朝捕捉されてディスクに保管されたセッションは、X25519 が破られた日に、中身をすべて明け渡します。ホスト鍵は事情が違います。署名はハンドシェイクのあいだ持ちこたえれば足り、未来のどんな機械も、去年あなたが接続したサーバーに遡ってなることはできません。鍵交換がハイブリッドでホスト鍵が従来方式のままなのは、この非対称性ゆえです。見落としではなく、選択です。</p>
+            <h3>どのサーバーが対応しているか</h3>
+            <p>OpenSSH <strong>9.0</strong> 以降は <code>sntrup761x25519-sha512</code> を提示し、しかもそのバージョンから既定でそうしています。OpenSSH <strong>9.9</strong> 以降は <code>mlkem768x25519-sha256</code> を加え、<strong>10.0</strong> では OpenSSH 自身の第一候補になりました。有効にする操作は不要で、どちらかを持つサーバーはそれを使います。</p>
+            <p>どちらも持たないサーバーにも、することはありません。<code>curve25519-sha256</code> で合意します。以前から使っていたのと同じ交換であり、その接続は昨日より弱くなってはいません。まだ存在しない機械に対して備えていない、というだけです。</p>
+            <p>サーバーが実際に何を提示するかを見るには、そのサーバー上で root として <code>sshd -T | grep -i kexalgorithms</code> を実行します。<code>ssh -Q kex</code> が挙げるのは別のもので、その OpenSSH ビルドができること全部です（提示するかどうかは別）。</p>
+            <div class="callout callout-warn">
+                <div class="callout-label">// SSHD_CONFIG</div>
+                <code>sshd_config</code> で <code>KexAlgorithms</code> が明示的に設定されている場合 — 要塞化ガイド、コンプライアンスのひな形、構成管理ツールなどによって — サーバーはそのリストだけを提示します。これらのアルゴリズムが存在する前に書かれたリストは、それを持てるだけ新しいサーバーでもそれを無効にし、バージョン番号にはそれが表れません。
+            </div>`,
+
   doc_legacy_ciphers: `
             <h2>// レガシー暗号のサポート</h2>
             <p>一部の旧式サーバー——ネットワーク機器、組み込みデバイス、または古い OpenSSH バージョンを実行するシステム——は、現代の SSH クライアントがデフォルトでは提示しなくなった暗号アルゴリズムのみをサポートしています。</p>
@@ -406,7 +437,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>鍵交換：</strong> <code>diffie-hellman-group14-sha1</code>、<code>diffie-hellman-group-exchange-sha1</code>、<code>diffie-hellman-group1-sha1</code></li>
                 <li><strong>ホスト鍵タイプ：</strong> <code>ssh-dss</code>（DSA 1024-bit）</li>
             </ul>
-            <p>サーバーは常に双方がサポートする最強のアルゴリズムをネゴシエートするため、このオプションを有効にしても現代のサーバーへの接続のセキュリティは低下しません。</p>
+            <p>追加されたアルゴリズムはリストの末尾に置かれ、サーバーは SSHBorg のリストのうち自分もサポートする最初の名前を取ります（<a href="#encryption">接続の暗号化</a>を参照）。そのためこのオプションを有効にしても現代のサーバーへの接続のセキュリティは低下せず、レガシーのアルゴリズムに下りるのは、サーバーにそれ以上良いものがないときだけです。</p>
             <div class="callout callout-ios">
                 <div class="callout-label">// iOS</div>
                 iOSでは <code>ssh-dss</code> ホスト鍵は使えません。アプリが使用しているSSHライブラリにDSAが含まれていないため、DSAのホスト鍵しか持たないサーバーには、このオプションをオンにしてもiPhoneやiPadから接続できません。

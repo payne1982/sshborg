@@ -109,6 +109,9 @@ module.exports = {
             <li><a href="#terminal-settings">Ajustes del terminal</a></li>
             <li><a href="#extra-keys">Barra de teclas extra</a></li>
             <li><a href="#agent-forwarding">Reenvío de agente</a></li>
+            <li><a href="#encryption">Cifrado de la conexión</a></li>
+            <li class="sub"><a href="#encryption">Intercambio de claves poscuántico</a></li>
+            <li class="sub"><a href="#encryption">Qué servidores lo hacen</a></li>
             <li><a href="#legacy-ciphers">Cifrados heredados</a></li>
             <li><a href="#connection-drops">Caídas de conexión</a></li>
             <li class="sub"><a href="#connection-drops">tmux / screen</a></li>
@@ -394,6 +397,34 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 El reenvío de agente da al servidor remoto acceso temporal al socket de tu agente SSH. Un usuario root (o un proceso comprometido) en ese servidor podría usar tus claves para conectarse a otros sitios mientras tu sesión está activa. Activa el reenvío solo en servidores de confianza.
             </div>`,
 
+  doc_encryption: `
+            <h2>// CIFRADO DE LA CONEXIÓN</h2>
+            <p>Aquí no hay nada que configurar: toda conexión va cifrada, y los dos extremos acuerdan cómo en el momento en que se encuentran. Esta sección es para cuando quieras saber qué acordaron — y por qué lo decide el orden en que lo piden.</p>
+            <p>Cada lado envía los algoritmos que acepta, en el orden en que los prefiere, y el servidor toma el primer nombre de la lista del cliente que también conoce. El orden del cliente es, por tanto, el orden que obtienes: SSHBorg pide primero el más fuerte, y solo se llega a algo más antiguo cuando un servidor no tiene nada mejor que ofrecer.</p>
+            <h3>Qué pide SSHBorg</h3>
+            <ul>
+                <li><strong>Intercambio de claves</strong>, del que se derivan las claves que cifran todo lo demás: primero <code>mlkem768x25519-sha256</code>, luego <code>sntrup761x25519-sha512</code> (también con su nombre antiguo <code>@openssh.com</code>) y luego <code>curve25519-sha256</code> para un servidor que no tenga ninguno de los dos.</li>
+                <li><strong>Clave del host</strong>, con la que el servidor demuestra que es él: primero Ed25519, luego ECDSA, luego RSA firmada con SHA-2. RSA firmada con SHA-1 (<code>ssh-rsa</code>) no se ofrece nunca.</li>
+                <li><strong>Cifrado</strong> del tráfico en sí: primero <code>aes256-gcm@openssh.com</code>, luego <code>aes128-gcm@openssh.com</code> y luego los cifrados AES-CTR.</li>
+                <li><strong>Integridad</strong>: GCM autentica lo que cifra, así que con cualquiera de los dos cifrados GCM no hay ningún MAC aparte que acordar. Con AES-CTR es HMAC-SHA2, aplicado al paquete ya cifrado.</li>
+            </ul>
+            <p>Estos nombres vienen de la biblioteca SSH sobre la que está construida la app, así que una actualización suya puede moverlos. Lo que acordó una conexión concreta nunca hay que adivinarlo:</p>
+            <div class="callout callout-info">
+                <div class="callout-label">// DÓNDE MIRARLO</div>
+                En el terminal, el botón <strong>&#8942;</strong> de la barra de título abre <strong>Conexión</strong>: el intercambio de claves, la clave del host, el cifrado y la integridad de esta sesión, cada uno con el nombre que pasó de verdad por el cable. La línea del intercambio de claves dice además si fue <em>poscuántico</em> o <em>clásico</em>, y <strong>Copiar</strong> lo pone todo en el portapapeles — la forma más rápida de responder a "¿qué negoció?" en un informe de error.
+            </div>
+            <h3>Intercambio de claves poscuántico</h3>
+            <p>Los dos primeros nombres de arriba son híbridos: un intercambio clásico X25519 y uno poscuántico — ML-KEM-768 o Streamlined NTRU Prime — realizados en paralelo, con las claves de sesión derivadas de ambos. Quien quiera esas claves tiene que romper los dos, así que el híbrido nunca es más débil que el intercambio clásico al que sustituye.</p>
+            <p>La razón para quererlo ahora, y no cuando existan los ordenadores cuánticos, es que el tráfico se puede grabar hoy y descifrar mañana. Una sesión capturada esta mañana y guardada en un disco entrega todo lo que contiene el día en que X25519 caiga. La clave del host es otro caso: a una firma le basta con aguantar mientras dura el saludo inicial, y ninguna máquina futura puede haber sido retroactivamente el servidor al que te conectaste el año pasado. Esa asimetría es la razón de que el intercambio de claves sea híbrido y la clave del host siga siendo clásica — una decisión, no un olvido.</p>
+            <h3>Qué servidores lo hacen</h3>
+            <p>OpenSSH <strong>9.0</strong> y posteriores ofrecen <code>sntrup761x25519-sha512</code>, y lo hacen de forma predeterminada desde esa versión. OpenSSH <strong>9.9</strong> y posteriores añaden <code>mlkem768x25519-sha256</code>, que pasó a ser la primera opción del propio OpenSSH en la <strong>10.0</strong>. No hay que activar nada: un servidor que tenga uno lo usará.</p>
+            <p>Y a un servidor que no tenga ninguno tampoco hay que hacerle nada. Acordará <code>curve25519-sha256</code>, el mismo intercambio que ya usaba — esa conexión no es más débil que ayer, simplemente no está cubierta frente a una máquina que todavía no existe.</p>
+            <p>Para ver qué ofrece realmente un servidor, ejecuta en él, como root, <code>sshd -T | grep -i kexalgorithms</code>. <code>ssh -Q kex</code> enumera otra cosa: todo lo que esa compilación de OpenSSH sabe hacer, lo ofrezca o no.</p>
+            <div class="callout callout-warn">
+                <div class="callout-label">// SSHD_CONFIG</div>
+                Si <code>KexAlgorithms</code> está fijado explícitamente en <code>sshd_config</code> — por una guía de fortificación, una plantilla de cumplimiento o una herramienta de gestión de configuración —, el servidor ofrece esa lista y nada más. Una lista escrita antes de que estos algoritmos existieran los desactiva en un servidor lo bastante nuevo como para tenerlos, y el número de versión no lo muestra.
+            </div>`,
+
   doc_legacy_ciphers: `
             <h2>// CIFRADOS HEREDADOS</h2>
             <p>Algunos servidores más antiguos — equipos de red, dispositivos embebidos o sistemas con versiones obsoletas de OpenSSH — solo soportan algoritmos de cifrado que los clientes SSH modernos ya no anuncian por defecto.</p>
@@ -404,7 +435,7 @@ setopt APPEND_HISTORY SHARE_HISTORY</code></pre>
                 <li><strong>Intercambio de claves:</strong> <code>diffie-hellman-group14-sha1</code>, <code>diffie-hellman-group-exchange-sha1</code>, <code>diffie-hellman-group1-sha1</code></li>
                 <li><strong>Tipo de clave de host:</strong> <code>ssh-dss</code> (DSA 1024-bit)</li>
             </ul>
-            <p>El servidor siempre negocia el algoritmo más fuerte soportado por ambas partes, por lo que activar esta opción no debilita las conexiones a servidores modernos.</p>
+            <p>Los algoritmos añadidos van al final de la lista, y el servidor toma el primer nombre de la lista de SSHBorg que también soporta (véase <a href="#encryption">Cifrado de la conexión</a>), así que activar esta opción no debilita las conexiones a servidores modernos: solo se llega a los algoritmos heredados cuando el servidor no puede ofrecer nada mejor.</p>
             <div class="callout callout-ios">
                 <div class="callout-label">// iOS</div>
                 En iOS las claves de host <code>ssh-dss</code> no están disponibles: la biblioteca SSH con la que se compila la app ya no incluye DSA, así que un servidor cuya única clave de host sea DSA no se puede alcanzar desde un iPhone o iPad, ni siquiera con esta opción activada.
